@@ -136,7 +136,7 @@
             <font-awesome-icon icon="fa-solid fa-ban" />
             {{ t("myPage.btn.reset") }}
           </nut-button>
-          <nut-button type="primary" size="small" :loading="requestSaving" native-type="submit">
+          <nut-button type="primary" size="small" :loading="requestSaving" native-type="submit" @click="saveRequestSettings">
             <font-awesome-icon v-if="!requestSaving" icon="fa-solid fa-floppy-disk" />
             {{ t("myPage.btn.save") }}
           </nut-button>

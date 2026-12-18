@@ -66,7 +66,7 @@
           <span v-if="expiresInvalid" class="field-hint is-error">{{ t('toolsPage.shares.expiresError', { max: MAX_SHARE_HOURS }) }}</span>
         </label>
         <div class="form-actions">
-          <nut-button type="primary" native-type="submit" :loading="shareCreating" :disabled="!shareForm.resourceId">
+          <nut-button type="primary" native-type="submit" :loading="shareCreating" :disabled="!shareForm.resourceId" @click="createShare">
             {{ t('toolsPage.shares.create') }}
           </nut-button>
         </div>
