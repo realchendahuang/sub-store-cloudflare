@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  ACL4SSR_NO_EMOJI_TEMPLATE,
+  ACL4SSR_TEMPLATE,
+  LOYALSOLDIER_WHITELIST_TEMPLATE,
+} from "../src/lib/defaults";
+import {
   MAX_REMOTE_SOURCE_RESPONSE_BYTES,
   MAX_REMOTE_SOURCE_URLS,
 } from "../src/lib/limits";
@@ -213,5 +218,41 @@ describe("subscription parsing and limits", () => {
   it("honors Content-Length before consuming a response stream", async () => {
     const response = new Response("small", { headers: { "content-length": "999" } });
     await expect(readResponseText(response, 10, "Test response")).rejects.toThrow("10 byte limit");
+  });
+
+  it("sets format: text for .list rule-providers and uses valid SteamCN ruleset path", async () => {
+    for (const template of [ACL4SSR_TEMPLATE, ACL4SSR_NO_EMOJI_TEMPLATE]) {
+      const providers = template.ruleProviders as Record<string, { url: string; format?: string }>;
+      expect(providers.SteamCN.url).toBe("https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/Ruleset/SteamCN.list");
+      for (const provider of Object.values(providers)) {
+        expect(provider.format).toBe(provider.url.endsWith(".list") ? "text" : undefined);
+      }
+    }
+
+    const loyalProviders = LOYALSOLDIER_WHITELIST_TEMPLATE.ruleProviders as Record<string, { url: string; format?: string }>;
+    for (const provider of Object.values(loyalProviders)) {
+      expect(provider.format).toBeUndefined();
+    }
+
+    const rendered = await buildSubscription({
+      source: {
+        id: "acl4ssr-check",
+        name: "ACL4SSR Check",
+        type: "local",
+        url: "",
+        content: "trojan://password@example.com:443#Node",
+      },
+      sources: [],
+      requestUrl: new URL("https://example.com/download/source/acl4ssr-check/mihomo"),
+      target: "mihomo",
+      template: {
+        id: "acl4ssr-mihomo",
+        name: "ACL4SSR Mihomo",
+        target: "mihomo",
+        config: ACL4SSR_TEMPLATE,
+      },
+    });
+    expect(rendered).toContain("format: text");
+    expect(rendered).toContain("Clash/Ruleset/SteamCN.list");
   });
 });
