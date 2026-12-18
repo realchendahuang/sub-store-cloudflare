@@ -60,7 +60,7 @@ const config = {
   ],
   vars: {
     SUB_STORE_APP_NAME: appName,
-    SUB_STORE_PUBLIC_DOWNLOAD_HOSTS: downloadHostname,
+    ...(downloadHostname ? { SUB_STORE_PUBLIC_DOWNLOAD_HOSTS: downloadHostname } : {}),
   },
   ...(routes.length > 0 ? { routes } : {}),
 };

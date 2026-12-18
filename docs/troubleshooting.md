@@ -23,11 +23,12 @@ pnpm run deploy:dry-run
 pnpm --dir cloudflare exec wrangler whoami
 ```
 
-## Deploy Button 的 Secret 已经被填满
+## Deploy Button 表单缺少 Token 输入框、被预填默认值或要求填 `SUB_STORE_PUBLIC_DOWNLOAD_HOSTS`
 
-正常情况下，`SUB_STORE_ADMIN_TOKEN` 和 `SUB_STORE_PUBLIC_DOWNLOAD_TOKEN` 需要你自己填写两个不同的随机值。
+正常情况下，一键部署页只会要求填写空白的 `SUB_STORE_ADMIN_TOKEN` 和 `SUB_STORE_PUBLIC_DOWNLOAD_TOKEN`（两个不同的随机值），不会要求填写 `SUB_STORE_PUBLIC_DOWNLOAD_HOSTS`。
 
-如果输入框出现 `replace-with-...`、`example` 或其他公开固定字符串，不要点击部署。这通常表示部署源仍包含会被 Cloudflare 读取的根目录 `.dev.vars.example`。请确认使用仓库最新版本并提交 issue。
+- 如果输入框出现 `replace-with-...`、`example` 等固定字符串，不要直接使用，替换为自己生成的随机值。
+- 如果表单没有弹出两个 Token 输入框，或强制要求填写 `SUB_STORE_PUBLIC_DOWNLOAD_HOSTS`，说明你部署的是旧版本副本。请同步上游最新版本后重新部署，或在 Cloudflare Worker 的「Settings -> Variables and Secrets」中手动添加这两个 Secret 后重新触发部署。
 
 跨平台生成随机值：
 

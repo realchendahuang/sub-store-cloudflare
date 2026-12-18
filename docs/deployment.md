@@ -31,7 +31,7 @@ Cloudflare 会读取根目录 [../wrangler.jsonc](../wrangler.jsonc)，自动 pr
 node --input-type=module -e "import{randomBytes as r}from'node:crypto';console.log(r(32).toString('base64url'));console.log(r(32).toString('base64url'))"
 ```
 
-第一行用于 admin token，第二行用于 download token。两个值必须不同。仓库根目录不提供 `.dev.vars.example`，避免 Cloudflare 部署表单把公开占位字符串当作 Secret 默认值。
+第一行用于 admin token，第二行用于 download token。两个值必须不同。仓库根目录的 `.dev.vars.example` 仅声明空值的两个 Secret 键名，让 Cloudflare 部署表单自动弹出空白必填输入框，同时避免预填公开占位字符串。可选变量 `SUB_STORE_PUBLIC_DOWNLOAD_HOSTS` 不写在 `wrangler.jsonc` 默认 `vars` 中，需要独立下载域名时可在部署后按需添加。
 
 部署后进入：
 

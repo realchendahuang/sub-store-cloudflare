@@ -189,3 +189,9 @@ export type AppConfig = {
   templates: TemplateRecord[];
   settings?: AppSettings;
 };
+
+declare global {
+  interface SubStoreEnv {
+    SUB_STORE_PUBLIC_DOWNLOAD_HOSTS?: string;
+  }
+}

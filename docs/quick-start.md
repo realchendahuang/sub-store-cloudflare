@@ -45,7 +45,7 @@ pnpm run tokens:generate
 5. 构建命令是 `pnpm run build`。
 6. 部署命令是 `pnpm run deploy`。
 
-Secret 输入框不应该出现可直接使用的公开默认值。如果看到 `replace-with-...` 一类固定字符串，请不要部署，并到仓库 issue 反馈。
+Secret 输入框默认应为空白。如果看到 `replace-with-...` 一类固定字符串，请不要直接部署，请替换为自己生成的随机值。`SUB_STORE_PUBLIC_DOWNLOAD_HOSTS` 为可选配置（仅在需要单独下载域名时使用），一键部署时不需要填写。
 
 点击部署后，Cloudflare 会自动 provision D1、运行 migrations、构建前端并部署 Worker。
 
@@ -60,7 +60,7 @@ https://sub-store-cloudflare.<你的子域>.workers.dev
 第一次进入使用：
 
 ```text
-https://sub-store-cloudflare.<你的子域>.workers.dev/?token=<admin-token>
+https://sub-store-cloudflare.<你的子域>.workers.dev/#token=<admin-token>
 ```
 
 前端读取 Token 后会把它从地址栏移除，并保存在当前浏览器中用于后续管理请求。
