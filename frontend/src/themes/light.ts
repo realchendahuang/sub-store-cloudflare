@@ -1,44 +1,44 @@
 export default {
   meta: {
     name: '基础日间',
-    author: 'DesnLee',
+    author: 'Tone UI',
     label: 'light',
     extend: '',
   },
   colors: {
-    // 全局高亮色
-    'primary-color': '#478EF2',
-    'primary-color-end': '#496AF2',
-    'second-color': '#FA6419',
-    'third-color': '#0ED57D',
+    // 90/9/1 Radix Sand + Pure Ink
+    'primary-color': 'var(--tone-primary)',
+    'primary-color-end': 'var(--tone-primary)',
+    'second-color': 'var(--tone-accent)',
+    'third-color': 'var(--tone-success)',
 
-    'danger-color': '#E56459',
-    'succeed-color': '#0ED57D',
+    'danger-color': 'var(--tone-danger)',
+    'succeed-color': 'var(--tone-success)',
 
     // icon色
-    'icon-nav-bar-right': '#606266',
-    'unimportant-icon-color': '#00000034',
+    'icon-nav-bar-right': 'var(--tone-ink-secondary)',
+    'unimportant-icon-color': 'var(--tone-ink-faint)',
 
     // 组件色
-    'status-bar-background-color': '#F4F4F4BB',
-    'background-color': '#F4F4F4',
-    'nav-bar-color': '#F4F4F4BB',
-    'tab-bar-color': '#F4F4F4BB',
-    'popup-color': '#F4F4F4',
-    'divider-color': '#00000006',
-    'card-color': '#FAFAFA',
-    'dialog-color': '#F8F8F8',
-    'switch-close-background-color': '#00000012',
-    'switch-active-background-color': '#478EF2',
-    'compare-item-background-color': '#EEEEEE',
-    'picker-mask-near-color': '#F4F4F448',
-    'picker-mask-far-color': '#F4F4F4',
+    'status-bar-background-color': 'var(--tone-bg)',
+    'background-color': 'var(--tone-bg)',
+    'nav-bar-color': 'color-mix(in srgb, var(--tone-bg) 82%, transparent)',
+    'tab-bar-color': 'color-mix(in srgb, var(--tone-bg-surface) 84%, transparent)',
+    'popup-color': 'var(--tone-bg-surface)',
+    'divider-color': 'var(--tone-border)',
+    'card-color': 'var(--tone-bg-surface)',
+    'dialog-color': 'var(--tone-bg-surface)',
+    'switch-close-background-color': 'var(--tone-border)',
+    'switch-active-background-color': 'var(--tone-primary)',
+    'compare-item-background-color': 'var(--tone-bg-subtle)',
+    'picker-mask-near-color': 'color-mix(in srgb, var(--tone-bg-surface) 28%, transparent)',
+    'picker-mask-far-color': 'var(--tone-bg-surface)',
 
     // 文字色
-    'primary-text-color': '#303133',
-    'second-text-color': '#606266',
-    'comment-text-color': '#909399',
-    'lowest-text-color': '#c0c4cc',
+    'primary-text-color': 'var(--tone-ink)',
+    'second-text-color': 'var(--tone-ink-secondary)',
+    'comment-text-color': 'var(--tone-ink-muted)',
+    'lowest-text-color': 'var(--tone-ink-faint)',
 
     // 其他
     'img-brightness': '0',
@@ -46,7 +46,7 @@ export default {
     'tab-bar-blur': '16px',
     'sticky-title-blur': '16px',
 
-    'compare-tag-text-color': '#707277',
-    'compare-tag-background-color': '#c0c4cc',
+    'compare-tag-text-color': 'var(--tone-ink-secondary)',
+    'compare-tag-background-color': 'var(--tone-bg-subtle)',
   },
 };

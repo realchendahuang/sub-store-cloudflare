@@ -24,10 +24,19 @@ const isBackend = /\/(api|download)\/.+/.test(route.fullPath)
     justify-content: center;
     align-items: center;
     flex-direction: column;
-    color: var(--primary-text-color);
+    color: var(--tone-ink);
 
     h3 {
-      padding: 0 24px 24px 24px;
+      padding: 0 24px 20px 24px;
+      font-size: var(--tone-text-xl);
+      font-weight: 600;
+    }
+
+    a {
+      color: var(--tone-ink-secondary);
+      font-size: var(--tone-text-caption);
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
   }
 </style>

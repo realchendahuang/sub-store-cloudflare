@@ -104,19 +104,17 @@ const { navBarHeight } = storeToRefs(systemStore);
     height: max-content;
     top: calc(v-bind(navBarHeight) + 16px);
     width: 60px;
-    padding: 8px 0;
-    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    z-index: 101;
-    
-    background: var(--tab-bar-color);
-    border: 1px solid var(--divider-color);
-    border-radius: var(--item-card-radios, 20px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    backdrop-filter: blur(var(--tab-bar-blur, 20px));
-    -webkit-backdrop-filter: blur(var(--tab-bar-blur, 20px));
+    padding: 8px;
+    transition: width var(--tone-dur-surface) var(--tone-ease-out);
+    z-index: var(--tone-z-dock);
+
+    border-radius: var(--tone-radius-lg);
+    background: var(--tone-bg-surface);
+    border: 1px solid var(--tone-border);
+    box-shadow: var(--tone-shadow-xs);
 
     // 紧贴 .page-body 左侧，宽度与 --content-max-width 保持同步
-    left: calc(50vw - var(--content-max-width) / 2);
+    left: calc(50vw - var(--content-max-width) / 2 - 12px);
     transform: translateX(-100%);
   }
 
@@ -144,17 +142,31 @@ const { navBarHeight } = storeToRefs(systemStore);
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    color: var(--lowest-text-color);
+    color: var(--tone-ink-muted);
     width: 100%;
-    padding: 14px 24px;
-    transition: color 0.2s, background 0.2s;
+    padding: 11px 14px;
+    border-radius: var(--tone-radius-md);
+    transition: color var(--tone-dur-control) var(--tone-ease-out),
+      background-color var(--tone-dur-control) var(--tone-ease-out),
+      transform var(--tone-dur-press-in) var(--tone-ease-out);
+
+    &:active {
+      transform: scale(var(--tone-press-scale));
+    }
 
     &.active {
-      color: var(--primary-color);
+      color: var(--tone-ink);
+      background: var(--tone-bg-subtle);
     }
 
     &:hover:not(.active) {
-      color: var(--primary-text-color);
+      color: var(--tone-ink);
+      background: var(--tone-bg-subtle);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
     }
 
     .icon-container {
@@ -164,25 +176,29 @@ const { navBarHeight } = storeToRefs(systemStore);
       justify-content: center;
     }
 
-    // 与 nut-icon（22px）保持同样的占位，折叠成纯图标时不留空缺
+    // 与 nut-icon（20px）保持同样的占位，折叠成纯图标时不留空缺
     .menu-icon {
-      width: 22px;
-      height: 22px;
+      width: 20px;
+      height: 20px;
     }
 
     .label {
-      margin-left: 14px;
-      font-weight: 600;
+      margin-left: 12px;
+      font-weight: 500;
       white-space: nowrap;
-      font-size: 14px;
+      font-size: var(--tone-text-caption);
       line-height: 1;
+    }
+
+    &.active .label {
+      font-weight: 600;
     }
   }
 
   // Adjustments for collapsed icon-only mode
   &:not(.is-expanded) {
     .menu-item {
-      padding: 14px 0;
+      padding: 11px 0;
       justify-content: center;
     }
   }
@@ -193,8 +209,8 @@ const { navBarHeight } = storeToRefs(systemStore);
     right: -2px;
     width: 8px;
     height: 8px;
-    border-radius: 50%;
-    background: var(--nut-badge-background-color, #e2231a);
+    border-radius: var(--tone-radius-pill);
+    background: var(--tone-danger);
   }
 }
 </style>

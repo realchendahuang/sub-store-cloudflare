@@ -17,7 +17,7 @@
           padding: '20px 12px 0 12px',
         }"
         close-icon="close-little"
-        z-index="11000"
+        :z-index="50"
         closeable
         round
       >
@@ -314,6 +314,7 @@
 
 <script lang="ts" setup>
 import { Dialog } from '@nutui/nutui';
+import { useEventListener } from '@vueuse/core';
 import { storeToRefs } from "pinia";
 import { computed, onMounted, ref, toRaw, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -344,6 +345,11 @@ const fileInput = ref(null);
 const uploadIsLoading = ref(false);
 const restoreIsLoading = ref(false);
 const addSubBtnIsVisible = ref(false);
+useEventListener(window, 'keydown', (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && !event.isComposing && addSubBtnIsVisible.value) {
+    addSubBtnIsVisible.value = false;
+  }
+});
 const adminToken = ref(getStoredAdminToken());
 // 登出 / 401 清除 token 后，同步清空输入框
 watch(adminTokenState, (value) => {
@@ -680,31 +686,41 @@ const importTips = () => {
 <style lang="scss" scoped>
 .drag-btn-wrapper {
   position: relative;
-  z-index: 999;
+  z-index: var(--tone-z-dock);
 
   .drag-btn {
     width: 48px;
     height: 48px;
-    border-radius: 50%;
-    background-image: linear-gradient(
-      to bottom right,
-      var(--primary-color),
-      var(--primary-color-end)
-    );
-    box-shadow: 0 4px 8px #0003;
+    border-radius: var(--tone-radius-pill);
+    background: var(--tone-primary);
+    color: var(--tone-ink-on-primary);
+    box-shadow: var(--tone-shadow-popover);
     display: flex;
     justify-content: center;
     align-items: center;
+    transition: transform var(--tone-dur-press-in) var(--tone-ease-out),
+      background-color var(--tone-dur-control) var(--tone-ease-out);
+
+    &:active {
+      transform: scale(var(--tone-press-scale-icon));
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
+    }
 
     &.refresh {
-      background: var(--second-color);
+      background: var(--tone-bg-surface);
+      color: var(--tone-ink);
+      border: 1px solid var(--tone-border);
       margin-bottom: 12px;
     }
 
     > svg {
-      width: 20px;
-      height: 20px;
-      color: #fffb;
+      width: 18px;
+      height: 18px;
+      color: currentColor;
     }
   }
 }
@@ -716,51 +732,56 @@ const importTips = () => {
   padding: 0 20px;
 
   label {
-    color: var(--second-text-color);
-    font-size: 13px;
+    color: var(--tone-ink-secondary);
+    font-size: var(--tone-text-sm);
+    font-weight: 500;
   }
 
   input {
     width: 100%;
     box-sizing: border-box;
-    border: 1px solid var(--divider-color);
-    border-radius: 10px;
-    background: var(--card-color);
-    color: var(--primary-text-color);
-    padding: 12px 14px;
-    font-size: 14px;
-    outline: none;
+    border: 1px solid var(--tone-border-control);
+    border-radius: var(--tone-radius-md);
+    background: var(--tone-bg-surface);
+    color: var(--tone-ink);
+    padding: 10px 14px;
+    font-size: var(--tone-text-caption);
+    box-shadow: var(--tone-input-trough);
 
-    &:focus {
-      border-color: var(--primary-color);
+    &:focus-visible {
+      outline: none;
+      border-color: var(--tone-primary);
+      box-shadow: var(--tone-shadow-focus);
     }
   }
 }
 
 .empty-state-image {
-  width: 96px;
-  height: 96px;
+  width: 88px;
+  height: 88px;
   object-fit: contain;
 }
 
 .onboarding-card {
   box-sizing: border-box;
-  border: 1px solid color-mix(in srgb, var(--primary-color) 24%, var(--divider-color));
-  border-radius: var(--item-card-radios);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary-color) 8%, var(--card-color)), var(--card-color));
-  color: var(--second-text-color);
+  border-radius: var(--tone-radius-lg);
+  background: var(--tone-bg-surface);
+  box-shadow: var(--tone-shadow-border), var(--tone-shadow-card);
+  color: var(--tone-ink-secondary);
 
   h3 {
     margin: 4px 0 6px;
-    color: var(--primary-text-color);
-    font-size: 18px;
+    color: var(--tone-ink);
+    font-size: var(--tone-text-lg);
+    font-weight: 600;
+    letter-spacing: var(--tone-tracking-heading);
   }
 
   p {
     margin: 0;
-    color: var(--comment-text-color);
-    font-size: 13px;
-    line-height: 1.6;
+    color: var(--tone-ink-muted);
+    font-size: var(--tone-text-sm);
+    line-height: var(--tone-leading-normal);
   }
 }
 
@@ -773,7 +794,7 @@ const importTips = () => {
 .onboarding-inline {
   width: calc(100% - 1.5rem);
   margin: 12px auto 16px;
-  padding: 16px;
+  padding: 16px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -781,10 +802,9 @@ const importTips = () => {
 }
 
 .onboarding-kicker {
-  color: var(--primary-color);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .04em;
+  color: var(--tone-ink-muted);
+  font-size: var(--tone-text-xs);
+  font-weight: 500;
 }
 
 .onboarding-desc {
@@ -804,23 +824,25 @@ const importTips = () => {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 10px;
-    border-radius: 10px;
-    background: var(--background-color);
-    color: var(--second-text-color);
-    font-size: 12px;
+    padding: 10px 12px;
+    border-radius: var(--tone-radius-md);
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink-secondary);
+    font-size: var(--tone-text-xs);
     text-align: left;
   }
 
   strong {
-    width: 24px;
-    height: 24px;
-    flex: 0 0 24px;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
     display: grid;
     place-items: center;
-    border-radius: 50%;
-    background: var(--primary-color);
-    color: white;
+    border-radius: var(--tone-radius-pill);
+    background: var(--tone-primary);
+    color: var(--tone-ink-on-primary);
+    font-weight: 600;
+    font-size: var(--tone-text-xs);
   }
 }
 
@@ -831,8 +853,9 @@ const importTips = () => {
   gap: 16px;
 
   a:not(.onboarding-action) {
-    color: var(--primary-color);
-    font-size: 13px;
+    color: var(--tone-ink-secondary);
+    font-size: var(--tone-text-sm);
+    font-weight: 500;
   }
 }
 
@@ -859,21 +882,20 @@ const importTips = () => {
   margin-top: 14px;
 
   a {
-    color: var(--primary-color);
-    font-size: 14px;
+    color: var(--tone-ink-secondary);
+    font-size: var(--tone-text-caption);
   }
 }
 
 .add-sub-popup {
-  background-color: var(--popup-color);
-  // position: relative;
+  background-color: var(--tone-bg-surface);
   .title-btn {
     display: flex;
     justify-content: center;
     align-items: center;
     margin-bottom: 12px;
     .nut-icon {
-      color: var(--comment-text-color);
+      color: var(--tone-ink-muted);
     }
     :deep(.nut-icon-tips:before) {
       cursor: pointer;
@@ -883,21 +905,23 @@ const importTips = () => {
   .add-sub-panel-title {
     width: auto;
     text-align: center;
-    font-size: 16px;
-    color: var(--second-text-color);
+    font-size: var(--tone-text-base);
+    font-weight: 500;
+    color: var(--tone-ink);
     &.or {
-      margin: 0 4px;
-      color: var(--comment-text-color);
+      margin: 0 6px;
+      color: var(--tone-ink-muted);
+      font-weight: 400;
     }
   }
 
   .add-sub-panel-list {
     padding: 16px 0;
-    font-size: 16px;
-    font-weight: bold;
+    font-size: var(--tone-text-base);
+    font-weight: 600;
     display: flex;
     width: 100%;
-    color: var(--second-text-color);
+    color: var(--tone-ink);
 
     > li {
       width: 50%;
@@ -906,16 +930,28 @@ const importTips = () => {
 
       .router-link {
         width: 100%;
+        padding: 12px 8px;
+        border-radius: var(--tone-radius-lg);
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: space-between;
+        transition: background-color var(--tone-dur-control) var(--tone-ease-out);
+
+        &:hover {
+          background: var(--tone-bg-subtle);
+        }
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: var(--tone-shadow-focus);
+        }
 
         > svg {
-          width: 44px;
-          height: 44px;
-          color: var(--primary-color);
-          margin-bottom: 12px;
+          width: 40px;
+          height: 40px;
+          color: var(--tone-ink);
+          margin-bottom: 10px;
         }
       }
     }
@@ -929,36 +965,34 @@ const importTips = () => {
   justify-content: flex-start;
   align-items: center;
   cursor: pointer;
-  padding-left: 8px;
-  font-weight: bold;
-  //padding-left: var(--safe-area-side);
+  padding-left: 4px;
+  font-size: var(--tone-text-sm);
+  font-weight: 600;
+  color: var(--tone-ink-muted);
+
   .list-title-text {
     margin-right: 6px;
   }
   :deep(.nut-icon) {
-    // transform: rotate(270deg);
     font-size: 12px;
     height: 12px;
-    opacity: .6;
-    margin-top: 3px;
+    opacity: 0.7;
+    margin-top: 2px;
   }
 }
 
 .title-wrappers {
-  // margin-top: var(--safe-area-side);
-  // backdrop-filter: blur(var(--sticky-title-blur));
-  // -webkit-backdrop-filter: blur(var(--sticky-title-blur));
   margin-top: 0;
   padding-top: 0;
-  color: var(--comment-text-color);
+  color: var(--tone-ink-muted);
 }
 
 .desc-about {
   display: block;
-  padding: 100px 30px 50px;
-  color: var(--comment-text-color);
-  font-size: 12px;
-  line-height: 20px;
+  padding: 64px 24px 40px;
+  color: var(--tone-ink-muted);
+  font-size: var(--tone-text-xs);
+  line-height: var(--tone-leading-normal);
   margin-top: 8px;
   margin-bottom: 20px;
   text-align: left;
@@ -971,19 +1005,21 @@ const importTips = () => {
 
 .desc-title a,
 .desc-about a {
-  color: var(--primary-color);
+  color: var(--tone-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .draggable-item {
-  margin-top: 12px;
-  margin-bottom: 12px;
-  border-radius: var(--item-card-radios);
+  margin-top: 10px;
+  margin-bottom: 10px;
+  border-radius: var(--tone-radius-lg);
   overflow: hidden;
 }
 
 .chosensub {
-  box-shadow: 0 0 10px var(--primary-color);
-  border-radius: var(--item-card-radios);
+  box-shadow: var(--tone-shadow-focus);
+  border-radius: var(--tone-radius-lg);
   overflow: hidden;
 }
 
@@ -992,14 +1028,14 @@ const importTips = () => {
   .list-draggable.dual-column {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    gap: 14px;
     align-items: start;
     padding-top: 12px;
 
     > .draggable-item {
       min-width: 0;
       margin: 0;
-      border-radius: var(--item-card-radios);
+      border-radius: var(--tone-radius-lg);
       overflow: hidden;
     }
   }
@@ -1008,44 +1044,54 @@ const importTips = () => {
     width: 100%;
     display: flex;
     flex-wrap: wrap;
+    gap: 4px;
     position: fixed;
-    padding: 10px;
+    padding: 10px 12px;
     top: v-bind(tagNavBarHeight);
-    z-index: 10;
-    backdrop-filter: blur(var(--nav-bar-blur));
-    -webkit-backdrop-filter: blur(var(--nav-bar-blur));
+    z-index: var(--tone-z-sticky);
+    backdrop-filter: blur(var(--nav-bar-blur, 16px));
+    -webkit-backdrop-filter: blur(var(--nav-bar-blur, 16px));
     background: var(--nav-bar-color);
+    border-bottom: 1px solid var(--tone-border);
     @include centered-fixed-container;
-      @media screen and (min-width: 768px) {
-        border-radius: var(--item-card-radios);
-        overflow: hidden;
-      }
     .tag {
-      font-size: 12px;
-      color: var(--second-text-color);
-      margin: 0px 5px;
-      padding: 7.5px 2.5px 4px;
+      font-size: var(--tone-text-xs);
+      font-weight: 500;
+      color: var(--tone-ink-muted);
+      padding: 5px 10px;
+      border-radius: var(--tone-radius-pill);
       cursor: pointer;
       -webkit-user-select: none;
       user-select: none;
-      border-bottom: 1px solid transparent;
+      transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+        color var(--tone-dur-control) var(--tone-ease-out);
+
+      &:hover {
+        color: var(--tone-ink);
+        background: var(--tone-bg-subtle);
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: var(--tone-shadow-focus);
+      }
     }
     .current {
-      border-bottom: 1px solid var(--primary-color);
-      color: var(--primary-color);
+      background: var(--tone-primary);
+      color: var(--tone-ink-on-primary);
+      font-weight: 600;
     }
   }
   .subs-list-content {
     width: calc(100% - 1.5rem);
     margin-left: auto;
     margin-right: auto;
-    margin-top: 0;
+    margin-top: 16px;
     padding: 0;
-    // margin-top: var(--safe-area-side);
   }
 
   .subs-list-content + .subs-list-content {
-    margin-top: 8px;
+    margin-top: 18px;
   }
 }
 </style>

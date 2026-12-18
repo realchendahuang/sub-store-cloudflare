@@ -54,20 +54,18 @@ watchEffect(() => {
 
 <style lang="scss">
 #app {
-  font-family: "Roboto", "nutui-iconfont", "Noto Sans", Arial, "PingFang SC",
-    "Source Han Sans SC", "Source Han Sans CN", "Microsoft YaHei", "ST Heiti",
-    SimHei, sans-serif;
+  font-family: var(--tone-font-sans);
   display: flex;
   align-items: center;
   flex-direction: column;
   position: absolute;
   min-height: 100%;
   width: 100%;
-  background: var(--background-color);
+  background: var(--tone-bg);
+  color: var(--tone-ink);
   overflow: hidden;
 
   .page-body {
-    // overflow: hidden;
     flex: 1;
     display: flex;
     flex-direction: column;

@@ -25,6 +25,8 @@
   .app-layout-wrapper {
     flex: 1;
     padding: 56px 0 v-bind(height) 0;
+    background: var(--tone-bg);
+    color: var(--tone-ink);
     overflow: auto;
   }
 

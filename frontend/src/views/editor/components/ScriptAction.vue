@@ -106,19 +106,20 @@ const localized = (english: string, chinese?: string) => locale.value.startsWith
 .script-description,
 .script-compatibility,
 .script-unavailable {
-  color: var(--comment-text-color);
-  font-size: 12px;
+  color: var(--tone-ink-muted);
+  font-size: var(--tone-text-xs);
   line-height: 1.5;
   margin: 0 0 8px;
 }
 
 .script-compatibility {
-  color: var(--primary-color);
+  color: var(--tone-ink-secondary);
+  font-weight: 500;
 }
 
 .options-label {
-  color: var(--second-text-color);
-  font-size: 12px;
+  color: var(--tone-ink-secondary);
+  font-size: var(--tone-text-xs);
   margin-right: 12px;
 }
 </style>

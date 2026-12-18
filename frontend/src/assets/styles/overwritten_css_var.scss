@@ -1,16 +1,92 @@
+// Tone UI 全局组件覆写层（对齐 NutUI 3 与 Toastify 至 Radix Sand + Pure Ink）
+
+// 按钮：Pure Ink 主按钮 + 全站统一 Apple G² 圆角 + 焦点环
+.nut-button,
+.nut-button--round {
+  border-radius: var(--tone-radius-md) !important;
+  font-family: var(--tone-font-sans);
+  font-weight: 500;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    border-color var(--tone-dur-control) var(--tone-ease-out),
+    color var(--tone-dur-control) var(--tone-ease-out),
+    transform var(--tone-dur-press-in) var(--tone-ease-out);
+
+  &:active:not(:disabled) {
+    transform: scale(var(--tone-press-scale));
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
+
+  &.nut-button--primary:not(.nut-button--plain) {
+    background: var(--tone-primary);
+    border-color: var(--tone-primary);
+    color: var(--tone-ink-on-primary);
+  }
+
+  &.nut-button--primary.nut-button--plain {
+    background: transparent;
+    border-color: var(--tone-border-control);
+    color: var(--tone-ink);
+  }
+
+  &.nut-button--default {
+    background: var(--tone-bg-surface);
+    border-color: var(--tone-border-control);
+    color: var(--tone-ink);
+  }
+
+  &.nut-button--danger:not(.nut-button--plain) {
+    background: var(--tone-danger);
+    border-color: var(--tone-danger);
+    color: var(--tone-ink-on-accent);
+  }
+
+  &.nut-button--danger.nut-button--plain {
+    background: transparent;
+    border-color: var(--tone-danger);
+    color: var(--tone-danger);
+  }
+}
+
+.dark .nut-button.nut-button--danger.nut-button--plain {
+  color: color-mix(in srgb, var(--tone-danger) 62%, var(--tone-ink));
+  border-color: color-mix(in srgb, var(--tone-danger) 70%, var(--tone-ink));
+}
+
+// 消除 NutUI Swipe 的 transition: all 违例
+.nut-swipe {
+  transition: transform var(--tone-dur-surface) var(--tone-ease-out) !important;
+}
+
+// 移动端输入框/下拉框字号 >= 16px，避免 iOS Safari 聚焦自动放大
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 // switch
 .nut-switch {
-  background: var(--switch-active-background-color);
+  background: var(--tone-primary);
+
+  &.switch-close {
+    background: var(--tone-border);
+  }
 }
 
 // tab 切换面板
 .tab-panel-wrapper {
-  background-color: var(--popup-color);
-  color: var(--primary-text-color);
+  background-color: var(--tone-bg-surface);
+  color: var(--tone-ink);
 
   .auto-tab-panel {
     .nut-tabs__titles {
-      border-bottom: 1px solid var(--divider-color);
+      border-bottom: 1px solid var(--tone-border);
     }
 
     .nut-tabpane {
@@ -25,21 +101,23 @@
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 10;
+  z-index: var(--tone-z-sticky);
   display: flex;
   flex-wrap: nowrap;
   align-items: flex-start;
   width: 100%;
   overflow: hidden;
-  padding: 10px;
-  background: var(--nav-bar-color);
-  backdrop-filter: blur(var(--nav-bar-blur));
-  -webkit-backdrop-filter: blur(var(--nav-bar-blur));
-  color: var(--primary-text-color);
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--tone-bg) 82%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--tone-border);
+  color: var(--tone-ink);
   max-width: var(--content-max-width);
 
   @media screen and (min-width: 768px) {
-    border-radius: var(--item-card-radios);
+    border: 1px solid var(--tone-border);
+    border-radius: var(--tone-radius-lg);
   }
 
   .editor-section-tab-list {
@@ -50,42 +128,63 @@
   }
 
   .editor-section-tab {
-    margin: 0 5px;
-    padding: 7.5px 2.5px 4px;
+    margin: 0 4px;
+    padding: 6px 8px;
     border: 0;
-    border-bottom: 1px solid transparent;
+    border-radius: var(--tone-radius-sm);
     background: transparent;
-    color: var(--second-text-color);
-    font-size: 12px;
+    color: var(--tone-ink-muted);
+    font-size: var(--tone-text-sm);
+    font-weight: 500;
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
+    transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+      color var(--tone-dur-control) var(--tone-ease-out);
+
+    &:hover {
+      color: var(--tone-ink);
+      background: var(--tone-bg-subtle);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
+    }
   }
 
   .editor-section-tab.current {
-    border-bottom-color: var(--primary-color);
-    color: var(--primary-color);
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+    font-weight: 600;
   }
 
   .editor-grouping-tips-button {
     flex: 0 0 28px;
     width: 28px;
     height: 28px;
-    margin: 0 5px 0 auto;
+    margin: 0 4px 0 auto;
     padding: 0;
     border: 0;
-    border-radius: 50%;
+    border-radius: var(--tone-radius-pill);
     background: transparent;
-    color: var(--second-text-color);
+    color: var(--tone-ink-muted);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    transition: color var(--tone-dur-control) var(--tone-ease-out),
+      background-color var(--tone-dur-control) var(--tone-ease-out);
 
-    &:hover,
-    &:focus {
-      color: var(--primary-color);
+    &:hover {
+      color: var(--tone-ink);
+      background: var(--tone-bg-subtle);
+    }
+
+    &:focus-visible {
+      color: var(--tone-ink);
       outline: none;
+      box-shadow: var(--tone-shadow-focus);
     }
 
     svg {
@@ -96,59 +195,58 @@
 }
 
 .editor-section-tabs + .form-block-wrapper {
-  padding-top: 51px;
+  padding-top: 56px;
 }
 
 .editor-tab-fixed-offset {
-  padding-top: 40px;
+  padding-top: 44px;
 }
 
 // sticky title 顶部粘性定位标题
 .sticky-title-wrapper {
   margin-top: var(--safe-area-side);
-  // backdrop-filter: blur(var(--sticky-title-blur));
-  // -webkit-backdrop-filter: blur(var(--sticky-title-blur));
-  color: var(--comment-text-color);
-  // background-color: var(--nav-bar-color);
+  color: var(--tone-ink-muted);
 }
 
-// picker
+// picker & popup
 .nut-popup {
   -webkit-user-select: none;
   user-select: none;
-  // NutUI popups are teleported to body, so scoped pop-class styles on pages
-  // cannot reliably theme the popup root after CSS code splitting. The doubled
-  // selector keeps this override stable when Vite dev injects NutUI styles later.
+
   &.nut-popup {
-    background-color: var(--popup-color);
-    color: var(--primary-text-color);
+    background-color: var(--tone-bg-surface);
+    color: var(--tone-ink);
+    box-shadow: var(--tone-shadow-popover);
   }
 
   &.popup-bottom {
     @include popup-centered;
+    border-top: 1px solid var(--tone-border);
+    border-top-left-radius: var(--tone-radius-xl);
+    border-top-right-radius: var(--tone-radius-xl);
   }
 
   .nut-picker-roller {
     @media screen and (min-width: 560px) {
-      transition: transform 300ms 0s !important;
+      transition: transform var(--tone-dur-surface) var(--tone-ease-out) !important;
     }
   }
 
   .nut-cascader__bar {
-    color: var(--primary-text-color);
-    background-color: var(--popup-color);
+    color: var(--tone-ink);
+    background-color: var(--tone-bg-surface);
   }
 
   .nut-cascader.nut-tabs {
-    background-color: var(--popup-color);
+    background-color: var(--tone-bg-surface);
     .nut-tabs__titles {
-      background: var(--popup-color);
+      background: var(--tone-bg-surface);
     }
     .nut-tabs__content {
-      background: var(--popup-color);
+      background: var(--tone-bg-surface);
 
       .nut-tabpane {
-        background-color: var(--popup-color);
+        background-color: var(--tone-bg-surface);
         margin-bottom: 60px;
       }
     }
@@ -156,7 +254,7 @@
 
   .nut-picker__bar,
   .nut-picker__column {
-    background-color: var(--popup-color);
+    background-color: var(--tone-bg-surface);
   }
   .nut-picker__column {
     cursor: grab;
@@ -186,41 +284,52 @@ img.auto-reverse {
   .nut-image {
     .nut-img-loading,
     .nut-img-error {
-      background-color: var(--background-color);
+      background-color: var(--tone-bg-subtle);
     }
   }
 }
 
 // dialog
 .auto-dialog {
-  background-color: var(--dialog-color) !important;
+  background-color: var(--tone-bg-surface) !important;
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-xl) !important;
+  box-shadow: var(--tone-shadow-popover);
 
   > .nut-dialog {
     > .nut-dialog__content {
       max-height: unset;
+      color: var(--tone-ink-secondary);
     }
 
     > .nut-dialog__header {
-      color: var(--primary-text-color);
-      font-weight: bold;
+      color: var(--tone-ink);
+      font-weight: 600;
     }
   }
 }
-// nut-popup round popup-bottom nut-cascader__popup
-// form
+
+// form & cell group
+.nut-cell-group__warp {
+  border-radius: var(--tone-radius-lg) !important;
+  box-shadow: var(--tone-shadow-border);
+  background: var(--tone-bg-surface) !important;
+}
+
 .nut-cascader__popup,
 .nut-cascader-pane,
 .nut-cell-group__warp {
   .nut-form-item,
   .nut-textarea {
-    background: var(--card-color);
+    background: var(--tone-bg-surface);
 
     .nut-form-item__label {
-      color: var(--comment-text-color);
+      color: var(--tone-ink-secondary);
+      font-weight: 500;
     }
 
     &::after {
-      border-color: var(--divider-color);
+      border-color: var(--tone-border);
     }
   }
 }
@@ -251,33 +360,51 @@ img.auto-reverse {
 .nut-input-readonly,
 .nut-input,
 .nut-input-text {
-  color: var(--second-text-color) !important;
+  color: var(--tone-ink) !important;
 }
 
 input::placeholder,
 textarea::placeholder,
 .nut-input__placeholder {
-  color: var(--comment-text-color) !important;
+  color: var(--tone-ink-faint) !important;
   opacity: 1;
 }
 input:-moz-placeholder,
 textarea:-moz-placeholder {
-  color: var(--comment-text-color) !important;
+  color: var(--tone-ink-faint) !important;
   opacity: 1;
 }
 input::-moz-placeholder,
 textarea::-moz-placeholder {
-  color: var(--comment-text-color) !important;
+  color: var(--tone-ink-faint) !important;
   opacity: 1;
 }
 input:-ms-input-placeholder,
 textarea:-ms-input-placeholder {
-  color: var(--comment-text-color) !important;
+  color: var(--tone-ink-faint) !important;
 }
 input::-webkit-input-placeholder,
 textarea::-webkit-input-placeholder {
-  color: var(--comment-text-color) !important;
+  color: var(--tone-ink-faint) !important;
   opacity: 1;
+}
+
+// Notify & Toastify: 高对比纯色、居顶不遮挡底部操作
+.nut-notify {
+  font-size: var(--tone-text-sm);
+  font-weight: 500;
+  color: var(--tone-ink-on-primary);
+  background: var(--tone-primary);
+}
+
+.nut-notify--danger {
+  background: var(--tone-danger);
+  color: #ffffff;
+}
+
+.nut-notify--success {
+  background: var(--tone-success);
+  color: #ffffff;
 }
 
 .Toastify__close-button {
@@ -286,13 +413,19 @@ textarea::-webkit-input-placeholder {
   bottom: -8px;
 }
 
-.Toastify__toast-container, .Toastify__toast-container--top-center  {
-  --toastify-toast-min-height: 48px;
+.Toastify__toast-container,
+.Toastify__toast-container--top-center {
+  --toastify-toast-min-height: 44px;
+  z-index: var(--tone-z-toast);
 }
 
-.nut-radio, .nut-radio--round, .nut-checkbox, .nut-checkbox--round  {
+.nut-radio,
+.nut-radio--round,
+.nut-checkbox,
+.nut-checkbox--round {
   cursor: pointer;
 }
-.fa-circle-question, .fa-location-arrow {
+.fa-circle-question,
+.fa-location-arrow {
   cursor: pointer;
 }

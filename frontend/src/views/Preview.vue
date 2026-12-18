@@ -123,17 +123,16 @@ const copyUrl = async () => {
   padding: env(safe-area-inset-top) var(--safe-area-side) 0;
   position: sticky;
   top: 0;
-  z-index: 19;
+  z-index: var(--tone-z-header);
   display: flex;
   gap: 12px;
   justify-content: space-between;
   align-items: center;
   min-height: var(--compare-header-offset);
   box-sizing: border-box;
-  border-bottom: 1px solid;
-  color: var(--primary-text-color);
-  background: var(--background-color);
-  border-color: var(--divider-color);
+  border-bottom: 1px solid var(--tone-border);
+  color: var(--tone-ink);
+  background: var(--tone-bg);
   width: 100%;
 
   &.preview-popup-header {
@@ -168,9 +167,6 @@ const copyUrl = async () => {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-    .displayNameText,
-    .url {
       display: block;
     }
     > svg {
@@ -182,7 +178,10 @@ const copyUrl = async () => {
       flex-shrink: 0;
     }
     .url {
+      font-family: var(--tone-font-mono);
+      font-size: var(--tone-text-xs);
       text-decoration: underline;
+      text-underline-offset: 2px;
     }
   }
   h1 {
@@ -192,7 +191,7 @@ const copyUrl = async () => {
     flex: 1;
     min-width: 0;
     margin: 0;
-    font-size: 20px;
+    font-size: var(--tone-text-lg);
     line-height: 1;
     font-weight: 500;
 
@@ -203,11 +202,11 @@ const copyUrl = async () => {
     }
 
     span {
-      font-size: 14px;
-      color: var(--second-text-color);
+      font-size: var(--tone-text-caption);
+      color: var(--tone-ink-secondary);
 
       > svg {
-        color: var(--comment-text-color);
+        color: var(--tone-ink-muted);
       }
     }
   }
@@ -216,15 +215,29 @@ const copyUrl = async () => {
     cursor: pointer;
     background: none;
     border: none;
-    font-size: 20px;
+    border-radius: var(--tone-radius-sm);
+    font-size: 18px;
     padding: 8px;
-    color: var(--lowest-text-color);
+    color: var(--tone-ink-muted);
     display: flex;
     justify-content: center;
     align-items: center;
     margin: 0;
+    transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+      color var(--tone-dur-control) var(--tone-ease-out);
+
+    &:hover {
+      background: var(--tone-bg-subtle);
+      color: var(--tone-ink);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
+    }
+
     &.refresh {
-      font-size: 18px;
+      font-size: 16px;
     }
   }
   .btn-groups {
@@ -252,7 +265,7 @@ const copyUrl = async () => {
   width: 32px;
   height: 32px;
   padding: 0;
-  color: var(--icon-nav-bar-right);
+  color: var(--tone-ink-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -271,10 +284,10 @@ const copyUrl = async () => {
   flex: none;
   margin: 0;
   min-width: 20px;
-  font-size: 18px;
+  font-size: var(--tone-text-lg);
   line-height: 1;
   font-weight: 600;
-  color: var(--primary-text-color);
+  color: var(--tone-ink);
   text-align: center;
   overflow: hidden;
 }
@@ -284,14 +297,14 @@ const copyUrl = async () => {
   --compare-header-offset: calc(var(--compare-header-height) + env(safe-area-inset-top));
   width: 100%;
   height: 100vh;
-  z-index: 1000;
+  z-index: var(--tone-z-modal);
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: var(--background-color);
+  background: var(--tone-bg);
   .cmviewRef {
     width: 100%;
   }
@@ -302,7 +315,7 @@ const copyUrl = async () => {
       max-width: 800px;
     }
   }
-  
+
   @media screen and (min-width: 900px) {
     .compare-page-header,
     .cmviewRef {
@@ -310,7 +323,7 @@ const copyUrl = async () => {
       max-width: 900px;
     }
   }
-  
+
   @media screen and (min-width: 1200px) {
     .compare-page-header,
     .cmviewRef {

@@ -194,9 +194,9 @@ const onClickTag = el => {
 
 <style lang="scss" scoped>
   .des-label {
-    font-size: 12px;
+    font-size: var(--tone-text-xs);
     margin-bottom: 8px;
-    color: var(--comment-text-color);
+    color: var(--tone-ink-muted);
 
     &:not(:first-child) {
       margin-top: 16px;
@@ -217,8 +217,16 @@ const onClickTag = el => {
       background: transparent;
       padding: 8px 12px;
       margin-right: 16px;
-      border-bottom: 1px solid var(--lowest-text-color);
-      color: var(--second-text-color);
+      border-bottom: 1px solid var(--tone-border-control);
+      color: var(--tone-ink);
+    }
+
+    > svg {
+      width: 20px;
+      height: 20px;
+      color: var(--tone-ink);
+      flex: 1;
+      padding-right: 12px;
     }
   }
 
@@ -241,6 +249,7 @@ const onClickTag = el => {
       max-width: 100%;
       margin-right: 8px;
       margin-bottom: 8px;
+      border-radius: var(--tone-radius-sm);
 
       span {
         max-width: 95%;
@@ -257,26 +266,7 @@ const onClickTag = el => {
   }
 
   .chosentag {
-    box-shadow: 0 0 5px var(--primary-color);
+    box-shadow: var(--tone-shadow-focus);
     overflow: hidden;
-  }
-
-  .input-wrapper {
-    display: flex;
-    align-items: center;
-
-    > view.nut-input {
-      background: transparent;
-      padding: 8px 12px;
-      margin-right: 16px;
-    }
-
-    > svg {
-      width: 20px;
-      height: 20px;
-      color: var(--primary-color);
-      flex: 1;
-      padding-right: 12px;
-    }
   }
 </style>

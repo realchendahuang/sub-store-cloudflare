@@ -9,7 +9,7 @@ const mql = window.matchMedia('(prefers-color-scheme: dark)');
 // 通用变量
 const commonVariables = {
   'safe-area-side': '16px',
-  'item-card-radios': '12px',
+  'item-card-radios': 'var(--tone-radius-lg)',
 };
 
 type ThemeDefinition = {
@@ -60,20 +60,32 @@ const modules = getThemeModules();
 
 // 定义修改 root 变量方法
 const changeVariables = (newMode: CustomTheme) => {
-  const map = { ...{ ...modules[newMode].colors }, ...commonVariables };
+  const activeTheme = modules[newMode] || modules.light;
+  if (!activeTheme) return;
+  const isDark = activeTheme.meta.label === 'dark';
+
+  // 同步 Tone UI 明暗模式标记（.dark 与 data-tone-mode）
+  const rootEl = document.documentElement;
+  rootEl.classList.add('tone-app');
+  rootEl.classList.toggle('dark', isDark);
+  rootEl.setAttribute('data-tone-mode', isDark ? 'dark' : 'light');
+  rootEl.style.colorScheme = isDark ? 'dark' : 'light';
+
+  const map = { ...{ ...activeTheme.colors }, ...commonVariables };
   if (map) {
     Object.keys(map).forEach(key => {
-      document.documentElement.style.setProperty(`--${key}`, map[key]);
+      rootEl.style.setProperty(`--${key}`, map[key]);
     });
   }
 
   // 切换浏览器窗口 / 状态栏颜色
   const themeColorMeta = document.getElementById('theme__color');
-  themeColorMeta.setAttribute(
-    'content',
-    modules[newMode].colors['status-bar-background-color']
-  );
-  document.body.style.backgroundColor = modules[newMode].colors['background-color'] || '';
+  const rawStatusColor = activeTheme.colors['status-bar-background-color'];
+  const resolvedThemeColor = rawStatusColor && !rawStatusColor.startsWith('var(')
+    ? rawStatusColor
+    : (isDark ? '#0a0a0b' : '#ffffff');
+  themeColorMeta?.setAttribute('content', resolvedThemeColor);
+  document.body.style.backgroundColor = activeTheme.colors['background-color'] || 'var(--tone-bg)';
 };
 
 export const useThemes = () => {

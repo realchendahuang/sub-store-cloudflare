@@ -1,23 +1,23 @@
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// 自定义 scss 变量 ***********************************************************************************************
+// 自定义 scss 变量（桥接至 Tone UI 语义 Token）
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-$text-color-1: var(--primary-text-color);
-$text-color-2: var(--second-text-color);
-$text-color-3: var(--comment-text-color);
-$text-color-4: var(--lowest-text-color);
+$text-color-1: var(--tone-ink);
+$text-color-2: var(--tone-ink-secondary);
+$text-color-3: var(--tone-ink-muted);
+$text-color-4: var(--tone-ink-faint);
 
-$divider-color: var(--divider-color);
-$popup-color: var(--popup-color);
-$card-color: var(--card-color);
+$divider-color: var(--tone-border);
+$popup-color: var(--tone-bg-surface);
+$card-color: var(--tone-bg-surface);
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-// 覆盖 nutui scss 变量 ******************************************************************************************
+// 覆盖 nutui scss 变量（对齐 Tone UI 90/9/1 Radix Sand）
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-// 主色调
-$primary-color: var(--primary-color);
-$primary-color-end: var(--primary-color-end);
+// 主色调（Pure Ink）
+$primary-color: var(--tone-primary);
+$primary-color-end: var(--tone-primary);
 
 // 标题常规文字
 $title-color: $text-color-1;
@@ -26,16 +26,19 @@ $text-color: $text-color-3;
 $disable-color: $text-color-4;
 
 // input 提示
-$required-color: #fa2c19;
+$required-color: var(--tone-danger);
 
 // button
-$button-default-border-color: $text-color-4;
-$button-default-color: $text-color-2;
+$button-default-border-color: var(--tone-border-control);
+$button-default-color: $text-color-1;
 $button-plain-background-color: transparent;
+$button-primary-color: var(--tone-ink-on-primary);
+$button-primary-background-color: var(--tone-primary);
+$button-primary-border-color: var(--tone-primary);
 
 // switch
-$switch-close-bg-color: var(--switch-close-background-color);
-$switch-close--cline-bg-color: #f0f0f0;
+$switch-close-bg-color: var(--tone-border);
+$switch-close--cline-bg-color: var(--tone-bg-subtle);
 
 // tabbar
 $tabbar-border-top: 1px solid $divider-color;
@@ -51,7 +54,7 @@ $tabs-titles-background-color: $popup-color;
 // picker
 $picker-cancel-color: $text-color-3;
 $picker-bar-title-color: $title-color;
-$picker-bar-title-font-weight: bold;
+$picker-bar-title-font-weight: 600;
 $picker-item-text-color: $text-color-2;
 $picker-item-active-line-border: 1px solid $divider-color;
 
@@ -59,18 +62,18 @@ $picker-item-active-line-border: 1px solid $divider-color;
 $cascader-item-color: $title-color;
 $cascader-item-active-color: $primary-color;
 
-//input & textarea
+// input & textarea
 $input-border-bottom: $divider-color;
 $input-disabled-color: $disable-color;
-$textarea-limit-color: $text-color-2;
-$textarea-text-color: $text-color-2;
+$textarea-limit-color: $text-color-3;
+$textarea-text-color: $text-color-1;
 $textarea-disabled-color: $disable-color;
 
 // cell && cell group
 $cell-color: $text-color-2;
-$cell-border-radius: var(--item-card-radios);
+$cell-border-radius: var(--tone-radius-lg);
 $cell-background: $card-color;
-$cell-after-border-bottom: 2px solid $divider-color;
+$cell-after-border-bottom: 1px solid $divider-color;
 $cell-group-title-color: $text-color-3;
 $cell-group-desc-color: $text-color-4;
 $cell-group-background-color: $card-color;
@@ -80,8 +83,8 @@ $collapse-item-color: $text-color-2;
 $collapse-item-disabled-color: $text-color-4;
 $collapse-item-icon-color: $text-color-3;
 $collapse-item-sub-title-color: $text-color-3;
-$collapse-wrapper-content-color: $text-color-3;
-$collapse-wrapper-content-line-height: 2;
+$collapse-wrapper-content-color: $text-color-2;
+$collapse-wrapper-content-line-height: 1.65;
 $collapse-wrapper-content-background-color: $card-color;
 
 // checkbox
@@ -89,31 +92,23 @@ $checkbox-label-color: $text-color-2;
 $checkbox-label-disable-color: $text-color-4;
 $checkbox-icon-disable-color: $text-color-4;
 
-//radio
+// radio
 $radio-label-font-color: $text-color-2;
 $radio-label-font-active-color: $primary-color;
 $radio-label-disable-color: $text-color-4;
 $radio-icon-disable-color: $text-color-4;
 
-//tag
-$tag-default-background-color: $divider-color;
-$tag-default-color: $text-color-3;
+// tag
+$tag-default-background-color: var(--tone-bg-subtle);
+$tag-default-color: $text-color-2;
 
 // Notify
-$notify-text-color: #fffe;
-$notify-padding: 12px 0 !default;
-$notify-font-size: 12px !default;
+$notify-text-color: var(--tone-ink-on-primary);
+$notify-padding: 10px 16px !default;
+$notify-font-size: var(--tone-text-sm) !default;
 $notify-line-height: 1.5;
-$notify-base-background-color: linear-gradient(
-  135deg,
-  $primary-color 0%,
-  $primary-color-end 100%
-);
-$notify-primary-background-color: linear-gradient(
-  315deg,
-  $primary-color 0%,
-  $primary-color-end 100%
-);
-$notify-success-background-color: var(--succeed-color);
-$notify-danger-background-color: var(--danger-color);
-$badge-border:none;
+$notify-base-background-color: var(--tone-primary);
+$notify-primary-background-color: var(--tone-primary);
+$notify-success-background-color: var(--tone-success);
+$notify-danger-background-color: var(--tone-danger);
+$badge-border: none;

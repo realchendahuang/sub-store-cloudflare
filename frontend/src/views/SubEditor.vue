@@ -1754,7 +1754,7 @@ const handleEditGlobalClick = () => {
     var(--safe-area-side);
 
   :deep(.nut-cell-group__warp) {
-    border-radius: var(--item-card-radios);
+    border-radius: var(--tone-radius-lg);
   }
   :deep(.nut-icon-tips:before), :deep(.nut-icon-shop:before) {
     cursor: pointer;
@@ -1770,17 +1770,17 @@ const handleEditGlobalClick = () => {
 }
 .radio-wrapper {
   display: flex;
-  // justify-content: start;
   flex-wrap: wrap;
   justify-content: flex-end;
 
   :deep(.nut-radio__button.false) {
-    background: var(--divider-color);
-    border-color: transparent;
-    color: var(--second-text-color);
+    background: var(--tone-bg-subtle);
+    border-color: var(--tone-border);
+    color: var(--tone-ink-secondary);
   }
   :deep(.nut-radio__button) {
     padding: 5px 10px;
+    border-radius: var(--tone-radius-pill);
   }
 }
 
@@ -1793,30 +1793,31 @@ const handleEditGlobalClick = () => {
       cursor: pointer;
       width: 70px;
       height: 70px;
-      border-radius: 10px;
+      border-radius: var(--tone-radius-md);
       overflow: hidden;
       background: transparent;
       padding: 10px;
       :deep(img) {
         width: 100%;
         height: 100%;
-        border-radius: 12px;
+        border-radius: var(--tone-radius-md);
       }
     }
     .sub-item-customer-icon {
       :deep(img) {
         & {
-          opacity: 0.8;
+          opacity: 0.85;
           filter: brightness(var(--img-brightness));
         }
       }
     }
   }
   .button-tips {
-    color: var(--primary-color);
+    color: var(--tone-ink);
     cursor: pointer;
-    font-size: 12px;
+    font-size: var(--tone-text-xs);
     text-decoration: underline;
+    text-underline-offset: 2px;
     margin-left: 6px;
   }
   .label-tips {
@@ -1827,10 +1828,10 @@ const handleEditGlobalClick = () => {
       display: inline-flex;
       align-items: center;
       span {
-        color: var(--primary-color);
+        color: var(--tone-ink);
         text-decoration: underline;
-        font-size: 12px;
-        // color: #fa2c19;
+        text-underline-offset: 2px;
+        font-size: var(--tone-text-xs);
       }
     }
   }
@@ -1859,25 +1860,25 @@ const handleEditGlobalClick = () => {
   .local-preview-summary {
     margin: 10px -15px 12px;
     padding: 10px 12px;
-    border-radius: var(--item-card-radios);
-    border: 1px solid var(--divider-color);
-    background: var(--card-color);
-    color: var(--second-text-color);
-    font-size: 12px;
+    border-radius: var(--tone-radius-md);
+    border: 1px solid var(--tone-border);
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink-secondary);
+    font-size: var(--tone-text-xs);
 
     &.is-success {
-      border-color: color-mix(in srgb, var(--primary-color) 35%, var(--divider-color));
+      border-color: var(--tone-border-control);
 
       .summary-title {
-        color: var(--primary-color);
+        color: var(--tone-success);
       }
     }
 
     &.is-danger {
-      border-color: color-mix(in srgb, var(--danger-color, #fa2c19) 35%, var(--divider-color));
+      border-color: var(--tone-danger);
 
       .summary-title {
-        color: var(--danger-color, #fa2c19);
+        color: var(--tone-danger);
       }
     }
 
@@ -1922,15 +1923,18 @@ const handleEditGlobalClick = () => {
   width: 100%;
   padding: 8px var(--safe-area-side) calc(v-bind("padding") + 8px)
     var(--safe-area-side);
-  z-index: 20;
-  background: var(--background-color);
-  border-top: 1px solid var(--divider-color);
+  z-index: var(--tone-z-dock);
+  background: var(--nav-bar-color);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--tone-border);
   @include centered-fixed-container;
 
   .btn {
-    border-radius: 8px;
+    border-radius: var(--tone-radius-md);
     padding: 4px 12px;
-    font-size: 14px;
+    font-size: var(--tone-text-caption);
+    font-weight: 500;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -2023,32 +2027,28 @@ const handleEditGlobalClick = () => {
   .radio-wrapper {
     display: flex;
     justify-content: flex-start;
+    gap: 4px;
 
-    // :deep(.nut-radio__button.false) {
-    //   background: var(--divider-color);
-    //   border-color: transparent;
-    //   color: var(--second-text-color);
-    // }
     .tag {
-      font-size: 12px;
-      color: var(--second-text-color);
-      margin: 0px 5px 0 0;
-      padding: 7.5px 2.5px 4px;
+      font-size: var(--tone-text-xs);
+      font-weight: 500;
+      color: var(--tone-ink-muted);
+      padding: 4px 10px;
+      border-radius: var(--tone-radius-pill);
       cursor: pointer;
       -webkit-user-select: none;
       user-select: none;
-      border-bottom: 1px solid transparent;
     }
     .current {
-      border-bottom: 1px solid var(--primary-color);
-      color: var(--primary-color);
+      background: var(--tone-primary);
+      color: var(--tone-ink-on-primary);
+      font-weight: 600;
     }
   }
 
   :deep(.nut-form-item__label) {
     width: 100%;
-    font-size: 12px;
-    // margin-bottom: 12px;
+    font-size: var(--tone-text-xs);
   }
 
   .subs-checkbox-wrapper {
@@ -2072,7 +2072,7 @@ const handleEditGlobalClick = () => {
         }
 
         .sub-img-wrapper {
-          font-size: 13px;
+          font-size: var(--tone-text-sm);
 
           .icon {
             margin-right: 6px;
@@ -2104,21 +2104,19 @@ const handleEditGlobalClick = () => {
 
     .subs-checkbox {
       justify-content: space-between;
-      // margin-left: 16px;
       padding: 16px 0 0 0;
 
       &:not(:last-child) {
         padding: 16px 0 16px 0;
-        border-bottom: 1px solid;
-        border-color: var(--divider-color);
+        border-bottom: 1px solid var(--tone-border);
       }
 
       .sub-img-wrapper {
         max-width: 100%;
         display: flex;
         align-items: center;
-        font-size: 14px;
-        color: var(--second-text-color);
+        font-size: var(--tone-text-caption);
+        color: var(--tone-ink-secondary);
         position: relative;
         .icon {
           margin-right: 8px;
@@ -2143,7 +2141,6 @@ const handleEditGlobalClick = () => {
           }
           .tag {
             margin: 4px 0 0 4px;
-            // white-space: nowrap;
           }
         }
 
@@ -2163,7 +2160,7 @@ const handleEditGlobalClick = () => {
           right: 0;
           top: 50%;
           transform: translateY(-50%);
-          color: var(--second-text-color);
+          color: var(--tone-ink-faint);
           font-size: 16px;
           padding: 10px;
         }

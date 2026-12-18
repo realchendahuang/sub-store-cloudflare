@@ -317,39 +317,53 @@ onMounted(() => run(() => Promise.all([loadShares(), loadRecycle()])));
 </script>
 
 <style lang="scss" scoped>
-.tools-page { min-height: 100%; padding: var(--safe-area-side); display: flex; flex-direction: column; gap: 10px; }
-.tool-card { padding: 16px; border-radius: var(--item-card-radios); background: var(--card-color); color: var(--second-text-color); }
-h2 { margin: 0; color: var(--primary-text-color); font-size: 16px; }
-p { color: var(--comment-text-color); font-size: 12px; line-height: 1.6; }
-.row { display: flex; gap: 8px; margin-bottom: 8px; }
-select, input, textarea { box-sizing: border-box; border: 1px solid var(--divider-color); border-radius: 8px; background: var(--background-color); color: var(--primary-text-color); }
-select, input { min-height: 38px; padding: 0 10px; }
-input.is-invalid { border-color: var(--danger-color); }
-textarea { width: 100%; min-height: 150px; padding: 10px; resize: vertical; font-family: monospace; }
-.actions { display: flex; gap: 8px; margin: 8px 0; }
-.share-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin-bottom: 8px; }
-.field { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.tools-page { min-height: 100%; padding: var(--safe-area-side); display: flex; flex-direction: column; gap: 14px; }
+.tool-card { padding: 18px; border: 1px solid var(--tone-border); border-radius: var(--tone-radius-lg); background: var(--tone-bg-surface); color: var(--tone-ink-secondary); }
+h2 { margin: 0 0 6px; color: var(--tone-ink); font-size: var(--tone-text-base); font-weight: 600; }
+p { color: var(--tone-ink-muted); font-size: var(--tone-text-sm); line-height: var(--tone-leading-normal); }
+.row { display: flex; gap: 8px; margin-bottom: 10px; }
+select, input, textarea {
+  box-sizing: border-box;
+  border: 1px solid var(--tone-border-control);
+  border-radius: var(--tone-radius-md);
+  background: var(--tone-bg-surface);
+  color: var(--tone-ink);
+  font-size: var(--tone-text-caption);
+  box-shadow: var(--tone-input-trough);
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--tone-primary);
+    box-shadow: var(--tone-shadow-focus);
+  }
+}
+select, input { min-height: 36px; padding: 0 10px; }
+input.is-invalid { border-color: var(--tone-danger); }
+textarea { width: 100%; min-height: 150px; padding: 10px 12px; resize: vertical; font-family: var(--tone-font-mono); font-size: var(--tone-text-xs); }
+.actions { display: flex; gap: 8px; margin: 10px 0; }
+.share-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin-bottom: 8px; text-align: left; }
+.field { min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; text-align: left; }
 .field select, .field input { width: 100%; }
-.field-label { color: var(--primary-text-color); font-size: 13px; }
-.field-hint { font-size: 12px; }
-.field-hint.is-error { color: var(--danger-color); }
+.field-label { color: var(--tone-ink-secondary); font-size: var(--tone-text-sm); font-weight: 500; text-align: left; }
+.field-hint { font-size: var(--tone-text-xs); color: var(--tone-ink-muted); text-align: left; }
+.field-hint.is-error { color: var(--tone-danger); }
 .form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
 .form-actions .nut-button { margin-right: 0; }
-.created-link { margin: 12px 0; padding: 12px; border: 1px solid var(--primary-color); border-radius: 10px; background: var(--background-color); }
+.created-link { margin: 12px 0; padding: 12px 14px; border-radius: var(--tone-radius-md); background: var(--tone-bg-subtle); }
 .created-link-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 8px; }
-.created-link-head strong { color: var(--primary-text-color); font-size: 14px; }
-.created-link-head span { color: var(--comment-text-color); font-size: 12px; }
+.created-link-head strong { color: var(--tone-ink); font-size: var(--tone-text-caption); font-weight: 600; }
+.created-link-head span { color: var(--tone-ink-muted); font-size: var(--tone-text-xs); }
 .created-link-body { display: flex; align-items: center; gap: 10px; }
-.created-link-body code { flex: 1; min-width: 0; color: var(--primary-text-color); font-size: 12px; overflow-wrap: anywhere; user-select: all; }
+.created-link-body code { flex: 1; min-width: 0; color: var(--tone-ink); font-family: var(--tone-font-mono); font-size: var(--tone-text-xs); overflow-wrap: anywhere; user-select: all; }
 .created-link-body .nut-button { flex-shrink: 0; margin-right: 0; }
 .created-link-body svg { margin-right: 4px; }
-.list-item { min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--divider-color); }
+.list-item { min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--tone-border); padding: 8px 0; }
 .list-item-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.list-item strong { color: var(--primary-text-color); font-size: 13px; overflow-wrap: anywhere; }
-.list-item small, .stats, .empty { color: var(--comment-text-color); }
-.badge { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 18px; vertical-align: 1px; }
-.badge.is-on { color: var(--primary-color); border: 1px solid var(--primary-color); }
-.badge.is-off { color: var(--comment-text-color); border: 1px solid var(--divider-color); }
+.list-item strong { color: var(--tone-ink); font-size: var(--tone-text-sm); font-weight: 600; overflow-wrap: anywhere; }
+.list-item small, .stats, .empty { color: var(--tone-ink-muted); font-size: var(--tone-text-xs); }
+.badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: var(--tone-radius-pill); font-size: var(--tone-text-xs); font-weight: 500; line-height: 18px; vertical-align: 1px; }
+.badge.is-on { color: var(--tone-ink); background: var(--tone-bg-subtle); border: 1px solid var(--tone-border-control); }
+.badge.is-off { color: var(--tone-ink-muted); border: 1px solid var(--tone-border); }
 @media (max-width: 520px) {
   .row { flex-direction: column; }
   .share-form { grid-template-columns: minmax(0, 1fr); }

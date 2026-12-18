@@ -2,6 +2,7 @@ import { library } from '@fortawesome/fontawesome-svg-core';
 
 import {
   faAnglesRight,
+  faAngleLeft,
   faAngleRight,
   faArrowRotateRight,
   faArrowsRotate,
@@ -83,6 +84,7 @@ library.add(faArrowRotateRight);
 library.add(faArrowsRotate);
 library.add(faArrowLeft);
 library.add(faAnglesRight);
+library.add(faAngleLeft);
 library.add(faAngleRight);
 library.add(faCloudArrowDown);
 library.add(faCloudArrowUp);

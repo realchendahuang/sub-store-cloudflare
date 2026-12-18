@@ -585,10 +585,10 @@ defineExpose({ exitAllEditName });
 
 <style lang="scss" scoped>
 .paste-action {
-  background-color: var(--dialog-color);
-  box-shadow: 0 1px 40px var(--background-color);
-  border-radius: var(--item-card-radios);
-  border: solid 1px var(--divider-color);
+  background-color: var(--tone-bg-surface);
+  box-shadow: var(--tone-shadow-popover);
+  border-radius: var(--tone-radius-xl);
+  border: 1px solid var(--tone-border);
   position: fixed;
   width: 300px;
   height: 140px;
@@ -596,17 +596,23 @@ defineExpose({ exitAllEditName });
   top: calc(50vh - 70px);
 }
 .add-action-btn {
-  font-size: 14px;
+  font-size: var(--tone-text-caption);
+  font-weight: 500;
   width: 100%;
   height: 44px;
-  border-radius: var(--item-card-radios);
-  color: var(--primary-color);
-  border: 1px dashed var(--primary-color);
-  background: none;
+  border-radius: var(--tone-radius-lg);
+  color: var(--tone-ink);
+  border: 1px dashed var(--tone-border-control);
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-top: 12px;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out);
+
+  &:hover {
+    background: var(--tone-bg-subtle);
+  }
 
   span {
     display: inline-flex;
@@ -634,8 +640,8 @@ defineExpose({ exitAllEditName });
     justify-content: space-between;
     padding-bottom: 12px;
     margin-bottom: 12px;
-    color: var(--comment-text-color);
-    border-bottom: 1px solid var(--divider-color);
+    color: var(--tone-ink-muted);
+    border-bottom: 1px solid var(--tone-border);
     width: 100%;
 
     .input-wrapper {
@@ -645,25 +651,28 @@ defineExpose({ exitAllEditName });
       flex: 1;
       margin-right: 2px;
       .custom-name-input {
-        font-size: 12px;
-        font-weight: bold;
+        font-size: var(--tone-text-xs);
+        font-weight: 600;
         background: transparent;
-        color: var(--second-text-color);
+        color: var(--tone-ink);
         padding: 0;
         border: none;
-        outline: none;
         text-overflow: ellipsis;
+        &:focus-visible {
+          outline: none;
+          box-shadow: var(--tone-shadow-focus);
+          border-radius: var(--tone-radius-sm);
+        }
         :deep(.nut-input) {
           width: 100%;
-          color: var(--second-text-color);
+          color: var(--tone-ink);
           text-overflow: ellipsis;
-
         }
         &.nut-input-readonly,
         &.nut-input-disabled {
           :deep(.input-text) {
             cursor: pointer;
-            color: var(--second-text-color);
+            color: var(--tone-ink);
             text-overflow: ellipsis;
           }
         }
@@ -697,8 +706,8 @@ defineExpose({ exitAllEditName });
     }
 
     .left {
-      font-size: 12px;
-      font-weight: bold;
+      font-size: var(--tone-text-xs);
+      font-weight: 600;
       display: flex;
       align-items: center;
       flex: 1;
@@ -712,7 +721,7 @@ defineExpose({ exitAllEditName });
       }
 
       svg {
-        color: var(--unimportant-icon-color);
+        color: var(--tone-ink-faint);
       }
     }
 
@@ -726,11 +735,11 @@ defineExpose({ exitAllEditName });
         padding-right: 8px;
 
         .toggle {
-          color: var(--unimportant-icon-color);
+          color: var(--tone-ink-faint);
         }
         span {
-          font-weight: normal;
-          font-size: 12px;
+          font-weight: 400;
+          font-size: var(--tone-text-xs);
           flex-shrink: 0;
         }
         .my-switch {
@@ -746,14 +755,12 @@ defineExpose({ exitAllEditName });
         cursor: pointer;
         display: flex;
         align-items: center;
-        // margin-right: 12px;
         padding-right: 5px;
 
         span {
-          // margin-right: 8px;
           flex-shrink: 0;
-          font-weight: normal;
-          font-size: 12px;
+          font-weight: 400;
+          font-size: var(--tone-text-xs);
         }
 
         .my-switch {
@@ -763,13 +770,13 @@ defineExpose({ exitAllEditName });
           }
         }
         &--disabled {
-          color: var(--comment-text-color);
+          color: var(--tone-ink-muted);
           opacity: 0.48;
           filter: grayscale(1);
           cursor: help;
 
           span {
-            color: var(--comment-text-color);
+            color: var(--tone-ink-muted);
           }
         }
       }
@@ -784,7 +791,7 @@ defineExpose({ exitAllEditName });
 
         :deep(.preview-switch-nut-popover) {
           position: fixed;
-          z-index: 2200;
+          z-index: var(--tone-z-popover);
         }
       }
       .preview-switch-tooltip {
@@ -803,13 +810,13 @@ defineExpose({ exitAllEditName });
       }
       .delete {
         padding: 0 8px;
-        color: var(--danger-color);
+        color: var(--tone-danger);
         cursor: pointer;
       }
 
       .drag-handler {
         padding-left: 8px;
-        color: var(--lowest-text-color);
+        color: var(--tone-ink-faint);
         cursor: move;
         cursor: grab;
         cursor: -moz-grab;
@@ -817,11 +824,10 @@ defineExpose({ exitAllEditName });
       }
 
       .drag-handler:active {
-          cursor: grabbing;
-          cursor: -moz-grabbing;
-          cursor: -webkit-grabbing;
+        cursor: grabbing;
+        cursor: -moz-grabbing;
+        cursor: -webkit-grabbing;
       }
-  
     }
   }
 }
@@ -832,8 +838,8 @@ defineExpose({ exitAllEditName });
   box-shadow: none;
 
   .list-group-item-titlesa {
-    color: var(--comment-text-color);
-    border-bottom: 1px solid var(--divider-color);
+    color: var(--tone-ink-muted);
+    border-bottom: 1px solid var(--tone-border);
     padding: 1px 0 12px 12px;
 
     span {
@@ -841,7 +847,7 @@ defineExpose({ exitAllEditName });
     }
 
     svg {
-      color: var(--unimportant-icon-color);
+      color: var(--tone-ink-faint);
     }
   }
 }
@@ -860,10 +866,21 @@ defineExpose({ exitAllEditName });
   button {
     background: none;
     border: none;
-    font-weight: normal;
-    font-size: 12px;
-    padding: 0;
-    color: var(--comment-text-color);
+    border-radius: var(--tone-radius-sm);
+    font-weight: 400;
+    font-size: var(--tone-text-xs);
+    padding: 2px 4px;
+    color: var(--tone-ink-muted);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--tone-ink);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
+    }
 
     svg {
       margin-right: 4px;
@@ -872,7 +889,7 @@ defineExpose({ exitAllEditName });
 }
 
 .flip-list-move {
-  transition: transform 0.5s;
+  transition: transform var(--tone-dur-surface) var(--tone-ease-out);
 }
 
 .no-move {
@@ -880,18 +897,12 @@ defineExpose({ exitAllEditName });
 }
 
 .ghost {
-  .light-mode & {
-    background: #c8ebfb !important;
-  }
-
-  .dark-mode & {
-    background: #202f3c !important;
-  }
+  background: var(--tone-bg-subtle) !important;
 }
 
 /*选中样式*/
 .chosen {
-  border: solid 1px var(--primary-color) !important;
+  border: 1px solid var(--tone-primary) !important;
   opacity: 0.92 !important;
 }
 
@@ -899,21 +910,18 @@ defineExpose({ exitAllEditName });
   min-height: 20px;
 }
 
-// .list-group-item {
-//   cursor: move;
-// }
-
 .list-group-item li {
   cursor: pointer;
 }
 
 .custom-button {
-  background-color: var(--divider-color);
-  color: var(--second-text-color);
+  background-color: var(--tone-bg-subtle);
+  color: var(--tone-ink);
   padding: 9px 15px;
-  border-radius: 18px;
-  border: none;
-  font-weight: normal;
+  border-radius: var(--tone-radius-md);
+  border: 1px solid var(--tone-border);
+  font-weight: 500;
+  font-size: var(--tone-text-sm);
   cursor: pointer;
   display: flex;
   flex: 1 1 132px;
@@ -923,14 +931,25 @@ defineExpose({ exitAllEditName });
   min-width: 0;
   line-height: 1.35;
   text-align: center;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    border-color var(--tone-dur-control) var(--tone-ease-out);
+
+  &:hover {
+    border-color: var(--tone-border-control);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
 }
 
 .horizontal-button-container {
   display: flex;
   flex-wrap: wrap;
-  gap: 15px;
-  background-color: var(--card-color);
+  gap: 12px;
+  background-color: var(--tone-bg-surface);
   margin: 10px;
-  border-radius: 15px;
+  border-radius: var(--tone-radius-lg);
 }
 </style>

@@ -62,7 +62,7 @@ const props = withDefaults(
   }>(),
   {
     variant: "compact",
-    zIndex: 12000,
+    zIndex: 60,
   },
 );
 
@@ -85,22 +85,30 @@ const changeLang = (type: SupportedLocale) => {
 .language-switch-button {
   height: 32px;
   box-sizing: border-box;
-  border: 1px solid var(--divider-color);
-  border-radius: 8px;
+  border: 1px solid var(--tone-border-control);
+  border-radius: var(--tone-radius-sm);
   margin: 0;
-  background: var(--card-color);
-  color: var(--second-text-color);
+  background: var(--tone-bg-surface);
+  color: var(--tone-ink-secondary);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--tone-text-xs);
   line-height: 1;
   white-space: nowrap;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    color var(--tone-dur-control) var(--tone-ease-out);
 
-  &:focus {
+  &:hover {
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+  }
+
+  &:focus-visible {
     outline: none;
+    box-shadow: var(--tone-shadow-focus);
   }
 
   &--compact {
@@ -113,7 +121,7 @@ const changeLang = (type: SupportedLocale) => {
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--icon-nav-bar-right);
+    color: var(--tone-ink-secondary);
   }
 
   &__icon {
@@ -126,31 +134,32 @@ const changeLang = (type: SupportedLocale) => {
 
 .language-switch-popup > .nut-cell-group {
   width: 100%;
-  background-color: var(--popup-color);
+  background-color: var(--tone-bg-surface);
 
   > .nut-cell-group__title {
-    color: var(--comment-text-color);
+    color: var(--tone-ink-muted);
   }
 
   > .nut-cell-group__warp {
-    background-color: var(--popup-color);
+    background-color: var(--tone-bg-surface);
+    box-shadow: none;
 
     > .nut-cell {
-      background-color: var(--popup-color);
+      background-color: var(--tone-bg-surface);
 
       &::after {
-        border-color: var(--divider-color);
+        border-color: var(--tone-border);
       }
     }
 
     > .nut-cell:not(.selected) {
-      color: var(--primary-text-color);
+      color: var(--tone-ink);
     }
   }
 
   .selected.nut-cell {
-    color: var(--primary-color);
-    font-weight: bold;
+    color: var(--tone-ink);
+    font-weight: 600;
     display: flex;
     align-items: center;
     flex-direction: row-reverse;
@@ -158,9 +167,10 @@ const changeLang = (type: SupportedLocale) => {
 }
 
 .language-switch-popup__title {
-  color: var(--comment-text-color);
-  padding: 10px 0 10px 15px;
-  font-size: 14px;
+  color: var(--tone-ink-muted);
+  padding: 12px 16px;
+  font-size: var(--tone-text-sm);
+  font-weight: 500;
 }
 
 </style>

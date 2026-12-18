@@ -107,7 +107,7 @@
                 :icon="
                   itemMenuVisible
                     ? 'fa-solid fa-angle-right'
-                    : 'fa-solid fa-ellipsis'
+                    : 'fa-solid fa-angle-left'
                 "
               />
             </button>
@@ -1064,38 +1064,45 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
   min-width: 0;
 }
 
-
-
 .sub-item-customer-icon {
   :deep(img) {
     & {
-      opacity: 0.8;
+      opacity: 0.85;
       filter: brightness(var(--img-brightness));
     }
   }
 }
 
 .sub-item-wrapper {
-  line-height: 1.4;
+  line-height: 1.45;
   margin-left: auto;
   margin-right: auto;
-  border-radius: var(--item-card-radios);
+  border-radius: var(--tone-radius-lg);
+  border: 1px solid var(--tone-border);
   display: flex;
   min-width: 0;
-  background: var(--card-color);
+  background: var(--tone-bg-surface);
   cursor: pointer;
   position: relative;
   overflow: hidden;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    border-color var(--tone-dur-control) var(--tone-ease-out);
+
+  &:hover {
+    background: var(--tone-bg-subtle);
+    border-color: var(--tone-border-control);
+  }
+
   :deep(.nut-avatar) {
     flex-shrink: 0;
-    width: 56px;
-    height: 56px;
-    margin-right: 15px;
-    border-radius: 12px;
+    width: 52px;
+    height: 52px;
+    margin-right: 14px;
+    border-radius: var(--tone-radius-md);
 
     img {
       object-fit: contain;
-      border-radius: 10px;
+      border-radius: var(--tone-radius-sm);
     }
   }
 
@@ -1103,7 +1110,7 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
     z-index: 1;
     flex: 1;
     min-width: 0;
-    line-height: 1.6;
+    line-height: 1.55;
     display: flex;
     flex-direction: column;
 
@@ -1111,18 +1118,19 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 2px;
+      gap: 4px;
 
       .sub-item-title {
         flex: 1 1 auto;
         min-width: 0;
         display: flex;
         align-items: center;
-        gap: 3px;
+        gap: 4px;
         white-space: nowrap;
         overflow: hidden;
-        font-size: 16px;
-        color: var(--primary-text-color);
+        font-size: var(--tone-text-base);
+        font-weight: 600;
+        color: var(--tone-ink);
         vertical-align: middle;
       }
       .sub-item-name {
@@ -1132,7 +1140,7 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
         white-space: nowrap;
       }
       .app-url {
-        font-size: 14px !important;
+        font-size: var(--tone-text-caption) !important;
         margin: 0 2px;
       }
       .tag {
@@ -1141,15 +1149,19 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
         margin: 0 1px;
 
         :deep(.nut-tag) {
-          padding: 2px 3px;
+          padding: 2px 6px;
+          border-radius: var(--tone-radius-sm);
+          background: var(--tone-bg-subtle);
+          color: var(--tone-ink-secondary);
+          font-size: var(--tone-text-xs);
+          font-weight: 500;
         }
       }
       .sub-item-menu {
         position: relative;
         top: 0;
-        // background: var(--card-color);
         padding: 4px 0;
-        border-radius: var(--item-card-radios);
+        border-radius: var(--tone-radius-md);
         display: flex;
         align-items: center;
         flex-shrink: 0;
@@ -1164,15 +1176,30 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
       .refresh-sub-flow {
         background-color: transparent;
         border: none;
-        padding: 0 8px;
+        border-radius: var(--tone-radius-sm);
+        padding: 4px 7px;
         cursor: pointer;
         display: inline-flex;
         justify-content: center;
         align-items: center;
+        color: var(--tone-ink-muted);
+        transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+          color var(--tone-dur-control) var(--tone-ease-out);
+
+        &:hover {
+          background: var(--tone-bg-subtle);
+          color: var(--tone-ink);
+        }
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: var(--tone-shadow-focus);
+        }
+
         svg {
-          width: 16px;
-          height: 16px;
-          color: var(--comment-text-color);
+          width: 15px;
+          height: 15px;
+          color: currentColor;
         }
       }
 
@@ -1195,12 +1222,13 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
       word-break: break-all;
       overflow: hidden;
       margin-top: 4px;
-      font-size: 12px;
-      color: var(--comment-text-color);
+      font-size: var(--tone-text-xs);
+      font-variant-numeric: tabular-nums;
+      color: var(--tone-ink-muted);
 
       span {
         display: block;
-        line-height: 1.8;
+        line-height: 1.7;
       }
     }
     .sub-item-remark {
@@ -1212,8 +1240,8 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
       word-break: break-all;
       overflow: hidden;
       margin-top: 4px;
-      font-size: 12px;
-      color: var(--comment-text-color);
+      font-size: var(--tone-text-xs);
+      color: var(--tone-ink-muted);
 
       span {
         display: block;
@@ -1229,10 +1257,11 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
       word-wrap: break-word;
       word-break: break-all;
       overflow: hidden;
-      font-size: 12px;
+      font-size: var(--tone-text-xs);
+      font-variant-numeric: tabular-nums;
       margin-top: 2px;
       max-width: 80%;
-      color: var(--comment-text-color);
+      color: var(--tone-ink-muted);
       span {
         display: block;
         line-height: 1.5;
@@ -1240,15 +1269,15 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
     }
   }
   .progress {
-    opacity: 0.5;
+    opacity: 0.08;
     z-index: 0;
-    border-radius: var(--item-card-radios);
+    border-radius: var(--tone-radius-lg);
     position: absolute;
     top: 0;
     left: 0;
     width: 0%;
     height: 100%;
-    background: var(--primary-color);
+    background: var(--tone-primary);
   }
 }
 
@@ -1265,7 +1294,7 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
       }
 
       .sub-item-title {
-        font-size: 15px;
+        font-size: var(--tone-text-base);
       }
 
       .sub-item-detail {
@@ -1313,8 +1342,8 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
       }
 
       .sub-item-swipe-btn {
-        border-radius: 50%;
-        height: 46px;
+        border-radius: var(--tone-radius-pill);
+        height: 44px;
         width: 44px;
         // 全局 .nut-button 带 margin-right，会让滑出面板变宽而被卡片裁掉
         margin-right: 0;
@@ -1325,15 +1354,15 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
 
 .sub-item-more-menu {
   position: fixed;
-  z-index: 1200;
+  z-index: var(--tone-z-popover);
   min-width: 180px;
   padding: 6px;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--divider-color);
-  border-radius: var(--item-card-radios);
-  background: var(--popup-color);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-lg);
+  background: var(--tone-bg-surface);
+  box-shadow: var(--tone-shadow-popover);
 
   .more-menu-item {
     display: flex;
@@ -1341,38 +1370,45 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
     gap: 10px;
     padding: 9px 12px;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--tone-radius-md);
     background: transparent;
-    color: var(--primary-text-color);
-    font-size: 14px;
+    color: var(--tone-ink);
+    font-size: var(--tone-text-caption);
+    font-weight: 500;
     text-align: left;
     white-space: nowrap;
     cursor: pointer;
+    transition: background-color var(--tone-dur-control) var(--tone-ease-out);
 
     svg {
-      width: 16px;
-      height: 16px;
-      color: var(--comment-text-color);
+      width: 15px;
+      height: 15px;
+      color: var(--tone-ink-muted);
     }
 
-    &:hover,
+    &:hover {
+      background: var(--tone-bg-subtle);
+    }
+
     &:focus-visible {
-      background: var(--divider-color);
+      outline: none;
+      background: var(--tone-bg-subtle);
+      box-shadow: var(--tone-shadow-focus);
     }
 
     &.is-danger,
     &.is-danger svg {
-      color: var(--danger-color, #e2231a);
+      color: var(--tone-danger);
     }
   }
 }
 
 .desc-about {
   display: block;
-  padding: 100px 30px 350px;
-  color: var(--comment-text-color);
-  font-size: 12px;
-  line-height: 20px;
+  padding: 64px 24px 200px;
+  color: var(--tone-ink-muted);
+  font-size: var(--tone-text-xs);
+  line-height: var(--tone-leading-normal);
   margin-top: 8px;
   margin-bottom: 20px;
   text-align: left;
@@ -1385,7 +1421,9 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
 
 .desc-title a,
 .desc-about a {
-  color: var(--primary-color);
+  color: var(--tone-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .subs-list-wrapper {

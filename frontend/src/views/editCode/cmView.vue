@@ -352,21 +352,24 @@ const pasteNav = async () => {
 .cm-panels.cm-panels-bottom {
   padding: 10px;
   border-top: none !important;
-  border-radius: 15px;
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-lg);
   margin-left: 3%;
   margin-right: 3%;
-  margin-top: 30px;
+  margin-top: 24px;
   bottom: 24px !important;
   line-height: 16px;
+  background: var(--tone-bg-surface) !important;
+  box-shadow: var(--tone-shadow-popover);
 }
 
 .cmviewRef {
-  border-radius: 16px;
+  border-radius: var(--tone-radius-lg);
 }
 
 .ͼ1 .cm-button {
-  margin: .6em 0.2em .6em .6em !important;
-  padding: .2em 1em;
+  margin: 0.5em 0.2em 0.5em 0.5em !important;
+  padding: 0.25em 0.85em;
   white-space: pre;
 }
 
@@ -377,9 +380,6 @@ const pasteNav = async () => {
   height: 33px;
   width: 100%;
   justify-content: flex-end;
-  // position: absolute;
-  // top: 42px;
-  // background-color: var(--card-color);
   img {
     width: 16px;
     height: 16px;
@@ -397,12 +397,16 @@ const pasteNav = async () => {
   padding: 0;
   margin: 0;
   width: 33px;
-  transition: transform 0.2s;
+  transition: transform var(--tone-dur-control) var(--tone-ease-out);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
 }
 .cimg-button {
-  // width: 33px;
   height: 16px;
-  font-size: 12px;
+  font-size: var(--tone-text-xs);
   background-repeat: no-repeat;
   border: none;
   background: none;
@@ -410,37 +414,44 @@ const pasteNav = async () => {
   margin: 0;
   margin-left: 10px;
   margin-top: 8px;
-  color: var(--comment-text-color);
-  // position: absolute;
+  color: var(--tone-ink-muted);
   cursor: pointer;
 }
 .cm-img-button button:hover {
-  transform: scale(0.9);
+  transform: scale(0.95);
 }
 
 .cm-img-button button:active {
-  transform: scale(0.9);
-  filter: invert(0.5);
+  transform: scale(var(--tone-press-scale-icon));
 }
 
 .cm-button {
   background-image: none !important;
-  background-color: #88828217 !important;
-  border: none !important;
-  border-radius: 10px !important;
+  background-color: var(--tone-bg-subtle) !important;
+  color: var(--tone-ink) !important;
+  border: 1px solid var(--tone-border) !important;
+  border-radius: var(--tone-radius-sm) !important;
+}
+
+.cm-button:active {
+  background-color: var(--tone-border) !important;
 }
 
 .cm-textfield {
   vertical-align: middle;
-  color: inherit;
-  font-size: 70%;
-  border: 1px solid #8b8b8b3b !important;
-  border-radius: 10px;
-  background-color: transparent !important;
+  color: var(--tone-ink);
+  font-size: var(--tone-text-xs);
+  border: 1px solid var(--tone-border-control) !important;
+  border-radius: var(--tone-radius-sm);
+  background-color: var(--tone-bg-surface) !important;
   width: 40%;
-  padding: 0.2em 0.5em;
-  border-color: none !important;
-  outline: none;
+  padding: 0.25em 0.6em;
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--tone-primary) !important;
+    box-shadow: var(--tone-shadow-focus);
+  }
 }
 
 .cm-panel.cm-search input[type="checkbox"] {
@@ -448,15 +459,16 @@ const pasteNav = async () => {
   width: 12px !important;
   height: 14px !important;
   margin-top: 5px !important;
-  background-color: #00000000 !important;
+  background-color: transparent !important;
   -webkit-appearance: none;
   appearance: none;
 }
 
-input[type="checkbox"]:checked {
-  border: 6px solid #8b8b9256 !important;
+.cm-panel.cm-search input[type="checkbox"]:checked {
+  border: 6px solid var(--tone-primary) !important;
   border-radius: 2px;
 }
+
 .cm-button[name="replace"] {
   margin-left: 10px !important;
 }
@@ -466,29 +478,18 @@ input[type="checkbox"]:checked {
 
 .cm-panel.cm-search label {
   margin: 0.2em 0.5em 0.5em 1.2em !important;
-}
-
-.cm-panel.cm-search label {
-  font-size: 90% !important;
+  font-size: var(--tone-text-xs) !important;
 }
 
 .nodark-imgbutton {
   filter: invert(1);
 }
+
 .ͼ1.cm-focused {
-  outline: none;
+  outline: 1px solid var(--tone-border-control);
 }
 
 .ͼ1u .cm-panels.cm-panels-bottom {
   border-top: none;
-}
-
-.cm-panels.cm-panels-bottom {
-  background: var(--card-color) !important;
-  box-shadow: 0 0 6px #919db687;
-}
-
-.cm-button:active {
-  background-color: #b6d9eba6 !important;
 }
 </style>

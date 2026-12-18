@@ -6,6 +6,18 @@ const WHEEL_STEP_THRESHOLD = 40;
 const WHEEL_GESTURE_IDLE_MS = 160;
 const WHEEL_MOVE_DURATION = 200;
 
+const getPickerMoveDuration = () => {
+  if (
+    document.documentElement.getAttribute('data-tone-motion') === 'instant' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
+    return 0;
+  }
+  const raw = window.getComputedStyle(document.documentElement).getPropertyValue('--tone-dur-control').trim();
+  const parsed = Number.parseFloat(raw);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : WHEEL_MOVE_DURATION;
+};
+
 type PickerOption = {
   value: string | number;
   text?: string;
@@ -108,7 +120,7 @@ const movePickerSelection = (column: PickerColumnProxy, direction: 1 | -1) => {
 
   const targetMove = -(nextIndex - 1) * lineSpacing;
   const relativeMove = targetMove - transformY;
-  column.setMove(relativeMove, 'end', WHEEL_MOVE_DURATION);
+  column.setMove(relativeMove, 'end', getPickerMoveDuration());
 
   return true;
 };

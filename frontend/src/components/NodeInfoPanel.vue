@@ -98,14 +98,17 @@
 
 <style lang="scss" scoped>
   .type-tag {
-    color: var(--primary-color) !important;
-    border: 1px solid var(--primary-color) !important;
-    background: transparent !important;
-    margin-right: 4px;
+    color: var(--tone-ink) !important;
+    border: 1px solid var(--tone-border-control) !important;
+    background: var(--tone-bg-subtle) !important;
+    border-radius: var(--tone-radius-sm) !important;
+    margin-right: 6px;
   }
 
   .node-name {
-    font-size: 14px;
+    font-size: var(--tone-text-caption);
+    font-weight: 500;
+    color: var(--tone-ink);
     overflow: hidden;
     text-overflow: ellipsis;
     display: -webkit-box;
@@ -119,15 +122,15 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    font-size: 12px;
+    font-size: var(--tone-text-xs);
 
     li:first-child {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     li:not(:first-child) {
       margin-bottom: 8px;
-      color: var(--comment-text-color);
+      color: var(--tone-ink-muted);
     }
   }
 
@@ -142,12 +145,12 @@
   }
 
   .ip-api-loading {
-    color: var(--comment-text-color);
+    color: var(--tone-ink-muted);
   }
 
   .state-title {
     margin-top: 16px;
-    color: var(--comment-text-color);
+    color: var(--tone-ink-muted);
   }
 
   .ip-api-empty {
@@ -163,14 +166,15 @@
     align-items: center;
 
     >view.nut-textarea {
-      background: transparent;
+      background: var(--tone-bg-subtle);
+      border-radius: var(--tone-radius-md);
       padding: 8px 12px;
-      // border-bottom: 1px solid;
-      color: var(--second-text-color);
-      border-color: var(--lowest-text-color);
+      color: var(--tone-ink);
+      border: 1px solid var(--tone-border);
 
       :deep(textarea) {
         color: inherit;
+        font-family: var(--tone-font-mono);
       }
     }
   }
@@ -179,6 +183,7 @@
     width: 92px;
     height: 92px;
     margin: 0 auto;
-    opacity: 0.8;
+    border-radius: var(--tone-radius-sm);
+    opacity: 0.9;
   }
 </style>

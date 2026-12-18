@@ -34,9 +34,14 @@
 
 // remove default styles
 body {
-  outline: none;
   -webkit-tap-highlight-color: transparent;
   min-height: 100% !important;
+  background: var(--tone-bg);
+  color: var(--tone-ink);
+  font-family: var(--tone-font-sans);
+  font-size: var(--tone-text-base);
+  line-height: var(--tone-leading-normal);
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
@@ -75,20 +80,21 @@ img {
   flex-direction: column;
 
   h3 {
-    font-size: 18px;
-    margin-bottom: 12px;
-    color: var(--primary-text-color);
+    font-size: var(--tone-text-xl);
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: var(--tone-ink);
   }
 
   p {
-    font-size: 14px;
-    color: var(--comment-text-color);
+    font-size: var(--tone-text-caption);
+    color: var(--tone-ink-muted);
   }
 
   a {
-    font-size: 14px;
-    margin: 24px 0 12px 0;
-    color: var(--comment-text-color);
+    font-size: var(--tone-text-caption);
+    margin: 20px 0 12px 0;
+    color: var(--tone-ink-secondary);
   }
 }
 
@@ -101,28 +107,13 @@ img {
   background-color: transparent;
 }
 
-/* Light mode */
-@media (prefers-color-scheme: light) {
-  *::-webkit-scrollbar-thumb {
-    background: #c0c1c58f;
-    border-radius: 5px;
-  }
-
-  *::-webkit-scrollbar-thumb:hover {
-    background: #c0c1c550;
-  }
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--tone-border-control) 55%, transparent);
+  border-radius: var(--tone-radius-pill);
 }
 
-/* Dark mode */
-@media (prefers-color-scheme: dark) {
-  *::-webkit-scrollbar-thumb {
-    background: #c0c1c550;
-    border-radius: 5px;
-  }
-
-  *::-webkit-scrollbar-thumb:hover {
-    background: #c0c1c58f;
-  }
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--tone-border-control);
 }
 
 //collapse
@@ -146,11 +137,13 @@ img {
   top: 50%;
   left: 50%;
   transform: translateX(-50%) translateY(-50%);
-  z-index: 1100;
+  z-index: var(--tone-z-modal);
   max-height: 95vh;
   max-width: 80vw;
   width: 80vw;
-  border-radius: 8px;
+  border-radius: var(--tone-radius-xl);
+  border: 1px solid var(--tone-border);
+  box-shadow: var(--tone-shadow-popover);
   overflow: auto;
   padding-bottom: 24px;
   
@@ -183,11 +176,11 @@ img {
 .sticky-title-wrapperse {
   position: sticky;
   display: block;
-  z-index: 1;
+  z-index: var(--tone-z-sticky);
   top: 0;
-  font-size: 16px;
-  font-weight: bold;
-  line-height: 2;
+  font-size: var(--tone-text-base);
+  font-weight: 600;
+  line-height: 1.8;
 }
 // .nut-icon-order:before {
 //   content: "\e697";
@@ -229,7 +222,7 @@ img {
 
 .nut-icon-right:before {
   content: '\e6cb';
-  color: #666;
+  color: var(--tone-ink-faint);
 }
 .nut-icon-rect-right:before {
   content: '\e6cb'; // \2003 占位符

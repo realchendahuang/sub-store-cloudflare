@@ -75,11 +75,11 @@
             <input
               ref="searchInputRef"
               v-model="listSearchQuery"
-              class="nav-search-input"
+              class="nav-search-input tone-focus"
               type="search"
               :placeholder="t('navBar.listSearch.placeholder')"
               :aria-label="t('navBar.listSearch.placeholder')"
-              @keydown.esc.stop.prevent="closeListSearch"
+              @keydown.esc="if (!$event.isComposing) { $event.stopPropagation(); $event.preventDefault(); closeListSearch(); }"
             />
             <button
               type="button"
@@ -268,7 +268,7 @@ const refresh = async () => {
 .nav-bar-wrapper {
   top: 0;
   height: v-bind(navBarHeight);
-  z-index: 20;
+  z-index: var(--tone-z-header);
   @include centered-fixed-container;
 
   nav {
@@ -277,12 +277,12 @@ const refresh = async () => {
       height: v-bind(navBarHeight);
       top: 0;
       box-shadow: none;
-      backdrop-filter: blur(var(--nav-bar-blur));
-      -webkit-backdrop-filter: blur(var(--nav-bar-blur));
+      backdrop-filter: blur(var(--nav-bar-blur, 16px));
+      -webkit-backdrop-filter: blur(var(--nav-bar-blur, 16px));
       background: var(--nav-bar-color);
-      border-bottom: var(--divider-color) solid 1px;
+      border-bottom: 1px solid var(--tone-border);
       @media screen and (min-width: 768px) {
-        border-radius: var(--item-card-radios);
+        border-radius: var(--tone-radius-lg);
         overflow: hidden;
       }
       .nut-navbar__title {
@@ -302,10 +302,10 @@ const refresh = async () => {
 
         .title {
           min-width: 20px;
-          font-size: 18px;
+          font-size: var(--tone-text-lg);
           font-weight: 600;
-          // line-height: 100%;
-          color: var(--primary-text-color);
+          letter-spacing: var(--tone-tracking-heading);
+          color: var(--tone-ink);
           display: nowrap;
           -webkit-box-orient: vertical;
           -webkit-line-clamp: 1;
@@ -325,16 +325,29 @@ const refresh = async () => {
           box-sizing: border-box;
           padding: 0;
           border: 0;
+          border-radius: var(--tone-radius-sm);
           margin: 0;
           background: transparent;
           transform: translateY(-50%);
           display: flex;
           align-items: center;
           justify-content: center;
-          color: var(--icon-nav-bar-right);
+          color: var(--tone-ink-secondary);
           cursor: pointer;
           pointer-events: auto;
           z-index: 3;
+          transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+            color var(--tone-dur-control) var(--tone-ease-out);
+
+          &:hover {
+            background: var(--tone-bg-subtle);
+            color: var(--tone-ink);
+          }
+
+          &:focus-visible {
+            outline: none;
+            box-shadow: var(--tone-shadow-focus);
+          }
 
           .icon {
             pointer-events: none;
@@ -344,7 +357,8 @@ const refresh = async () => {
           }
 
           &.is-active {
-            color: var(--primary-color);
+            color: var(--tone-ink);
+            background: var(--tone-bg-subtle);
           }
         }
 
@@ -373,17 +387,17 @@ const refresh = async () => {
         min-width: 0;
         height: 32px;
         box-sizing: border-box;
-        border: 1px solid var(--divider-color);
-        border-radius: var(--item-card-radios);
-        background: var(--card-color);
-        color: var(--primary-text-color);
+        border: 1px solid var(--tone-border-control);
+        border-radius: var(--tone-radius-md);
+        background: var(--tone-bg-surface);
+        color: var(--tone-ink);
         padding: 0 30px 0 10px;
-        font-size: 14px;
+        font-size: var(--tone-text-caption);
         line-height: 32px;
-        outline: none;
+        box-shadow: var(--tone-input-trough);
 
         &::placeholder {
-          color: var(--comment-text-color);
+          color: var(--tone-ink-faint);
         }
 
         &::-webkit-search-cancel-button,
@@ -393,8 +407,10 @@ const refresh = async () => {
           display: none;
         }
 
-        &:focus {
-          border-color: var(--primary-color);
+        &:focus-visible {
+          outline: none;
+          border-color: var(--tone-primary);
+          box-shadow: var(--tone-shadow-focus);
         }
       }
 
@@ -406,14 +422,24 @@ const refresh = async () => {
         height: 22px;
         padding: 0;
         border: 0;
+        border-radius: var(--tone-radius-sm);
         margin: 0;
         background: transparent;
-        color: var(--comment-text-color);
+        color: var(--tone-ink-muted);
         transform: translateY(-50%);
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         justify-content: center;
+
+        &:hover {
+          color: var(--tone-ink);
+        }
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: var(--tone-shadow-focus);
+        }
 
         svg {
           width: 13px;
@@ -439,23 +465,32 @@ const refresh = async () => {
   box-sizing: border-box;
   padding: 0;
   border: 0;
+  border-radius: var(--tone-radius-sm);
   margin: 0;
   background: transparent;
-  color: var(--icon-nav-bar-right);
+  color: var(--tone-ink-secondary);
   cursor: pointer;
   pointer-events: auto;
   transform: translateY(-50%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    color var(--tone-dur-control) var(--tone-ease-out);
+
+  &:hover {
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+  }
 
   svg {
     width: 14px;
     height: 14px;
   }
 
-  &:focus {
+  &:focus-visible {
     outline: none;
+    box-shadow: var(--tone-shadow-focus);
   }
 }
 
@@ -467,7 +502,7 @@ const refresh = async () => {
 
 .icon-back-icon {
   font-size: 14px;
-  color: var(--icon-nav-bar-right);
+  color: currentColor;
 }
 
 .icon-null::before {

@@ -7,12 +7,12 @@
     :style="{
       height: `95%`,
       padding: '20px 12px 0 12px',
-      backgroundColor: 'var(--background-color)',
+      backgroundColor: 'var(--tone-bg-surface)',
     }"
     :lock-scroll="true"
     :safe-area-inset-bottom="true"
     close-icon="close-little"
-    z-index="11000"
+    :z-index="50"
     closeable
     round
     @close="close"
@@ -232,14 +232,14 @@ defineExpose({ show, close });
 
 <style lang="scss" scoped>
 .tag-popup {
-  background: var(--background-color);
+  background: var(--tone-bg-surface);
   .popup-title {
     text-overflow: ellipsis;
     white-space: nowrap;
     text-align: center;
-    color: var(--primary-text-color);
-    font-size: 18px;
-    font-weight: bold;
+    color: var(--tone-ink);
+    font-size: var(--tone-text-lg);
+    font-weight: 600;
   }
   .popup-header {
     padding: 0 12px;
@@ -249,7 +249,8 @@ defineExpose({ show, close });
     .tag-input {
       width: 100%;
       .nut-input {
-        background: var(--background-color);
+        background: var(--tone-bg-subtle);
+        border-radius: var(--tone-radius-md);
       }
     }
   }
@@ -268,17 +269,20 @@ defineExpose({ show, close });
         gap: 10px;
       }
       .nut-tag {
-        padding: 4px 10px;
+        padding: 5px 12px;
+        border-radius: var(--tone-radius-pill);
         text-align: center;
-        font-size: 14px;
-
-        color: var(--primary-text-color);
+        font-size: var(--tone-text-caption);
+        font-weight: 500;
+        color: var(--tone-ink-secondary);
+        background: var(--tone-bg-subtle);
+        border: 1px solid var(--tone-border);
+        cursor: pointer;
 
         &.active {
-          color: var(--primary-color);
-          border: 1px solid var(--primary-color);
-          background: var(--background-color);
-
+          color: var(--tone-ink-on-primary);
+          border-color: var(--tone-primary);
+          background: var(--tone-primary);
         }
       }
       .add-tag-box {
@@ -286,19 +290,16 @@ defineExpose({ show, close });
         align-items: center;
         height: 31px;
         .add-tag {
-          border: 1px dashed var(--primary-color);
-          color: var(--primary-color);
-          background: var(--background-color);
-
+          border: 1px dashed var(--tone-border-control);
+          color: var(--tone-ink);
+          background: transparent;
         }
         .add-tag-input {
           padding: 0;
-          background: var(--background-color);
+          background: var(--tone-bg-subtle);
+          border-radius: var(--tone-radius-md);
           display: flex;
           align-items: center;
-          .nut-input {
-
-          }
         }
       }
     }

@@ -23,7 +23,7 @@
     },
     color: {
       type: String,
-      default: '#fff',
+      default: 'var(--tone-ink)',
     },
     size: {
       type: String,

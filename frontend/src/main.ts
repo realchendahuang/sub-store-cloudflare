@@ -1,3 +1,5 @@
+import 'modern-css-reset/dist/reset.min.css';
+import '@/assets/styles/tone.css';
 import '@/assets/styles/fonts.scss';
 import '@/assets/styles/global.scss';
 import '@/assets/styles/overwritten_css_var.scss';
@@ -9,7 +11,6 @@ import nutUi from '@/plugin/nutui';
 import '@/plugin/touch'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 
-import 'modern-css-reset/dist/reset.min.css';
 import '@/assets/styles/reduced-motion-fix.scss';
 import { createPinia } from 'pinia';
 import 'virtual:svg-icons-register';

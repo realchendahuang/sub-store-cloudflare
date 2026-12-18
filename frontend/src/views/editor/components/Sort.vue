@@ -45,9 +45,9 @@
 
 <style lang="scss" scoped>
   .des-label {
-    font-size: 12px;
+    font-size: var(--tone-text-xs);
     margin-bottom: 8px;
-    color: var(--comment-text-color);
+    color: var(--tone-ink-muted);
   }
 
   .radio-wrapper.options-radio {

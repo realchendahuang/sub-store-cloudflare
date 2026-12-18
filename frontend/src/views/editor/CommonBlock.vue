@@ -274,15 +274,15 @@
     }
   }
   .options-label {
-    font-size: 12px;
+    font-size: var(--tone-text-xs);
     margin: 0 0 16px;
-    color: var(--comment-text-color);
+    color: var(--tone-ink-muted);
   }
 
   .quick-option-palette {
     display: flex;
     flex-wrap: wrap;
-    gap: 5px;
+    gap: 6px;
     padding: 14px 16px;
   }
 
@@ -292,21 +292,29 @@
     justify-content: center;
     box-sizing: border-box;
     height: 30px;
-    padding: 0 9px;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    background: var(--divider-color);
-    color: var(--second-text-color);
+    padding: 0 10px;
+    border: 1px solid var(--tone-border);
+    border-radius: var(--tone-radius-pill);
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink-secondary);
     cursor: pointer;
-    font-size: 12px;
-    font-weight: normal;
+    font-size: var(--tone-text-xs);
+    font-weight: 500;
     line-height: 18px;
     white-space: nowrap;
+    transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+      border-color var(--tone-dur-control) var(--tone-ease-out),
+      color var(--tone-dur-control) var(--tone-ease-out);
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
+    }
 
     &--active {
-      border-color: var(--primary-color);
-      background: transparent;
-      color: var(--primary-color);
+      border-color: var(--tone-primary);
+      background: var(--tone-primary);
+      color: var(--tone-ink-on-primary);
     }
   }
 
@@ -345,14 +353,18 @@
     justify-self: end;
     padding: 0;
     border: 0;
+    border-radius: var(--tone-radius-sm);
     background: transparent;
-    color: var(--lowest-text-color);
+    color: var(--tone-ink-faint);
     cursor: pointer;
-    opacity: 0.72;
 
     &:hover {
-      color: var(--danger-color);
-      opacity: 1;
+      color: var(--tone-danger);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
     }
 
     :deep(.nut-icon) {

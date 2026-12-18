@@ -112,19 +112,20 @@ const copyPrompt = async () => {
   gap: 12px;
   width: min(72vw, 520px);
   max-width: 100%;
-  color: var(--second-text-color);
+  color: var(--tone-ink-secondary);
 }
 
 .preview-node-names-desc {
   margin: 0;
-  color: var(--comment-text-color);
-  font-size: 13px;
-  line-height: 1.6;
+  color: var(--tone-ink-muted);
+  font-size: var(--tone-text-sm);
+  line-height: var(--tone-leading-normal);
   text-align: left;
 
   a {
-    color: var(--primary-color);
+    color: var(--tone-ink);
     text-decoration: underline;
+    text-underline-offset: 2px;
   }
 }
 
@@ -133,19 +134,20 @@ const copyPrompt = async () => {
   height: 220px;
   padding: 10px 12px;
   resize: none;
-  border: 1px solid var(--divider-color);
-  border-radius: 6px;
-  outline: none;
-  color: var(--primary-text-color);
-  background: var(--card-color);
-  font-family: inherit;
-  font-size: 12px;
+  border: 1px solid var(--tone-border-control);
+  border-radius: var(--tone-radius-md);
+  color: var(--tone-ink);
+  background: var(--tone-bg-subtle);
+  font-family: var(--tone-font-mono);
+  font-size: var(--tone-text-xs);
   line-height: 1.5;
   white-space: pre;
   overflow: auto;
 
-  &:focus {
-    border-color: var(--primary-color);
+  &:focus-visible {
+    outline: none;
+    border-color: var(--tone-primary);
+    box-shadow: var(--tone-shadow-focus);
   }
 }
 

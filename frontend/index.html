@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="tone-app" data-tone-font="system">
 
 <head>
   <meta charset="UTF-8" />
@@ -15,7 +15,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="alternate icon" href="/favicon.ico" type="image/png" sizes="16x16" />
   <link rel="mask-icon" href="/favicon.svg" color="#FFFFFF" />
-  <meta id="theme__color" name="theme-color" content="#000" />
+  <meta id="theme__color" name="theme-color" content="#ffffff" />
   <style>
     html {
       width: 100%;
@@ -25,12 +25,12 @@
     }
 
     body {
-      background: #f2f2f2;
+      background: #ffffff;
     }
 
     @media (prefers-color-scheme: dark) {
       body {
-        background: #000;
+        background: #0a0a0b;
       }
     }
   </style>
@@ -38,7 +38,7 @@
 
 <body>
   <div id="app"></div>
-  <div style='z-index:9999;position: relative' id='ztop'></div>
+  <div style="z-index: var(--tone-z-tooltip, 80); position: relative" id="ztop"></div>
   <script type="module" async src="/src/main.ts"></script>
   <noscript>
     <strong>Sub Store requires JavaScript. Please enable it and reload this page.</strong>

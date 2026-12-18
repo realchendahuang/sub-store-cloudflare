@@ -105,9 +105,9 @@
 
 <style lang="scss" scoped>
   .des-label {
-    font-size: 12px;
+    font-size: var(--tone-text-xs);
     margin-bottom: 8px;
-    color: var(--comment-text-color);
+    color: var(--tone-ink-muted);
 
     &:not(:first-child) {
       margin-top: 16px;
@@ -126,11 +126,11 @@
     }
 
     view {
-      margin-bottom: 16px;
+      margin-bottom: 14px;
 
       :deep(.nut-checkbox__label) {
-        font-size: 14px;
-        color: var(--second-text-color);
+        font-size: var(--tone-text-caption);
+        color: var(--tone-ink-secondary);
       }
     }
   }

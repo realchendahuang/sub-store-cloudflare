@@ -46,14 +46,14 @@
     <section class="config-card storage-card">
       <div class="title-wrapper">
         <h1>{{ t("myPage.session.title") }}</h1>
-        <div class="storage-actions">
-          <nut-button plain type="danger" size="small" @click="confirmLogout">
-            <font-awesome-icon icon="fa-solid fa-right-from-bracket" />
-            {{ t("myPage.session.logout") }}
-          </nut-button>
-        </div>
       </div>
       <p class="card-desc">{{ t("myPage.session.desc") }}</p>
+      <div class="card-actions">
+        <nut-button plain type="danger" size="small" @click="confirmLogout">
+          <font-awesome-icon icon="fa-solid fa-right-from-bracket" />
+          {{ t("myPage.session.logout") }}
+        </nut-button>
+      </div>
     </section>
 
     <section class="config-card">
@@ -525,7 +525,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
 }
 
 .profile-block {
@@ -534,20 +534,37 @@ onMounted(() => {
   .radio-wrapper {
     display: flex;
     align-items: center;
+    gap: 4px;
 
     .tag {
-      margin: 0 5px;
-      padding: 7.5px 2.5px 4px;
+      padding: 6px 12px;
+      border-radius: var(--tone-radius-pill);
       flex-shrink: 0;
-      color: var(--second-text-color);
-      font-size: 12px;
+      color: var(--tone-ink-muted);
+      font-size: var(--tone-text-xs);
+      font-weight: 500;
       cursor: pointer;
       user-select: none;
+      transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+        color var(--tone-dur-control) var(--tone-ease-out);
+
+      &:hover {
+        color: var(--tone-ink);
+        background: var(--tone-bg-subtle);
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: var(--tone-shadow-focus);
+      }
     }
 
     .current {
-      border-bottom: 1px solid var(--primary-color);
-      color: var(--primary-color);
+      background: var(--tone-bg-subtle);
+      color: var(--tone-ink-secondary);
+      border: 1px solid var(--tone-border);
+      font-weight: 500;
+      cursor: default;
     }
 
     .storage-language-switch {
@@ -572,8 +589,18 @@ onMounted(() => {
     align-items: center;
 
     :deep(.nut-avatar) {
-      background: var(--card-color);
+      background: var(--tone-bg-subtle);
+      border: 1px solid var(--tone-border);
+      border-radius: var(--tone-radius-lg);
+
+      img {
+        filter: brightness(0.72) contrast(1.15);
+      }
     }
+  }
+
+  :global(.dark) .avatar-wrapper :deep(.nut-avatar img) {
+    filter: none;
   }
 
   .name {
@@ -581,25 +608,25 @@ onMounted(() => {
     margin-left: 12px;
     display: flex;
     flex-direction: column;
-    font-size: 18px;
-    font-weight: bold;
+    font-size: var(--tone-text-lg);
+    font-weight: 600;
   }
 
   .title {
     margin: 0;
     overflow: hidden;
-    color: var(--primary-text-color);
+    color: var(--tone-ink);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .des {
-    margin-top: 6px;
+    margin-top: 4px;
     display: flex;
     flex-direction: column;
-    color: var(--comment-text-color);
-    font-size: 12px;
-    font-weight: normal;
+    color: var(--tone-ink-muted);
+    font-size: var(--tone-text-xs);
+    font-weight: 400;
     line-height: 1.45;
   }
 
@@ -607,14 +634,15 @@ onMounted(() => {
 
 .config-card {
   width: 100%;
-  border-radius: var(--item-card-radios);
-  background: var(--card-color);
-  color: var(--second-text-color);
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-lg);
+  background: var(--tone-bg-surface);
+  color: var(--tone-ink-secondary);
   overflow: hidden;
 }
 
 .nut-icon {
-  color: var(--lowest-text-color);
+  color: var(--tone-ink-faint);
 }
 
 .template-list {
@@ -629,7 +657,7 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid var(--divider-color);
+  border-bottom: 1px solid var(--tone-border);
 
   &:last-child {
     border-bottom: 0;
@@ -651,13 +679,14 @@ onMounted(() => {
 }
 
 .template-title {
-  font-size: 14px;
-  color: var(--primary-text-color);
+  font-size: var(--tone-text-caption);
+  font-weight: 500;
+  color: var(--tone-ink);
 }
 
 .template-meta {
-  font-size: 12px;
-  color: var(--comment-text-color);
+  font-size: var(--tone-text-xs);
+  color: var(--tone-ink-muted);
 }
 
 .template-actions {
@@ -673,27 +702,28 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  color: var(--second-text-color);
+  color: var(--tone-ink-secondary);
 
   h2 {
     margin: 0 0 4px;
-    font-size: 17px;
-    color: var(--primary-text-color);
+    font-size: var(--tone-text-lg);
+    font-weight: 600;
+    color: var(--tone-ink);
   }
 }
 
 .template-target-trigger {
   box-shadow: none;
-  border-radius: var(--item-card-radios);
-  background: var(--background-color);
+  border-radius: var(--tone-radius-md);
+  background: var(--tone-bg-subtle);
 }
 
 .template-content-editor {
   flex: 1;
   min-height: 220px;
-  border: 1px solid var(--divider-color);
-  border-radius: var(--item-card-radios);
-  background: var(--background-color);
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-md);
+  background: var(--tone-bg-subtle);
   overflow: auto;
 
   :deep(.cmviewRef) {
@@ -712,12 +742,13 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  border-bottom: 1px solid var(--divider-color);
+  border-bottom: 1px solid var(--tone-border);
 
   h1 {
     margin: 0;
-    font-size: 15px;
-    color: var(--primary-text-color);
+    font-size: var(--tone-text-base);
+    font-weight: 600;
+    color: var(--tone-ink);
   }
 }
 
@@ -733,10 +764,10 @@ onMounted(() => {
 
 .card-desc {
   margin: 0;
-  padding: 12px 16px 16px;
-  color: var(--comment-text-color);
-  font-size: 12px;
-  line-height: 1.6;
+  padding: 12px 16px 14px;
+  color: var(--tone-ink-muted);
+  font-size: var(--tone-text-sm);
+  line-height: var(--tone-leading-normal);
 }
 
 .card-actions {
@@ -772,38 +803,41 @@ onMounted(() => {
   }
 
   .field-label {
-    color: var(--primary-text-color);
-    font-size: 13px;
+    color: var(--tone-ink-secondary);
+    font-size: var(--tone-text-sm);
+    font-weight: 500;
   }
 
   .field-input {
     box-sizing: border-box;
     width: 100%;
-    min-height: 38px;
+    min-height: 36px;
     padding: 0 10px;
-    border: 1px solid var(--divider-color);
-    border-radius: 8px;
-    background: var(--background-color);
-    color: var(--primary-text-color);
-    font-size: 14px;
+    border: 1px solid var(--tone-border-control);
+    border-radius: var(--tone-radius-md);
+    background: var(--tone-bg-surface);
+    color: var(--tone-ink);
+    font-size: var(--tone-text-caption);
+    box-shadow: var(--tone-input-trough);
 
-    &:focus {
+    &:focus-visible {
       outline: none;
-      border-color: var(--primary-color);
+      border-color: var(--tone-primary);
+      box-shadow: var(--tone-shadow-focus);
     }
 
     &.is-invalid {
-      border-color: var(--danger-color);
+      border-color: var(--tone-danger);
     }
   }
 
   .field-hint {
-    color: var(--comment-text-color);
-    font-size: 12px;
-    line-height: 1.4;
+    color: var(--tone-ink-muted);
+    font-size: var(--tone-text-xs);
+    line-height: 1.45;
 
     &.is-error {
-      color: var(--danger-color);
+      color: var(--tone-danger);
     }
   }
 

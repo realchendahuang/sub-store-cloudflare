@@ -215,9 +215,9 @@
 
 <style lang="scss" scoped>
   .des-label {
-    font-size: 12px;
+    font-size: var(--tone-text-xs);
     margin-bottom: 8px;
-    color: var(--comment-text-color);
+    color: var(--tone-ink-muted);
     &.flag-operator {
       display: flex;
       align-items: center;
@@ -245,8 +245,8 @@
       background: transparent;
       padding: 8px 12px;
       margin-right: 16px;
-      border-bottom: 1px solid var(--lowest-text-color);
-      color: var(--second-text-color);
+      border-bottom: 1px solid var(--tone-border-control);
+      color: var(--tone-ink);
     }
   }
   .compact-input-wrapper {
@@ -255,7 +255,7 @@
       height: 26px;
       padding: 2px 8px;
       margin-right: 0;
-      font-size: 12px;
+      font-size: var(--tone-text-xs);
       line-height: 18px;
     }
 
@@ -263,7 +263,7 @@
       min-height: 26px;
       height: 26px;
       padding: 2px 8px;
-      font-size: 12px;
+      font-size: var(--tone-text-xs);
       line-height: 18px;
     }
 
@@ -274,7 +274,7 @@
     :deep(input) {
       min-height: 20px;
       height: 20px;
-      font-size: 12px;
+      font-size: var(--tone-text-xs);
       line-height: 18px;
     }
   }
