@@ -25,6 +25,7 @@ import {
   faFloppyDisk,
   faGrip,
   faLanguage,
+  faLayerGroup,
   faList,
   faListCheck,
   faTableColumns,
@@ -59,6 +60,7 @@ library.add(faFileExport);
 library.add(faToggleOn);
 library.add(faToggleOff);
 library.add(faLanguage);
+library.add(faLayerGroup);
 library.add(faList);
 library.add(faListCheck);
 library.add(faTableColumns);

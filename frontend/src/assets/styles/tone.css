@@ -109,7 +109,7 @@
 @font-face {
   font-family: "Tone CJK Local";
   font-style: normal;
-  font-weight: 700 900;
+  font-weight: 600;
   size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;
@@ -223,7 +223,7 @@
 @font-face {
   font-family: "Tone CJK Punct";
   font-style: normal;
-  font-weight: 700 900;
+  font-weight: 600;
   size-adjust: 100%;
   ascent-override: 97%;
   descent-override: 24%;

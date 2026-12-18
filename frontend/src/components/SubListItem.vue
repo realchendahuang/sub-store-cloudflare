@@ -36,27 +36,29 @@
       >
         <!-- icon visible -->
         <div v-if="appearanceSetting.isShowIcon">
-          <div v-if="isIconColor">
-            <nut-avatar
-              v-if="props[props.type].icon"
-              :size="avatarSize"
-              :url="props[props.type].icon"
-              bg-color=""
-            />
-            <nut-avatar
-              v-else
-              :size="avatarSize"
-              :url="icon"
-              bg-color=""
-            />
-          </div>
-          <div v-else>
-            <nut-avatar
-              class="sub-item-customer-icon"
-              :size="avatarSize"
-              :url="props[props.type].icon || icon"
-              bg-color=""
-            />
+          <template v-if="props[props.type].icon">
+            <div v-if="isIconColor">
+              <nut-avatar
+                :size="avatarSize"
+                :url="props[props.type].icon"
+                bg-color=""
+              />
+            </div>
+            <div v-else>
+              <nut-avatar
+                class="sub-item-customer-icon"
+                :size="avatarSize"
+                :url="props[props.type].icon"
+                bg-color=""
+              />
+            </div>
+          </template>
+          <div
+            v-else
+            class="sub-item-type-avatar"
+            :style="{ width: `${avatarSize}px`, height: `${avatarSize}px` }"
+          >
+            <font-awesome-icon :icon="defaultTypeIcon" />
           </div>
         </div>
       </div>
@@ -410,8 +412,6 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 
 import { useCloudflareApi } from "@/api/app";
-import logoIcon from "@/assets/icons/logo.png";
-import logoRedIcon from "@/assets/icons/logo-red.png";
 import PreviewPanel from "@/components/PreviewPanel.vue";
 import { usePopupRoute } from "@/hooks/usePopupRoute";
 import { useAppNotifyStore } from "@/store/appNotify";
@@ -492,8 +492,10 @@ const isDualNonSimpleMode = computed(() => {
 });
 const { flows } = storeToRefs(subsStore);
 
-const icon = computed(() => {
-  return appearanceSetting.value.isDefaultIcon ? logoIcon : logoRedIcon;
+const defaultTypeIcon = computed(() => {
+  if (props.type === "collection") return "fa-solid fa-layer-group";
+  if (props.sub?.source === "local") return "fa-solid fa-code";
+  return "fa-solid fa-link";
 });
 const avatarSize = computed(() => {
   if (appearanceSetting.value.isSimpleMode) return "36";
@@ -1106,6 +1108,23 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
     }
   }
 
+  .sub-item-type-avatar {
+    flex-shrink: 0;
+    margin-right: 14px;
+    border-radius: var(--tone-radius-md);
+    border: 1px solid var(--tone-border);
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
   > .sub-item-content {
     z-index: 1;
     flex: 1;
@@ -1283,7 +1302,8 @@ const refreshSubFlowsIfNeeded = async (force = false) => {
 
 .sub-item-swipe.is-dual-column {
   .sub-item-wrapper {
-    :deep(.nut-avatar) {
+    :deep(.nut-avatar),
+    .sub-item-type-avatar {
       margin-right: 12px;
     }
 

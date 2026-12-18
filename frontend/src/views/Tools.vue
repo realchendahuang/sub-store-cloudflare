@@ -12,12 +12,18 @@
           <option v-for="target in conversionTargets" :key="target" :value="target">{{ getTargetLabel(target) }}</option>
         </select>
       </div>
-      <textarea v-model="conversionInput" :placeholder="t('toolsPage.converter.input')" />
+      <textarea v-model="conversionInput" class="converter-input" :placeholder="t('toolsPage.converter.input')" />
       <div class="actions">
         <nut-button type="primary" :loading="converting" @click="runConversion">{{ t('toolsPage.converter.run') }}</nut-button>
         <nut-button plain type="primary" :disabled="!conversionOutput" @click="copyText(conversionOutput)">{{ t('toolsPage.converter.copy') }}</nut-button>
       </div>
-      <textarea v-model="conversionOutput" readonly :placeholder="t('toolsPage.converter.output')" />
+      <textarea
+        v-model="conversionOutput"
+        class="converter-output"
+        :class="{ 'has-output': Boolean(conversionOutput) }"
+        readonly
+        :placeholder="t('toolsPage.converter.output')"
+      />
       <p v-if="conversionStats" class="stats">{{ conversionStats }}</p>
     </section>
 
@@ -339,7 +345,9 @@ select, input, textarea {
 }
 select, input { min-height: 36px; padding: 0 10px; }
 input.is-invalid { border-color: var(--tone-danger); }
-textarea { width: 100%; min-height: 150px; padding: 10px 12px; resize: vertical; font-family: var(--tone-font-mono); font-size: var(--tone-text-xs); }
+textarea { width: 100%; min-height: 108px; padding: 10px 12px; resize: vertical; font-family: var(--tone-font-mono); font-size: var(--tone-text-xs); }
+.converter-output { min-height: 52px; }
+.converter-output.has-output { min-height: 150px; }
 .actions { display: flex; gap: 8px; margin: 10px 0; }
 .share-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin-bottom: 8px; text-align: left; }
 .field { min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; text-align: left; }
