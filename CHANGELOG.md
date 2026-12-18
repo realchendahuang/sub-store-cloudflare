@@ -6,6 +6,25 @@ This project follows semantic versioning where practical.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-18
+
+### Added
+
+- Aligned the entire Vue 3 admin interface to **Tone UI (TN-BRAND-111)** with Radix Sand 90/9/1 Light/Dark surfaces, Pure Ink primary controls, Apple G² radii, consistent button geometry, keyboard focus rings, and system font stack without external font hotlinking.
+- Added named Shadowrocket subscription import links (`sub://Base64(url)#remark`, supporting Chinese names) via `importUrl` on `/api/link/*?target=shadowrocket` while keeping `url` as a standard HTTPS URL so web previews continue to work (#19).
+- Distinguished default subscription cards on `/subs` with monochrome semantic icons for remote sources, local nodes, and collections, and compacted the empty converter output area on `/tools` so scoped share links appear above the fold.
+
+### Fixed
+
+- Fixed built-in `acl4ssr-mihomo` and `acl4ssr-mihomo-no-emoji` templates by setting `format: text` on all `.list` rule-providers and updating `SteamCN` to `Clash/Ruleset/SteamCN.list` (#20). Note: these 16 ACL4SSR rule-providers now load their real rule counts in Mihomo/Stash, so routing behavior for Microsoft, ads, streaming, and domestic sites will take effect as intended.
+- Fixed the Deploy to Cloudflare button experience by restoring an empty-value root `.dev.vars.example` (so Cloudflare prompts for `SUB_STORE_ADMIN_TOKEN` and `SUB_STORE_PUBLIC_DOWNLOAD_TOKEN` without prefilling public placeholders) and removing the empty `SUB_STORE_PUBLIC_DOWNLOAD_HOSTS` default from `wrangler.jsonc` (#18).
+- Fixed NutUI form submit buttons on `/tools` (Create Share Link) and `/my` (Save Request Settings) by binding explicit `@click` handlers alongside `@submit.prevent`.
+- Tightened subscription parsing, output rendering, authentication, and token-entry handling with expanded Worker/D1 regression tests.
+
+### Changed
+
+- Adopted the Oxc + tsrs linting/typechecking toolchain for faster local Worker checks and removed unused frontend icon assets.
+
 ## [1.1.0] - 2026-07-11
 
 ### Added
