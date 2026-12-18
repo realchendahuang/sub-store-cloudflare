@@ -647,8 +647,9 @@ function buildDownloadLink(c: ApiContext, kind: "source" | "collection", id: str
   }
   const subscriptionUrl = url.toString();
   return {
-    url: target === "shadowrocket" ? buildShadowrocketLink(subscriptionUrl, name) : subscriptionUrl,
+    url: subscriptionUrl,
     subscriptionUrl,
+    ...(target === "shadowrocket" ? { importUrl: buildShadowrocketLink(subscriptionUrl, name) } : {}),
     target: target || "auto",
     tokenIncluded: Boolean(c.env.SUB_STORE_PUBLIC_DOWNLOAD_TOKEN),
   };
@@ -658,7 +659,7 @@ function buildShadowrocketLink(subscriptionUrl: string, remark: string) {
   const bytes = new TextEncoder().encode(subscriptionUrl);
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return `sub://${btoa(binary)}#${encodeURIComponent(remark || "订阅")}`;
+  return `sub://${btoa(binary)}#${encodeURIComponent(remark.trim() || "订阅")}`;
 }
 
 function getPublicBaseUrl(c: ApiContext) {

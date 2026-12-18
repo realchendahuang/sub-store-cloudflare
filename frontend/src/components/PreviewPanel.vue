@@ -54,7 +54,7 @@
   import { useHostAPI } from '@/hooks/useHostAPI';
   import { storeToRefs } from "pinia";
   import { useSettingsStore } from '@/store/settings';
-  import { getDownloadLink } from '@/utils/downloadLink';
+  import { getDownloadLinkInfo, type DownloadLinkInfo } from '@/utils/downloadLink';
   import { DOWNLOAD_TARGET_OPTIONS } from '@/constants/subscriptionTargets';
   import { useI18n } from 'vue-i18n';
 
@@ -129,10 +129,10 @@
       sourceName: name,
     });
   }
-  const getRealUrl = async (path: PlatformPath) => {
-    if (url) return getUrl(path);
+  const getRealLink = async (path: PlatformPath): Promise<DownloadLinkInfo> => {
+    if (url) return { url: getUrl(path) };
     // 失败时抛出异常，不回退到不带下载 token 的链接
-    return getDownloadLink(type, name, path || undefined);
+    return getDownloadLinkInfo(type, name, path || undefined);
   };
   const notifyLinkFailed = (e: unknown) => {
     // HTTP 错误已由请求拦截器提示，这里只补充后端未返回链接的情况
@@ -144,7 +144,7 @@
     const pendingWindow = window.open('about:blank', '_blank');
     let realUrl: string;
     try {
-      realUrl = await getRealUrl(path);
+      realUrl = (await getRealLink(path)).url;
     } catch (e) {
       pendingWindow?.close();
       notifyLinkFailed(e);
@@ -166,17 +166,18 @@
     window.open(nextUrl, '_blank');
   };
   const targetCopy = async (path: PlatformPath) => {
-    let url: string;
+    let copiedUrl: string;
     try {
-      url = await getRealUrl(path);
+      const link = await getRealLink(path);
+      copiedUrl = link.importUrl || link.url;
     } catch (e) {
       notifyLinkFailed(e);
       return;
     }
     if (isSupported) {
-      await copy(url);
+      await copy(copiedUrl);
     } else {
-      await copyFallback(url);
+      await copyFallback(copiedUrl);
     }
     showNotify({ title: notify });
   };

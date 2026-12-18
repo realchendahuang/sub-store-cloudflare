@@ -304,12 +304,20 @@ describe("Worker and D1 integration", () => {
     const shadowrocketLinkResponse = await workerRequest(
       "/api/link/collection/test-collection?target=shadowrocket",
     );
-    const shadowrocketLink = String(getPath(await jsonObject(shadowrocketLinkResponse), "data", "url"));
-    const [encodedUrl, encodedRemark] = shadowrocketLink.split("#");
-    expect(atob(encodedUrl.slice("sub://".length))).toBe(
-      `https://downloads.example.com/download/collection/test-collection/shadowrocket?token=${DOWNLOAD_TOKEN}`,
-    );
+    const shadowrocketData = await jsonObject(shadowrocketLinkResponse);
+    const expectedDownloadUrl = `https://downloads.example.com/download/collection/test-collection/shadowrocket?token=${DOWNLOAD_TOKEN}`;
+    expect(getPath(shadowrocketData, "data", "url")).toBe(expectedDownloadUrl);
+    expect(getPath(shadowrocketData, "data", "subscriptionUrl")).toBe(expectedDownloadUrl);
+    const shadowrocketImportUrl = String(getPath(shadowrocketData, "data", "importUrl"));
+    const [encodedUrl, encodedRemark] = shadowrocketImportUrl.split("#");
+    expect(atob(encodedUrl.slice("sub://".length))).toBe(expectedDownloadUrl);
     expect(decodeURIComponent(encodedRemark)).toBe("测试集合");
+
+    const mihomoLinkResponse = await workerRequest(
+      "/api/link/collection/test-collection?target=mihomo",
+    );
+    const mihomoData = await jsonObject(mihomoLinkResponse);
+    expect(getPath(mihomoData, "data", "importUrl")).toBeUndefined();
   });
 
   it("rejects oversized API bodies", async () => {
