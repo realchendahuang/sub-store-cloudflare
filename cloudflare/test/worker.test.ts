@@ -500,27 +500,30 @@ describe("admin and download auth hardening", () => {
   });
 });
 
-describe("share expiry validation", () => {
-  async function newShare() {
-    await createSource({ id: "expiry-source", content: "trojan://password@example.com:443#Expiry%20Node", allowExisting: true });
-    const create = await workerRequest("/api/shares", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ resourceType: "source", resourceId: "expiry-source", target: "json", expiresIn: 3600 }),
-    });
-    expect(create.status).toBe(200);
-    const grant = getPath(await jsonObject(create), "data") as Record<string, unknown>;
-    expect(typeof grant.expiresAt).toBe("number");
-    return String(grant.id);
-  }
+async function newExpiryShare() {
+  await createSource({ id: "expiry-source", content: "trojan://password@example.com:443#Expiry%20Node", allowExisting: true });
+  const create = await workerRequest("/api/shares", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ resourceType: "source", resourceId: "expiry-source", target: "json", expiresIn: 3600 }),
+  });
+  expect(create.status).toBe(200);
+  const grant = getPath(await jsonObject(create), "data") as Record<string, unknown>;
+  expect(typeof grant.expiresAt).toBe("number");
+  return String(grant.id);
+}
 
-  function patchShare(id: string, body: Record<string, unknown>) {
-    return workerRequest(`/api/shares/${id}`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
-  }
+function patchExpiryShare(id: string, body: Record<string, unknown>) {
+  return workerRequest(`/api/shares/${id}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+describe("share expiry validation", () => {
+  const newShare = newExpiryShare;
+  const patchShare = patchExpiryShare;
 
   it("rejects past, non-numeric, zero and too-distant expiresAt values", async () => {
     const id = await newShare();

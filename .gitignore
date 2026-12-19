@@ -63,3 +63,6 @@ cloudflare/worker-configuration.d.ts
 
 # Orbital 运行时状态，不进版本
 orbital/
+
+# Tone UI 本地校验产物，不进版本
+.tone/

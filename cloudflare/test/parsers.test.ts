@@ -341,25 +341,87 @@ describe("target renderers", () => {
   });
 });
 
+async function localMetadata(meta: Record<string, unknown>) {
+  const result = await buildSubscriptionResult({
+    source: {
+      id: "meta-local",
+      name: "Meta Local",
+      type: "local",
+      url: "",
+      content: "trojan://password@example.com:443#Meta%20Node",
+      meta,
+    },
+    sources: [],
+    requestUrl: new URL("https://example.com/download/source/meta-local/json"),
+    target: "json",
+  });
+  return result.metadata;
+}
+
+const DOH_PREFIX = "https://cloudflare-dns.com/dns-query";
+const CACHE_NODE = "trojan://password@cache.example.com:443#Cache%20Node";
+
+function mockDoh(addresses: Record<string, string> = {}) {
+  return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+    const url = new URL(requestUrl(input));
+    const address = addresses[url.searchParams.get("name") || ""] || "203.0.113.7";
+    return Response.json({ Answer: [{ type: 1, data: address }] });
+  });
+}
+
+function dohCalls(fetchMock: ReturnType<typeof mockDoh>) {
+  return fetchMock.mock.calls.filter(([input]) => requestUrl(input).startsWith(DOH_PREFIX));
+}
+
+function mockBudgetUpstream() {
+  return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+    const index = new URL(requestUrl(input)).pathname.slice(1);
+    return new Response(`trojan://pw@h${index}.example.com:443#Budget%20${index}`);
+  });
+}
+
+function budgetFixture(count: number) {
+  const sources: SubscriptionSource[] = Array.from({ length: count }, (_, index) => ({
+    id: `budget-${index}`,
+    name: `budget-${index}`,
+    type: "remote",
+    url: `https://budget.example/${index}`,
+    content: "",
+    enabled: true,
+  }));
+  const collection: SubscriptionCollection = {
+    id: "budget-collection",
+    name: "Budget Collection",
+    sourceIds: [],
+    ignoreFailed: true,
+    enabled: true,
+  };
+  const build = (settings: Record<string, unknown>, target: SubscriptionTarget = "json") => buildSubscriptionResult({
+    collection,
+    sources,
+    requestUrl: new URL("https://example.com/download/collection/budget-collection/json"),
+    target,
+    settings,
+  });
+  return { build, mockUpstream: mockBudgetUpstream };
+}
+
+function cacheOptions(url: string, settings: Record<string, unknown> = {}) {
+  return {
+    source: { id: "cache-source", name: "Cache Source", type: "remote" as const, url, content: "" },
+    sources: [],
+    requestUrl: new URL("https://example.com/download/source/cache-source/json"),
+    target: "json" as const,
+    settings: { remoteCacheTtl: 60, ...settings },
+  };
+}
+
+function headerOf(call: Parameters<typeof fetch>, name: string) {
+  return new Headers(call[1]?.headers).get(name);
+}
+
 describe("response metadata and naming", () => {
   afterEach(() => vi.restoreAllMocks());
-
-  async function localMetadata(meta: Record<string, unknown>) {
-    const result = await buildSubscriptionResult({
-      source: {
-        id: "meta-local",
-        name: "Meta Local",
-        type: "local",
-        url: "",
-        content: "trojan://password@example.com:443#Meta%20Node",
-        meta,
-      },
-      sources: [],
-      requestUrl: new URL("https://example.com/download/source/meta-local/json"),
-      target: "json",
-    });
-    return result.metadata;
-  }
 
   it("turns a Chinese filename into an ASCII fallback plus filename*", async () => {
     const extended = await localMetadata({ contentDisposition: "attachment; filename*=UTF-8''%E8%AE%A2%E9%98%85.yaml" });
@@ -438,20 +500,6 @@ describe("response metadata and naming", () => {
 describe("resolve filter and subrequest budget", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  const DOH_PREFIX = "https://cloudflare-dns.com/dns-query";
-
-  function mockDoh(addresses: Record<string, string> = {}) {
-    return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-      const url = new URL(requestUrl(input));
-      const address = addresses[url.searchParams.get("name") || ""] || "203.0.113.7";
-      return Response.json({ Answer: [{ type: 1, data: address }] });
-    });
-  }
-
-  function dohCalls(fetchMock: ReturnType<typeof mockDoh>) {
-    return fetchMock.mock.calls.filter(([input]) => requestUrl(input).startsWith(DOH_PREFIX));
-  }
-
   it("resolves a hostname shared by many nodes with a single DoH request", async () => {
     const fetchMock = mockDoh();
     const content = Array.from({ length: 6 }, (_, index) =>
@@ -487,36 +535,6 @@ describe("resolve filter and subrequest budget", () => {
     expect(servers).toEqual(["203.0.113.1", "203.0.113.1", "203.0.113.2", "203.0.113.2", "198.51.100.9"]);
   });
 
-  function budgetFixture(count: number) {
-    const sources: SubscriptionSource[] = Array.from({ length: count }, (_, index) => ({
-      id: `budget-${index}`,
-      name: `budget-${index}`,
-      type: "remote",
-      url: `https://budget.example/${index}`,
-      content: "",
-      enabled: true,
-    }));
-    const collection: SubscriptionCollection = {
-      id: "budget-collection",
-      name: "Budget Collection",
-      sourceIds: [],
-      ignoreFailed: true,
-      enabled: true,
-    };
-    const mockUpstream = () => vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
-      const index = new URL(requestUrl(input)).pathname.slice(1);
-      return new Response(`trojan://pw@h${index}.example.com:443#Budget%20${index}`);
-    });
-    const build = (settings: Record<string, unknown>, target: SubscriptionTarget = "json") => buildSubscriptionResult({
-      collection,
-      sources,
-      requestUrl: new URL("https://example.com/download/collection/budget-collection/json"),
-      target,
-      settings,
-    });
-    return { build, mockUpstream };
-  }
-
   it("fails loudly when the subrequest budget runs out even with ignoreFailed", async () => {
     const { build, mockUpstream } = budgetFixture(14);
     const fetchMock = mockUpstream();
@@ -547,21 +565,8 @@ describe("resolve filter and subrequest budget", () => {
 describe("remote cache revalidation", () => {
   afterEach(() => vi.restoreAllMocks());
 
-  const NODE = "trojan://password@cache.example.com:443#Cache%20Node";
-
-  function options(url: string, settings: Record<string, unknown> = {}) {
-    return {
-      source: { id: "cache-source", name: "Cache Source", type: "remote" as const, url, content: "" },
-      sources: [],
-      requestUrl: new URL("https://example.com/download/source/cache-source/json"),
-      target: "json" as const,
-      settings: { remoteCacheTtl: 60, ...settings },
-    };
-  }
-
-  function headerOf(call: Parameters<typeof fetch>, name: string) {
-    return new Headers(call[1]?.headers).get(name);
-  }
+  const NODE = CACHE_NODE;
+  const options = cacheOptions;
 
   it("revalidates an expired entry with If-None-Match and reuses it on 304", async () => {
     const url = "https://cache-304.example/sub";

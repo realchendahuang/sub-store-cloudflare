@@ -26,7 +26,20 @@
     "eslint/no-misleading-character-class": "off",
     "eslint/no-useless-escape": "off",
     "unicorn/no-new-array": "off",
-    "unicorn/no-useless-fallback-in-spread": "off"
+    "unicorn/no-useless-fallback-in-spread": "off",
+    "eslint/no-underscore-dangle": [
+      "warn",
+      {
+        "allow": [
+          "_domain_resolver",
+          "_echConfigList",
+          "_pqv",
+          "_userkey",
+          "_surge_client_fingerprint",
+          "_mihomo_xhttp_download"
+        ]
+      }
+    ]
   },
   "ignorePatterns": ["dist/**", ".wrangler/**", "src/generated/**", "src/worker-configuration.d.ts"]
 }

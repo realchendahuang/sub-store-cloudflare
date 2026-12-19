@@ -10,7 +10,7 @@ export type FilterRule = {
     | "flag"
     | "quick"
     | "resolve"
-    | string;
+    | (string & {});
   field?: string;
   fields?: string[];
   pattern?: string;
@@ -23,8 +23,8 @@ export type FilterRule = {
   position?: "front" | "back";
   template?: string;
   provider?: string;
-  recordType?: "A" | "AAAA" | string;
-  filter?: "disabled" | "removeFailed" | "IPOnly" | "IPv4Only" | "IPv6Only" | string;
+  recordType?: "A" | "AAAA" | (string & {});
+  filter?: "disabled" | "removeFailed" | "IPOnly" | "IPv4Only" | "IPv6Only" | (string & {});
   url?: string;
   edns?: string;
   concurrency?: number | string;
@@ -90,7 +90,7 @@ export type RoutingTemplateConfig = {
 
 export type TemplateProxyGroup = {
   name: string;
-  type: "select" | "url-test" | "fallback" | "load-balance" | string;
+  type: "select" | "url-test" | "fallback" | "load-balance" | (string & {});
   proxies?: string[];
   filter?: string;
   url?: string;

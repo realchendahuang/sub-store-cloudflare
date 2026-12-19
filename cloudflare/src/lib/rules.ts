@@ -42,7 +42,7 @@ const KIND_ALIASES: Record<string, RuleKind> = {
 
 export function convertRules(content: string, target: RuleTarget) {
   const parsed = parseRules(content);
-  const lines = parsed.rules.map((rule) => produceRule(rule, target)).filter(Boolean) as string[];
+  const lines = parsed.rules.map((rule) => produceRule(rule, target)).filter(Boolean);
   return {
     content: lines.join("\n"),
     parsed: parsed.rules.length,

@@ -88,7 +88,7 @@ export async function applyScriptAction(
     return validateOperatorResult(output, proxies.length, scriptId);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Script ${scriptId} failed: ${message}`);
+    throw new Error(`Script ${scriptId} failed: ${message}`, { cause: error });
   }
 }
 

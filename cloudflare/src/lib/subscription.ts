@@ -239,7 +239,7 @@ function getSources(options: BuildOptions) {
 
 function getFilters(input: SubscriptionSource | SubscriptionCollection | undefined): FilterRule[] {
   const filters = input?.filters || [];
-  return Array.isArray(filters) ? (filters as FilterRule[]) : [];
+  return Array.isArray(filters) ? filters : [];
 }
 
 async function loadSubscriptionRaw(
@@ -250,7 +250,7 @@ async function loadSubscriptionRaw(
 ) {
   if (sub.type === "local") {
     runtime?.responseMetadata?.set(sub.id, metadataFromSource(sub));
-    return decodeMaybeBase64(String(sub.content || sub.url || ""));
+    return decodeMaybeBase64(sub.content || sub.url || "");
   }
 
   const urls = splitSourceUrls(sub.url);
@@ -274,7 +274,7 @@ async function loadSubscriptionRaw(
 }
 
 function splitSourceUrls(raw: string) {
-  return String(raw || "")
+  return (raw || "")
     .split(/\r?\n/)
     .map((item) => item.trim())
     .filter((item) => /^https?:\/\//i.test(item));
@@ -684,7 +684,7 @@ function parseNamedClientProxyLine(line: string, index: number): ProxyNode | und
   const equalIndex = line.indexOf("=");
   const name = line.slice(0, equalIndex).trim() || `proxy-${index + 1}`;
   const parts = splitClientCsv(line.slice(equalIndex + 1));
-  const rawKind = String(parts[0] || "").trim().toLowerCase();
+  const rawKind = (parts[0] || "").trim().toLowerCase();
   const kind = normalizeClientProxyKind(parts[0]);
   const server = parts[1];
   const port = Number(parts[2] || 0);
@@ -840,14 +840,14 @@ function parseNamedClientProxyLine(line: string, index: number): ProxyNode | und
 
   if (kind === "mieru") {
     const rawPort = clientOption(options, "port-range") || rawPortOrDefault(port);
-    const portSpec = isValidMieruPortSpec(String(rawPort));
+    const portSpec = isValidMieruPortSpec(rawPort);
     return stripUndefined({
       ...common,
       name,
       type: "mieru",
       server,
       port: portSpec?.isRange ? undefined : port,
-      "port-range": portSpec?.isRange ? String(rawPort) : undefined,
+      "port-range": portSpec?.isRange ? rawPort : undefined,
       username: clientOption(options, "username") || positionalValues[0],
       password: clientOption(options, "password") || positionalValues[1],
       transport: (clientOption(options, "transport") || clientOption(options, "protocol") || "TCP").toUpperCase(),
@@ -890,7 +890,7 @@ function parseNamedClientProxyLine(line: string, index: number): ProxyNode | und
 }
 
 function normalizeClientProxyKind(input: string | undefined) {
-  const value = String(input || "").trim().toLowerCase();
+  const value = (input || "").trim().toLowerCase();
   if (value === "shadowsocks") return "ss";
   if (value === "socks5-tls") return "socks5";
   if (value === "https") return "http";
@@ -901,7 +901,7 @@ function normalizeClientProxyKind(input: string | undefined) {
 }
 
 function splitHostPort(input: string | undefined): [string, string] {
-  const value = String(input || "").trim();
+  const value = (input || "").trim();
   const lastColon = value.lastIndexOf(":");
   if (lastColon <= 0) return [value, ""];
   return [value.slice(0, lastColon), value.slice(lastColon + 1)];
@@ -980,13 +980,13 @@ function optionBoolean(value: unknown, inverted = false): boolean | undefined {
 
 function qxTlsEnabled(options: Map<string, string>) {
   const obfs = clientOption(options, "obfs");
-  return ["tls", "wss", "over-tls"].includes(String(obfs || "").toLowerCase())
+  return ["tls", "wss", "over-tls"].includes((obfs || "").toLowerCase())
     || optionBoolean(clientOption(options, "over-tls")) === true
     || optionBoolean(clientOption(options, "tls")) === true;
 }
 
 function qxNetwork(options: Map<string, string>) {
-  const obfs = String(clientOption(options, "obfs") || "").toLowerCase();
+  const obfs = (clientOption(options, "obfs") || "").toLowerCase();
   if (obfs === "ws" || obfs === "wss") return "ws";
   return "tcp";
 }
@@ -1001,7 +1001,7 @@ function qxWsOptions(options: Map<string, string>) {
 }
 
 function qxPlugin(options: Map<string, string>) {
-  const obfs = String(clientOption(options, "obfs") || "").toLowerCase();
+  const obfs = (clientOption(options, "obfs") || "").toLowerCase();
   return ["http", "shadowsocks-http"].includes(obfs) ? "obfs" : undefined;
 }
 
@@ -1563,7 +1563,7 @@ function deleteFieldMatches(proxies: ProxyNode[], filter: FilterRule) {
   const patterns = filter.patterns || (filter.pattern ? [filter.pattern] : []);
   if (patterns.length === 0) return proxies;
   const field = filter.field || "name";
-  const expressions = patterns.map((pattern) => compileRegex(String(pattern), "g"));
+  const expressions = patterns.map((pattern) => compileRegex(pattern, "g"));
   return proxies.map((proxy) => {
     const next = { ...proxy };
     const value = expressions.reduce((name, expression) => name.replace(expression, ""), String(getByPath(next, field) || ""));
@@ -1601,8 +1601,8 @@ function renameDuplicateProxies(proxies: ProxyNode[], fields: string[], filter: 
 
   const increments = new Map<string, number>();
   const maxLen = Math.max(1, ...[...counters.values()].map((count) => String(count).length));
-  const digits = String(filter.template || "0 1 2 3 4 5 6 7 8 9").split(/\s+/).filter(Boolean);
-  const link = String(filter.link ?? "-");
+  const digits = (filter.template || "0 1 2 3 4 5 6 7 8 9").split(/\s+/).filter(Boolean);
+  const link = filter.link ?? "-";
   const position = filter.position === "front" ? "front" : "back";
 
   return proxies.map((proxy) => {
@@ -1642,7 +1642,9 @@ function formatDuplicateNumber(input: number, minLength: number, digits: string[
 function sortProxies(proxies: ProxyNode[], direction: string) {
   if (direction === "random") return shuffleProxies(proxies);
   const sign = direction === "desc" ? -1 : 1;
-  return [...proxies].sort((a, b) => sign * nameCollator.compare(a.name, b.name));
+  const sorted = [...proxies];
+  sorted.sort((a, b) => sign * nameCollator.compare(a.name, b.name));
+  return sorted;
 }
 
 function regexSortProxies(proxies: ProxyNode[], filter: FilterRule) {
@@ -1730,16 +1732,16 @@ async function resolveProxyDomains(proxies: ProxyNode[], filter: FilterRule, set
   const lookups = new Map<string, Promise<string | undefined>>();
   const tasks = proxies.map((proxy) => async () => resolveProxyDomain(proxy, filter, settings, budget, lookups));
   const resolved = await runWithConcurrency(tasks, getResolveConcurrency(filter, settings), getRequestConcurrencyWait(settings));
-  const mode = String(filter.filter || "disabled");
+  const mode = filter.filter || "disabled";
 
   return resolved
-    .filter(({ proxy, resolved, skipped }) => {
+    .filter(({ proxy, resolved: isResolved, skipped }) => {
       // Nodes skipped because the subrequest budget ran out are kept only in modes that don't require resolution.
       if (skipped) return mode === "disabled";
-      if (mode === "removeFailed") return resolved || !shouldResolveServer(proxy.server);
-      if (mode === "IPOnly") return isIpAddress(String(proxy.server || ""));
-      if (mode === "IPv4Only") return isIPv4(String(proxy.server || ""));
-      if (mode === "IPv6Only") return isIPv6(String(proxy.server || ""));
+      if (mode === "removeFailed") return isResolved || !shouldResolveServer(proxy.server);
+      if (mode === "IPOnly") return isIpAddress(proxy.server || "");
+      if (mode === "IPv4Only") return isIPv4(proxy.server || "");
+      if (mode === "IPv6Only") return isIPv6(proxy.server || "");
       return true;
     })
     .map(({ proxy }) => proxy);
@@ -1752,7 +1754,7 @@ async function resolveProxyDomain(
   budget: SubrequestBudget | undefined,
   lookups: Map<string, Promise<string | undefined>>,
 ) {
-  const server = String(proxy.server || "");
+  const server = proxy.server || "";
   if (!shouldResolveServer(server)) return { proxy, resolved: false, skipped: false };
 
   try {
@@ -1776,7 +1778,7 @@ function preserveTlsServerName(proxy: ProxyNode, originalServer: string) {
   if (proxy.type === "vless" || proxy.type === "vmess") {
     if (!next.servername) next.servername = originalServer;
   }
-  if (["trojan", "hysteria", "hysteria2", "tuic", "anytls"].includes(String(proxy.type))) {
+  if (["trojan", "hysteria", "hysteria2", "tuic", "anytls"].includes(proxy.type)) {
     if (!next.sni) next.sni = originalServer;
   }
   return next;
@@ -1798,7 +1800,7 @@ async function resolveHostname(hostname: string, filter: FilterRule, settings?: 
     const payload = parseDnsResponse(await readResponseText(response, MAX_DOH_RESPONSE_BYTES, "DNS response"));
     const answerType = recordType === "AAAA" ? 28 : 1;
     return (payload.Answer || [])
-      .map((answer) => (answer.type === answerType ? String(answer.data || "") : ""))
+      .map((answer) => (answer.type === answerType ? answer.data || "" : ""))
       .find((item) => (recordType === "AAAA" ? isIPv6(item) : isIPv4(item))) || "";
   } finally {
     clearTimeout(timeoutId);
@@ -1821,7 +1823,7 @@ function parseDnsResponse(text: string) {
 }
 
 function getResolveEndpoint(filter: FilterRule, hostname: string, recordType: "A" | "AAAA") {
-  const provider = String(filter.provider || "Cloudflare");
+  const provider = filter.provider || "Cloudflare";
   const baseUrl = provider === "Google"
     ? "https://dns.google/resolve"
     : provider === "Ali"
@@ -1834,7 +1836,7 @@ function getResolveEndpoint(filter: FilterRule, hostname: string, recordType: "A
   const url = new URL(baseUrl);
   url.searchParams.set("name", hostname);
   url.searchParams.set("type", recordType);
-  if (filter.edns && provider !== "Cloudflare") url.searchParams.set("edns_client_subnet", String(filter.edns));
+  if (filter.edns && provider !== "Cloudflare") url.searchParams.set("edns_client_subnet", filter.edns);
   return url.toString();
 }
 
@@ -2511,7 +2513,7 @@ function toLoonProxyLine(proxy: ProxyNode) {
   if (proxy.type === "mieru") {
     const port = proxy["port-range"] || proxy.port;
     if (!proxy.server || !port || !proxy.username || !proxy.password) return undefined;
-    const server = String(proxy.server).includes(":") ? `[${proxy.server}]` : proxy.server;
+    const server = proxy.server.includes(":") ? `[${proxy.server}]` : proxy.server;
     const mieruEntries: Array<[string, unknown]> = [];
     if (proxy.udp) mieruEntries.push(["udp", true]);
     if (proxy["block-quic"] === "on" || proxy["block-quic"] === true) mieruEntries.push(["block-quic", true]);
@@ -2867,7 +2869,7 @@ function formatAlpn(value: unknown) {
 
 function renderSingBoxJson(proxies: ProxyNode[]) {
   const nodeOutbounds = proxies.map(toSingBoxOutbound).filter(isSingBoxOutbound);
-  const tags = nodeOutbounds.map((outbound) => String(outbound.tag));
+  const tags = nodeOutbounds.map((outbound) => outbound.tag);
   if (tags.length === 0) throw new Error("No supported nodes for sing-box output");
 
   const outbounds = [
@@ -3269,7 +3271,7 @@ function toProxyUri(proxy: ProxyNode) {
     const params = new URLSearchParams();
     params.set("port", String(port));
     params.set("protocol", String(proxy.transport || "TCP"));
-    params.set("profile", String(proxy.name || proxy.server));
+    params.set("profile", proxy.name || proxy.server);
     if (proxy.multiplexing) params.set("multiplexing", String(proxy.multiplexing));
     if (proxy["handshake-mode"]) params.set("handshake-mode", String(proxy["handshake-mode"]));
     if (proxy["traffic-pattern"]) params.set("traffic-pattern", String(proxy["traffic-pattern"]));
