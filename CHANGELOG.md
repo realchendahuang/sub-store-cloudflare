@@ -6,6 +6,28 @@ This project follows semantic versioning where practical.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-20
+
+### Added
+
+- Synced upstream `sub-store-org/Sub-Store` protocol and client compatibility updates into the Cloudflare-native Worker without runtime `eval()` or extra dependencies (via `cloudflare/src/lib/protocol-helpers.ts`):
+  - **Snell v4 / v5 / v6**: Named-line parsing (`mode`, `udp-port`, `userkey`, `obfs-opts`), Snell v6 PSK (12–255 UTF-8 bytes) and `mode` validation, and output across Mihomo/Stash, Surge/Surge Mac, Surfboard, Loon (v4/v5), Egern, and sing-box (v5 mapped to v4).
+  - **VLESS / XHTTP / HTTPUpgrade / REALITY / ECH / `vcn`**: URI parsing and round-trip support for `xhttp` (`mode`, `path`, `host`, `extra`), `ech`, `vcn`, `pqv` (`reality-mldsa65-verify`), `support-x25519mlkem768`, and AnyTLS `disable-reuse` / `client-metadata`; added Surge/Surfboard VLESS output (with `client-fingerprint` normalization, `ech-config`, `server-cert-verify-name`, and `ws-http-upgrade`), Loon `grpc`/`xhttp`/`encryption`, and Egern `http_upgrade`/`http_upgrade_tls`/`grpc`/`xhttp`/`encryption`.
+  - **Hysteria 2 & Mieru**: Added Quantumult X `hysteria2` (`salamander` / `gecko` with 4-byte password validation, `port-hopping`, `port-hopping-interval`, TLS pin/session flags), Loon `gecko-password`, and `mierus://` URI (single/multi-port and `port-range`) plus named-line parsing with URI, Loon, and Quantumult X export.
+  - **sing-box & Client Parity**: Added sing-box Hysteria 2 `bbr_profile` / `disable_chrome_parrot`, AnyTLS `client_metadata`, WireGuard comma-separated `allowed-ips` normalization, TUIC TLS `alpn`, and string `_domain_resolver` handling; added `host-key` output for Surge Mac SSH and `alpn` for TUIC URI.
+
+### Fixed
+
+- Hardened Surge/Surfboard proxy-name sanitization (`=`, `,`, leading/whitespace `#`, `;`, `//`, collapsed whitespace) and Quantumult X tag sanitization (`=`, `,`, `;`, newlines).
+- Preserved colons in unencoded Trojan/AnyTLS URI passwords, preserved commas in unquoted Quantumult X `password=` values, and added hex `tls-alpn` and non-boolean `tls-verification` (`name-cert-verify`) round-tripping for Quantumult X.
+- Fixed Base64 detection for `snell`/`ssh`/`h2-connect`/`mieru`/`hysteria2` lines, avoided misclassifying `[Proxy]`/`[General]` Surge/Loon INI files as JSON5, and used the first host entry for VMess `servername` while retaining all `h2-opts.host` entries.
+- Aligned `isTargetCompatible` with actual producers (`loon`, `egern`, `surfboard`, `qx`, `surge`, `surge-mac`, `sing-box`), filtered `masque-surge` and invalid Snell v6 from Mihomo/Stash output, and restricted Mihomo XHTTP `download-settings` empty `reality-opts` injection to non-native configs while stripping the internal `_mihomo_xhttp_download` marker.
+- Added rank-map caching to `regex-sort` and sent `accept: "*/*"` on remote subscription fetches.
+
+### Changed
+
+- Refined Tone UI (TN-BRAND-111) styling, spacing, accessibility labels, and copy minimalism across the Vue 3 workbench (verified across light/dark desktop and mobile viewports at 100/100 alignment with 0 motion audit errors), and removed unused `collectionSubs.svg` and `singleSubs.svg` assets.
+
 ## [1.2.0] - 2026-12-18
 
 ### Added

@@ -62,7 +62,7 @@ export const apiRoutes = new Hono<{ Bindings: SubStoreEnv }>();
 type JsonMap = Record<string, unknown>;
 type ApiContext = Context<{ Bindings: SubStoreEnv }>;
 
-const FRONTEND_VERSION = "1.2.0";
+const FRONTEND_VERSION = "1.3.0";
 const MAX_REQUEST_CONCURRENCY = 6;
 const MAX_SHARE_LIFETIME_MS = 365 * 24 * 60 * 60 * 1000;
 apiRoutes.use("*", async (c, next) => {

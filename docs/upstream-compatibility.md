@@ -1,19 +1,19 @@
 # 原版 Sub-Store 兼容矩阵
 
-Sub-Store Cloudflare v1.1.0 是面向 Cloudflare Workers 免费版的兼容版本，不是把原版 Node.js 后端原样塞进 Worker。下面的“支持”都对应真实 Worker 行为和测试，不代表只保留了同名 UI。
+Sub-Store Cloudflare v1.3.0 是面向 Cloudflare Workers 免费版的兼容版本，不是把原版 Node.js 后端原样塞进 Worker。下面的“支持”都对应真实 Worker 行为和测试，不代表只保留了同名 UI。
 
 ## 订阅输入与输出
 
-| 能力 | v1.1.0 状态 | 说明 |
+| 能力 | v1.3.0 状态 | 说明 |
 | --- | --- | --- |
-| URI / Base64 订阅 | 支持 | SS、SSR、VMess、VLESS、Trojan、Hysteria、Hysteria2、TUIC、AnyTLS、HTTP、SOCKS5、WireGuard。 |
-| Mihomo / Clash YAML | 支持 | `proxies` 节点数组会归一化；未知结构化节点会保留给 Mihomo/JSON。 |
-| JSON / JSON5 | 支持 | 支持注释、尾逗号和单引号 JSON5，不执行 JavaScript。 |
-| Surge / Loon / QX 单行节点 | 支持 | 支持主流类型，并增加 Snell、SSH、H2 CONNECT 的结构化输入。 |
-| Mihomo / Stash | 支持 | 支持内置和自定义规则模板。 |
-| Surge / Surge Mac / Surfboard | 支持 | Surge Mac 是独立目标，并可输出 Snell、SSH、H2 CONNECT。 |
-| Loon / Egern / Shadowrocket / QX | 支持 | 不可表达的节点不会生成畸形行。 |
-| sing-box / V2Ray / URI / JSON | 支持 | JSON 适合兼容诊断和二次处理。 |
+| URI / Base64 订阅 | 支持 | SS、SSR、VMess、VLESS（含 XHTTP/ECH/`vcn`/`pqv`）、Trojan、Hysteria、Hysteria2（含 ECH/Gecko）、TUIC、AnyTLS（含 `disable-reuse`）、Mieru（`mierus://`）、HTTP、SOCKS5、WireGuard。 |
+| Mihomo / Clash YAML | 支持 | `proxies` 节点数组会归一化；过滤 `masque-surge` 与非法 Snell v6；支持原生 XHTTP `download-settings` REALITY 继承保护。 |
+| JSON / JSON5 | 支持 | 支持注释、尾逗号和单引号 JSON5，不执行 JavaScript；避免把 `[Proxy]` 等 INI 文件误判为 JSON5。 |
+| Surge / Loon / QX 单行节点 | 支持 | 支持主流类型、Snell v4/v5/v6、SSH、H2 CONNECT、Mieru、QX Hysteria 2（Salamander/Gecko）、QX 逗号密码与 `tls-alpn` hex 编解码。 |
+| Mihomo / Stash | 支持 | 支持内置和自定义规则模板，以及 Snell v6。 |
+| Surge / Surge Mac / Surfboard | 支持 | Surge/Surfboard 支持 VLESS（含 XHTTP/REALITY/`client-fingerprint`/`ech-config`）与 Snell v6；Surge Mac 另支持 SSH（含 `host-key`）、H2 CONNECT。 |
+| Loon / Egern / Shadowrocket / QX | 支持 | Loon 支持 Snell v4/v5、VLESS/VMess/Trojan `grpc`/`xhttp`、Mieru、Hy2 Gecko；Egern 支持 VLESS Encryption/`http_upgrade`/`grpc`/`xhttp`/Snell v6；QX 支持 Hysteria 2、Mieru、`tls-alpn`、`tls-verification`；不可表达的节点不会生成畸形行。 |
+| sing-box / V2Ray / URI / JSON | 支持 | sing-box 支持 Snell v4/v5/v6、Hy2 `bbr_profile`/`disable_chrome_parrot`、AnyTLS `client_metadata`、TUIC `alpn`、WireGuard `allowed_ips` 与字符串 `_domain_resolver`；JSON 适合兼容诊断和二次处理。 |
 
 不同客户端的协议能力并不相同。一次性转换接口会返回 `parsed`、`emitted`、`skipped` 和有限警告；当目标客户端无法表达全部节点时，会明确给出跳过数量。
 
