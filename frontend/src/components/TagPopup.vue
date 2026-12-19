@@ -17,58 +17,80 @@
     round
     @close="close"
   >
-    <div class="popup-title">{{ t('subPage.tag.addTagTitle') }}</div>
-    <div class="popup-header">
-      <div class="tag-input">
-        <nut-input
-          class="nut-input-text"
-          v-model.trim="keyword"
-          :placeholder="t('subPage.tag.tagPlaceholder')"
-          type="text"
-          input-align="left"
-          clearable
-          @clear="clearSearch"
-        />
+    <div
+      ref="dialogRef"
+      class="tag-popup-body"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="t('subPage.tag.addTagTitle')"
+    >
+      <div class="popup-title">{{ t('subPage.tag.addTagTitle') }}</div>
+      <div class="popup-header">
+        <div class="tag-input">
+          <nut-input
+            class="nut-input-text"
+            v-model.trim="keyword"
+            :placeholder="t('subPage.tag.tagPlaceholder')"
+            type="text"
+            input-align="left"
+            clearable
+            @clear="clearSearch"
+          />
+        </div>
       </div>
-    </div>
-    <div class="popup-main">
-      <div class="tag-list">
-        <draggable
-          :list="allTagsList"
-          :sort="true"
-          item-key="label"
-          animation="300"
-          :scroll-sensitivity="200"
-          :force-fallback="true"
-          :scroll-speed="8"
-          :scroll="true"
-          @start="onStartDrag"
-          @end="onEndDrag"
-        >
-          <template #item="{ element }">
-            <nut-tag
-              :key="element.label"
-              :class="{ 'active': element.isActive }"
-              @click="handleTagItem(element)"
-            >{{ element.label }}</nut-tag>
-          </template>
-        </draggable>
-        <!-- 新建标签 -->
-        <div class="add-tag-box">
-        <nut-input
-          v-if="isAddTag"
-          class="add-tag-input"
-          v-model.trim="addTagValue"
-          :placeholder="t('subPage.tag.tagPlaceholder')"
-          :autofocus="true"
-          max-length="30"
-          type="text"
-          input-align="left"
-          :border="false"
-          @blur="saveTag"
-          closeable
-        />
-        <nut-tag v-else class="add-tag" @click="addTag">{{ t('subPage.tag.addTagBtn') }}</nut-tag>
+      <div class="popup-main">
+        <div class="tag-list">
+          <draggable
+            :list="allTagsList"
+            :sort="true"
+            item-key="label"
+            animation="180"
+            :scroll-sensitivity="200"
+            :force-fallback="true"
+            :scroll-speed="8"
+            :scroll="true"
+            @start="onStartDrag"
+            @end="onEndDrag"
+          >
+            <template #item="{ element }">
+              <button
+                type="button"
+                :key="element.label"
+                class="tag-chip tone-touch-target"
+                :class="{ active: element.isActive }"
+                :aria-pressed="element.isActive"
+                @click="handleTagItem(element)"
+              >
+                {{ element.label }}
+              </button>
+            </template>
+          </draggable>
+          <!-- 新建标签 -->
+          <div class="add-tag-box">
+            <nut-input
+              v-if="isAddTag"
+              class="add-tag-input"
+              v-model.trim="addTagValue"
+              :placeholder="t('subPage.tag.tagPlaceholder')"
+              :autofocus="true"
+              max-length="30"
+              type="text"
+              input-align="left"
+              :border="false"
+              @blur="saveTag"
+              @keyup.enter="handleAddTagEnter"
+              @keyup.esc.stop="cancelAddTag"
+              closeable
+            />
+            <button
+              v-else
+              type="button"
+              class="tag-chip add-tag tone-touch-target"
+              @click="addTag"
+            >
+              {{ t('subPage.tag.addTagBtn') }}
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -76,7 +98,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, computed, onMounted } from "vue";
+import { ref, watch, computed, nextTick, onBeforeUnmount, onMounted } from "vue";
 import { storeToRefs } from "pinia";
 import { useSubsStore } from "@/store/subs";
 import draggable from "vuedraggable";
@@ -102,12 +124,23 @@ const props = defineProps({
   },
 });
 const isVisible = ref(props.visible);
+const dialogRef = ref<HTMLElement | null>(null);
+let previouslyFocusedEl: HTMLElement | null = null;
 const keyword = ref("");
 const isAddTag = ref(false);
 const addTagValue = ref('');
 const onStartDrag = () => {};
 
 const onEndDrag = () => {};
+const handleKeydown = (event: KeyboardEvent) => {
+  if (event.key !== "Escape" || !isVisible.value) return;
+  event.preventDefault();
+  if (isAddTag.value) {
+    cancelAddTag();
+    return;
+  }
+  close();
+};
 watch(
   () => props.visible,
   (newValue) => {
@@ -117,6 +150,23 @@ watch(
     }
   },
 );
+watch(isVisible, (visible) => {
+  if (visible) {
+    previouslyFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    window.addEventListener("keydown", handleKeydown);
+    nextTick(() => {
+      const searchInput = dialogRef.value?.querySelector<HTMLInputElement>("input");
+      if (searchInput) {
+        searchInput.focus();
+      } else {
+        dialogRef.value?.querySelector<HTMLButtonElement>("button")?.focus();
+      }
+    });
+  } else {
+    window.removeEventListener("keydown", handleKeydown);
+    previouslyFocusedEl?.focus?.();
+  }
+});
 const clearSearch = () => {
   keyword.value = "";
 }
@@ -185,6 +235,14 @@ const addTag = () => {
   addTagValue.value = ''
   isAddTag.value = true
 }
+const cancelAddTag = () => {
+  addTagValue.value = ''
+  isAddTag.value = false
+}
+const handleAddTagEnter = (event: KeyboardEvent) => {
+  if (event.isComposing || event.keyCode === 229) return;
+  saveTag();
+}
 const saveTag = () => {
   if(!addTagValue.value) {
     isAddTag.value = false
@@ -207,6 +265,10 @@ const handleTagItem = (item) => {
 
 onMounted(() => {
   getTags();
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", handleKeydown);
 })
 
 const emit = defineEmits(["update:visible", "setTag"]);
@@ -233,6 +295,11 @@ defineExpose({ show, close });
 <style lang="scss" scoped>
 .tag-popup {
   background: var(--tone-bg-surface);
+  .tag-popup-body {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
   .popup-title {
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -248,9 +315,19 @@ defineExpose({ show, close });
     align-items: center;
     .tag-input {
       width: 100%;
-      .nut-input {
+      :deep(.nut-input) {
         background: var(--tone-bg-subtle);
+        border: 1px solid var(--tone-border-control-soft, var(--tone-border));
         border-radius: var(--tone-radius-md);
+        color: var(--tone-ink);
+        transition: border-color var(--tone-dur-control) var(--tone-ease-out),
+          box-shadow var(--tone-dur-control) var(--tone-ease-out);
+
+        &:focus-within {
+          border-color: var(--tone-primary);
+          box-shadow: var(--tone-shadow-focus);
+          background: var(--tone-bg-surface);
+        }
       }
     }
   }
@@ -268,16 +345,34 @@ defineExpose({ show, close });
         flex-wrap: wrap;
         gap: 10px;
       }
-      .nut-tag {
+      .tag-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 32px;
         padding: 5px 12px;
         border-radius: var(--tone-radius-pill);
         text-align: center;
+        font: inherit;
         font-size: var(--tone-text-caption);
         font-weight: 500;
         color: var(--tone-ink-secondary);
         background: var(--tone-bg-subtle);
         border: 1px solid var(--tone-border);
         cursor: pointer;
+        transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+          border-color var(--tone-dur-control) var(--tone-ease-out),
+          color var(--tone-dur-control) var(--tone-ease-out);
+
+        &:hover {
+          border-color: var(--tone-border-control);
+          color: var(--tone-ink);
+        }
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: var(--tone-shadow-focus);
+        }
 
         &.active {
           color: var(--tone-ink-on-primary);
@@ -288,20 +383,41 @@ defineExpose({ show, close });
       .add-tag-box {
         display: flex;
         align-items: center;
-        height: 31px;
+        min-height: 32px;
         .add-tag {
           border: 1px dashed var(--tone-border-control);
           color: var(--tone-ink);
           background: transparent;
         }
         .add-tag-input {
-          padding: 0;
+          padding: 4px 10px;
           background: var(--tone-bg-subtle);
+          border: 1px solid var(--tone-border-control);
           border-radius: var(--tone-radius-md);
           display: flex;
           align-items: center;
         }
       }
+    }
+  }
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  .tag-popup {
+    .popup-main .tag-list .tag-chip {
+      min-height: 40px;
+    }
+
+    :deep(input) {
+      font-size: 16px;
+    }
+
+    :deep(.nut-popup__close-icon) {
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
   }
 }

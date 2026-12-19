@@ -37,8 +37,8 @@ $button-primary-background-color: var(--tone-primary);
 $button-primary-border-color: var(--tone-primary);
 
 // switch
-$switch-close-bg-color: var(--tone-border);
-$switch-close--cline-bg-color: var(--tone-bg-subtle);
+$switch-close-bg-color: var(--tone-switch-track);
+$switch-close--cline-bg-color: var(--tone-ink-muted);
 
 // tabbar
 $tabbar-border-top: 1px solid $divider-color;

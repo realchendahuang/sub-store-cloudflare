@@ -39,7 +39,10 @@
         </div>
       </div>
       <div class="radio-wrapper options-radio">
-        <p class="des-label" style="cursor: pointer" @click="rdoTypeInfo">{{ $t(`editorPage.subConfig.nodeActions['${type}'].resolveType`) }} <font-awesome-icon icon="fa-solid fa-circle-question"/></p>
+        <button type="button" class="des-label-btn tone-touch-target" @click="rdoTypeInfo">
+          <span>{{ $t(`editorPage.subConfig.nodeActions['${type}'].resolveType`) }}</span>
+          <font-awesome-icon icon="fa-solid fa-circle-question" aria-hidden="true" />
+        </button>
         <nut-radiogroup direction="horizontal" v-model="rdoType">
           <nut-radio v-for="(key, index) in rdoTypeOpt" :label="key" :key="index"
             >{{
@@ -63,12 +66,12 @@
     </template>
     <template v-if="type === 'Flag Operator' && foNewVersion && value === 'add'">
       <div class="radio-wrapper options-radio">
-        <p class="des-label flag-operator" @click="showTwTips">
+        <button type="button" class="des-label-btn flag-operator tone-touch-target" @click="showTwTips">
             <span>{{ $t(`editorPage.subConfig.nodeActions['${type}'].twWhenPrefix`) }}</span>
             <img :src="tw" alt="">
             <span>{{ $t(`editorPage.subConfig.nodeActions['${type}'].twWhenSuffix`) }}</span>
             <nut-icon name="tips" size="12px"></nut-icon>
-        </p>
+        </button>
         <nut-radiogroup direction="horizontal" v-model="foTw">
           <nut-radio v-for="(key, index) in foTwOpt" :label="key" :key="index"
             >{{
@@ -214,20 +217,45 @@
 </script>
 
 <style lang="scss" scoped>
-  .des-label {
+  .des-label,
+  .des-label-btn {
     font-size: var(--tone-text-xs);
     margin-bottom: 8px;
     color: var(--tone-ink-muted);
+  }
+
+  .des-label-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 4px;
+    margin-left: -4px;
+    border: 0;
+    border-radius: var(--tone-radius-sm);
+    background: transparent;
+    font: inherit;
+    font-size: var(--tone-text-xs);
+    cursor: pointer;
+    transition: color var(--tone-dur-control) var(--tone-ease-out),
+      background-color var(--tone-dur-control) var(--tone-ease-out);
+
+    &:hover {
+      color: var(--tone-ink);
+      background: var(--tone-bg-subtle);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
+    }
+
     &.flag-operator {
-      display: flex;
-      align-items: center;
-      cursor: pointer;
       img {
         width: 14px;
         height: 14px;
       }
       span {
-        margin: 0 4px;
+        margin: 0 2px;
       }
     }
   }
@@ -241,28 +269,29 @@
     display: flex;
     align-items: center;
 
-    > view.nut-input {
-      background: transparent;
-      padding: 8px 12px;
+    :deep(.nut-input) {
+      background: var(--tone-bg-subtle);
+      padding: 6px 10px;
       margin-right: 16px;
-      border-bottom: 1px solid var(--tone-border-control);
+      border: 1px solid var(--tone-border-control-soft, var(--tone-border));
+      border-radius: var(--tone-radius-md);
       color: var(--tone-ink);
+      transition: border-color var(--tone-dur-control) var(--tone-ease-out),
+        box-shadow var(--tone-dur-control) var(--tone-ease-out);
+
+      &:focus-within {
+        border-color: var(--tone-primary);
+        box-shadow: var(--tone-shadow-focus);
+        background: var(--tone-bg-surface);
+      }
     }
   }
   .compact-input-wrapper {
-    > view.nut-input {
-      min-height: 26px;
-      height: 26px;
-      padding: 2px 8px;
-      margin-right: 0;
-      font-size: var(--tone-text-xs);
-      line-height: 18px;
-    }
-
     :deep(.nut-input) {
-      min-height: 26px;
-      height: 26px;
-      padding: 2px 8px;
+      min-height: 30px;
+      height: 30px;
+      padding: 4px 8px;
+      margin-right: 0;
       font-size: var(--tone-text-xs);
       line-height: 18px;
     }
@@ -276,6 +305,7 @@
       height: 20px;
       font-size: var(--tone-text-xs);
       line-height: 18px;
+      font-variant-numeric: tabular-nums;
     }
   }
   .compact-input-wrapper--custom {

@@ -1,7 +1,7 @@
 /**
- * Tone UI 三态动效降级规则：prefers-reduced-motion: reduce
- * transform 强制 0ms，仅保留极短的 opacity 淡入淡出反馈（<= 120ms），
- * 同时避免 modern-css-reset 的 0.01ms 导致 Notify/cmView 异常。
+ * Tone UI v1.3 三态动效降级规则：
+ * 1. prefers-reduced-motion: reduce — transform 强制 0ms / scale: none，仅保留 <=120ms opacity 淡入淡出。
+ * 2. [data-tone-motion="instant"] — 全局真 0ms，零延时、零缩放、零过渡（TONE-MOT-004 / TONE-MOT-007）。
  */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -13,10 +13,16 @@
     scroll-behavior: auto !important;
   }
 
+  .tone-app button:active:not(:disabled),
+  .nut-button:active:not(:disabled) {
+    transform: none !important;
+    scale: none !important;
+  }
+
   .keep-motion,
   .keep-motion *,
-  [class^="Toastify"],
-  [class*=" Toastify"],
+  [class^="Toastify__toast"],
+  [class*=" Toastify__toast"],
   [class^="nut-toast"],
   [class^="nut-overlay"] {
     animation-duration: 120ms !important;
@@ -31,5 +37,25 @@
   .cmviewRef,
   .cm-scroller {
     scroll-behavior: auto !important;
+  }
+}
+
+:root[data-tone-motion="instant"],
+[data-tone-motion="instant"] {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  button:active:not(:disabled),
+  .nut-button:active:not(:disabled) {
+    transform: none !important;
+    scale: none !important;
   }
 }

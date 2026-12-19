@@ -1,21 +1,22 @@
 <template>
   <div>
-    <div class="desc" @click="tips">
+    <button type="button" class="desc tone-touch-target" @click="tips">
       <span>{{ desc }}</span>
-      <nut-icon name="tips"></nut-icon>
-    </div>
-    <ul class="preview-list">
+      <nut-icon name="tips" aria-hidden="true"></nut-icon>
+    </button>
+    <ul class="preview-list tone-tabular">
       <li v-for="platform in platformList" :key="platform.name">
         <div class="infos">
           <div>
-            <img :src="platform.icon" class="auto-reverse" />
+            <img :src="platform.icon" alt="" class="auto-reverse" />
           </div>
           <p>{{ platform.name }}</p>
         </div>
 
         <div class="actions">
           <button
-            class="copy-sub-link"
+            type="button"
+            class="copy-sub-link tone-touch-target"
             :aria-label="t('subPage.actions.openTarget', { name: platform.name })"
             :title="t('subPage.actions.openTarget', { name: platform.name })"
             @click.stop="targetOpen(platform.path)"
@@ -27,7 +28,8 @@
             />
           </button>
           <button
-            class="copy-sub-link"
+            type="button"
+            class="copy-sub-link tone-touch-target"
             :aria-label="t('subPage.actions.copyTarget', { name: platform.name })"
             :title="t('subPage.actions.copyTarget', { name: platform.name })"
             @click.stop="targetCopy(platform.path)"
@@ -200,13 +202,32 @@
 
 <style lang="scss" scoped>
   .desc {
+    width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 4px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: var(--tone-radius-sm);
+    background: transparent;
     cursor: pointer;
     color: var(--tone-ink-muted);
+    font: inherit;
     font-size: var(--tone-text-sm);
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+      color var(--tone-dur-control) var(--tone-ease-out);
+
+    &:hover {
+      background: var(--tone-bg-subtle);
+      color: var(--tone-ink);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
+    }
   }
   .preview-list {
     flex: 1;
@@ -263,7 +284,9 @@
           background-color: transparent;
           border: none;
           border-radius: var(--tone-radius-sm);
-          padding: 4px;
+          width: 32px;
+          height: 32px;
+          padding: 0;
           color: var(--tone-ink-muted);
           cursor: pointer;
           display: inline-flex;
@@ -283,6 +306,13 @@
           }
         }
       }
+    }
+  }
+
+  @media (pointer: coarse), (max-width: 767px) {
+    .preview-list > li .actions > button {
+      width: 44px;
+      height: 44px;
     }
   }
 </style>

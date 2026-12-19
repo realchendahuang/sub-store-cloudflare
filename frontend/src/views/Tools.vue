@@ -1,8 +1,37 @@
 <template>
   <div class="tools-page">
-    <section class="tool-card">
-      <h2>{{ t('toolsPage.converter.title') }}</h2>
-      <p>{{ t('toolsPage.converter.desc') }}</p>
+    <div
+      class="tools-segmented"
+      role="tablist"
+      :aria-label="t('navBar.pagesTitle.tools')"
+      @keydown="onTabKeydown"
+    >
+      <button
+        v-for="tab in toolTabs"
+        :id="`tools-tab-${tab.key}`"
+        :key="tab.key"
+        ref="tabButtonRefs"
+        type="button"
+        role="tab"
+        class="tools-tab tone-focus"
+        :class="{ 'is-active': activeTab === tab.key }"
+        :aria-selected="activeTab === tab.key"
+        :aria-controls="`tools-panel-${tab.key}`"
+        :tabindex="activeTab === tab.key ? 0 : -1"
+        @click="activeTab = tab.key"
+      >
+        <span class="tools-tab-label">{{ tab.label }}</span>
+        <span v-if="tab.count > 0" class="tools-tab-count">{{ tab.count }}</span>
+      </button>
+    </div>
+
+    <section
+      v-if="activeTab === 'converter'"
+      id="tools-panel-converter"
+      class="tool-card"
+      role="tabpanel"
+      aria-labelledby="tools-tab-converter"
+    >
       <div class="row">
         <select v-model="conversionKind" :aria-label="t('toolsPage.converter.kind')">
           <option value="proxy">{{ t('toolsPage.converter.proxy') }}</option>
@@ -12,24 +41,53 @@
           <option v-for="target in conversionTargets" :key="target" :value="target">{{ getTargetLabel(target) }}</option>
         </select>
       </div>
-      <textarea v-model="conversionInput" class="converter-input" :placeholder="t('toolsPage.converter.input')" />
-      <div class="actions">
-        <nut-button type="primary" :loading="converting" @click="runConversion">{{ t('toolsPage.converter.run') }}</nut-button>
-        <nut-button plain type="primary" :disabled="!conversionOutput" @click="copyText(conversionOutput)">{{ t('toolsPage.converter.copy') }}</nut-button>
-      </div>
       <textarea
-        v-model="conversionOutput"
-        class="converter-output"
-        :class="{ 'has-output': Boolean(conversionOutput) }"
-        readonly
-        :placeholder="t('toolsPage.converter.output')"
+        v-model="conversionInput"
+        class="converter-input"
+        :aria-label="t('toolsPage.converter.input')"
+        :placeholder="t('toolsPage.converter.input')"
       />
-      <p v-if="conversionStats" class="stats">{{ conversionStats }}</p>
+      <div class="actions converter-actions">
+        <nut-button
+          type="primary"
+          :loading="converting"
+          :disabled="converting"
+          @click="runConversion"
+        >
+          {{ t('toolsPage.converter.run') }}
+        </nut-button>
+      </div>
+
+      <div v-if="hasConversionResult" class="converter-result">
+        <div class="converter-result-head">
+          <p v-if="conversionStats" class="stats">{{ conversionStats }}</p>
+          <button
+            v-if="conversionOutput"
+            type="button"
+            class="tool-btn tone-focus"
+            @click="copyText(conversionOutput)"
+          >
+            <font-awesome-icon icon="fa-solid fa-clone" aria-hidden="true" />
+            <span>{{ t('toolsPage.converter.copy') }}</span>
+          </button>
+        </div>
+        <textarea
+          v-model="conversionOutput"
+          class="converter-output"
+          readonly
+          :aria-label="t('toolsPage.converter.output')"
+          :placeholder="t('toolsPage.converter.output')"
+        />
+      </div>
     </section>
 
-    <section class="tool-card">
-      <h2>{{ t('toolsPage.shares.title') }}</h2>
-      <p>{{ t('toolsPage.shares.desc') }}</p>
+    <section
+      v-else-if="activeTab === 'shares'"
+      id="tools-panel-shares"
+      class="tool-card"
+      role="tabpanel"
+      aria-labelledby="tools-tab-shares"
+    >
       <form class="share-form" novalidate @submit.prevent="createShare">
         <label class="field">
           <span class="field-label">{{ t('toolsPage.shares.resourceType') }}</span>
@@ -56,6 +114,7 @@
           <span class="field-label">{{ t('toolsPage.shares.expires') }}</span>
           <input
             v-model.trim="shareForm.expiresHours"
+            class="numeric-input"
             :class="{ 'is-invalid': expiresInvalid }"
             type="number"
             inputmode="numeric"
@@ -66,7 +125,12 @@
           <span v-if="expiresInvalid" class="field-hint is-error">{{ t('toolsPage.shares.expiresError', { max: MAX_SHARE_HOURS }) }}</span>
         </label>
         <div class="form-actions">
-          <nut-button type="primary" native-type="submit" :loading="shareCreating" :disabled="!shareForm.resourceId" @click="createShare">
+          <nut-button
+            type="primary"
+            native-type="submit"
+            :loading="shareCreating"
+            :disabled="shareCreating || !shareForm.resourceId"
+          >
             {{ t('toolsPage.shares.create') }}
           </nut-button>
         </div>
@@ -79,46 +143,62 @@
         </div>
         <div class="created-link-body">
           <code>{{ createdShareUrl }}</code>
-          <nut-button type="primary" size="small" @click="copyText(createdShareUrl)">
-            <font-awesome-icon icon="fa-solid fa-clone" />
-            {{ t('toolsPage.shares.copy') }}
-          </nut-button>
+          <button type="button" class="tool-btn tone-focus" @click="copyText(createdShareUrl)">
+            <font-awesome-icon icon="fa-solid fa-clone" aria-hidden="true" />
+            <span>{{ t('toolsPage.shares.copy') }}</span>
+          </button>
         </div>
       </div>
 
       <p v-if="shares.length === 0" class="empty">{{ t('toolsPage.shares.empty') }}</p>
-      <div v-for="share in shares" :key="share.id" class="list-item">
-        <div class="list-item-main">
-          <strong>
-            {{ resourceTypeLabel(share.resourceType) }} · {{ resourceName(share.resourceType, share.resourceId) }}
-            <span class="badge" :class="share.enabled ? 'is-on' : 'is-off'">
-              {{ share.enabled ? t('toolsPage.shares.enabled') : t('toolsPage.shares.disabled') }}
-            </span>
-          </strong>
-          <small>
-            {{ targetName(share.target) }} ·
-            {{ share.expiresAt ? t('toolsPage.shares.expiresAt', { time: formatDateTime(share.expiresAt) }) : t('toolsPage.shares.never') }}
-          </small>
-        </div>
-        <div class="actions">
-          <nut-button plain size="mini" @click="toggleShare(share)">{{ share.enabled ? t('toolsPage.shares.disable') : t('toolsPage.shares.enable') }}</nut-button>
-          <nut-button plain type="danger" size="mini" @click="removeShare(share.id)">{{ t('myPage.btn.delete') }}</nut-button>
+      <div v-else class="item-list">
+        <div v-for="share in shares" :key="share.id" class="list-item">
+          <div class="list-item-main">
+            <strong>
+              {{ resourceTypeLabel(share.resourceType) }} · {{ resourceName(share.resourceType, share.resourceId) }}
+              <span class="badge" :class="share.enabled ? 'is-on' : 'is-off'">
+                {{ share.enabled ? t('toolsPage.shares.enabled') : t('toolsPage.shares.disabled') }}
+              </span>
+            </strong>
+            <small>
+              {{ targetName(share.target) }} ·
+              {{ share.expiresAt ? t('toolsPage.shares.expiresAt', { time: formatDateTime(share.expiresAt) }) : t('toolsPage.shares.never') }}
+            </small>
+          </div>
+          <div class="actions">
+            <button type="button" class="tool-btn tone-focus" @click="toggleShare(share)">
+              {{ share.enabled ? t('toolsPage.shares.disable') : t('toolsPage.shares.enable') }}
+            </button>
+            <button type="button" class="tool-btn is-danger tone-focus" @click="removeShare(share.id)">
+              {{ t('myPage.btn.delete') }}
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="tool-card">
-      <h2>{{ t('toolsPage.recycle.title') }}</h2>
-      <p>{{ t('toolsPage.recycle.desc') }}</p>
+    <section
+      v-else
+      id="tools-panel-recycle"
+      class="tool-card"
+      role="tabpanel"
+      aria-labelledby="tools-tab-recycle"
+    >
       <p v-if="recycleEntries.length === 0" class="empty">{{ t('toolsPage.recycle.empty') }}</p>
-      <div v-for="entry in recycleEntries" :key="entry.id" class="list-item">
-        <div class="list-item-main">
-          <strong>{{ recycleTitle(entry) }}</strong>
-          <small>{{ t('toolsPage.recycle.deletedAt', { time: formatDateTime(entry.deletedAt) }) }}</small>
-        </div>
-        <div class="actions">
-          <nut-button plain type="primary" size="mini" @click="restoreEntry(entry.id)">{{ t('toolsPage.recycle.restore') }}</nut-button>
-          <nut-button plain type="danger" size="mini" @click="purgeEntry(entry)">{{ t('toolsPage.recycle.purge') }}</nut-button>
+      <div v-else class="item-list">
+        <div v-for="entry in recycleEntries" :key="entry.id" class="list-item">
+          <div class="list-item-main">
+            <strong>{{ recycleTitle(entry) }}</strong>
+            <small>{{ t('toolsPage.recycle.deletedAt', { time: formatDateTime(entry.deletedAt) }) }}</small>
+          </div>
+          <div class="actions">
+            <button type="button" class="tool-btn tone-focus" @click="restoreEntry(entry.id)">
+              {{ t('toolsPage.recycle.restore') }}
+            </button>
+            <button type="button" class="tool-btn is-danger tone-focus" @click="purgeEntry(entry)">
+              {{ t('toolsPage.recycle.purge') }}
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -137,6 +217,7 @@ import { useAppNotifyStore } from '@/store/appNotify';
 import { useSubsStore } from '@/store/subs';
 import { formatDateTime } from '@/utils/formatDateTime';
 
+type ToolsTab = 'converter' | 'shares' | 'recycle';
 type ShareResourceType = 'source' | 'collection';
 type RecycleResourceType = ShareResourceType | 'template' | 'share';
 
@@ -165,6 +246,9 @@ const api = useCloudflareApi();
 const { showNotify } = useAppNotifyStore();
 const { subs, collections } = storeToRefs(useSubsStore());
 
+const activeTab = ref<ToolsTab>('converter');
+const tabButtonRefs = ref<HTMLButtonElement[]>([]);
+
 const proxyTargets = DOWNLOAD_TARGET_OPTIONS.map((option) => option.value as string);
 const ruleTargets = ['mihomo', 'surge', 'loon', 'qx'];
 const conversionKind = ref<'proxy' | 'rule'>('proxy');
@@ -172,6 +256,7 @@ const conversionTarget = ref('mihomo');
 const conversionInput = ref('');
 const conversionOutput = ref('');
 const conversionStats = ref('');
+const conversionRan = ref(false);
 const converting = ref(false);
 const shares = ref<Share[]>([]);
 const recycleEntries = ref<RecycleEntry[]>([]);
@@ -179,6 +264,27 @@ const shareCreating = ref(false);
 const createdShareUrl = ref('');
 const shareForm = reactive({ resourceType: 'source' as ShareResourceType, resourceId: '', target: '', expiresHours: '0' });
 const conversionTargets = computed(() => conversionKind.value === 'proxy' ? proxyTargets : ruleTargets);
+const hasConversionResult = computed(() => Boolean(conversionRan.value || conversionOutput.value || conversionStats.value));
+
+const toolTabs = computed<Array<{ key: ToolsTab; label: string; count: number }>>(() => [
+  { key: 'converter', label: t('toolsPage.converter.title'), count: 0 },
+  { key: 'shares', label: t('toolsPage.shares.title'), count: shares.value.length },
+  { key: 'recycle', label: t('toolsPage.recycle.title'), count: recycleEntries.value.length },
+]);
+
+const onTabKeydown = (event: KeyboardEvent) => {
+  const keys = toolTabs.value.map((item) => item.key);
+  const currentIndex = keys.indexOf(activeTab.value);
+  let nextIndex = -1;
+  if (event.key === 'ArrowRight') nextIndex = (currentIndex + 1) % keys.length;
+  else if (event.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + keys.length) % keys.length;
+  else if (event.key === 'Home') nextIndex = 0;
+  else if (event.key === 'End') nextIndex = keys.length - 1;
+  if (nextIndex === -1) return;
+  event.preventDefault();
+  activeTab.value = keys[nextIndex];
+  tabButtonRefs.value[nextIndex]?.focus();
+};
 
 // 订阅 store 里 name 是资源 ID，displayName 是展示名
 const resourcesByType = computed(() => ({
@@ -236,6 +342,7 @@ const run = async (task: () => Promise<unknown>) => {
 };
 
 const runConversion = async () => {
+  if (converting.value) return;
   converting.value = true;
   try {
     if (!conversionTargets.value.includes(conversionTarget.value)) conversionTarget.value = conversionTargets.value[0];
@@ -249,6 +356,7 @@ const runConversion = async () => {
       emitted: data?.emitted || 0,
       skipped: data?.skipped || 0,
     });
+    conversionRan.value = true;
     showNotify({ type: 'success', title: t('toolsPage.notify.converted') });
   } catch (error) {
     notifyError(error);
@@ -268,7 +376,7 @@ const loadRecycle = async () => {
   recycleEntries.value = Array.isArray(data) ? data : [];
 };
 const createShare = async () => {
-  if (!shareForm.resourceId || expiresInvalid.value) return;
+  if (shareCreating.value || !shareForm.resourceId || expiresInvalid.value) return;
   shareCreating.value = true;
   try {
     const response = await api.createShare({
@@ -323,12 +431,88 @@ onMounted(() => run(() => Promise.all([loadShares(), loadRecycle()])));
 </script>
 
 <style lang="scss" scoped>
-.tools-page { min-height: 100%; padding: var(--safe-area-side); display: flex; flex-direction: column; gap: 14px; }
-.tool-card { padding: 18px; border: 1px solid var(--tone-border); border-radius: var(--tone-radius-lg); background: var(--tone-bg-surface); color: var(--tone-ink-secondary); }
-h2 { margin: 0 0 6px; color: var(--tone-ink); font-size: var(--tone-text-base); font-weight: 600; }
-p { color: var(--tone-ink-muted); font-size: var(--tone-text-sm); line-height: var(--tone-leading-normal); }
-.row { display: flex; gap: 8px; margin-bottom: 10px; }
-select, input, textarea {
+.tools-page {
+  min-height: 100%;
+  padding: var(--safe-area-side);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tools-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--tone-radius-md);
+  background: var(--tone-bg-subtle);
+  border: 1px solid var(--tone-border);
+  align-self: flex-start;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.tools-tab {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--tone-radius-sm);
+  background: transparent;
+  color: var(--tone-ink-muted);
+  font-size: var(--tone-text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--tone-ink);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
+
+  &.is-active {
+    background: var(--tone-bg-surface);
+    color: var(--tone-ink);
+    font-weight: 600;
+    box-shadow: var(--tone-shadow-xs);
+  }
+}
+
+.tools-tab-count {
+  font-size: var(--tone-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--tone-ink-muted);
+}
+
+.tool-card {
+  padding: 18px;
+  border: 1px solid var(--tone-border);
+  border-radius: var(--tone-radius-lg);
+  background: var(--tone-bg-surface);
+  color: var(--tone-ink-secondary);
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+select,
+input,
+textarea {
   box-sizing: border-box;
   border: 1px solid var(--tone-border-control);
   border-radius: var(--tone-radius-md);
@@ -343,39 +527,327 @@ select, input, textarea {
     box-shadow: var(--tone-shadow-focus);
   }
 }
-select, input { min-height: 36px; padding: 0 10px; }
-input.is-invalid { border-color: var(--tone-danger); }
-textarea { width: 100%; min-height: 108px; padding: 10px 12px; resize: vertical; font-family: var(--tone-font-mono); font-size: var(--tone-text-xs); }
-.converter-output { min-height: 52px; }
-.converter-output.has-output { min-height: 150px; }
-.actions { display: flex; gap: 8px; margin: 10px 0; }
-.share-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; margin-bottom: 8px; text-align: left; }
-.field { min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; text-align: left; }
-.field select, .field input { width: 100%; }
-.field-label { color: var(--tone-ink-secondary); font-size: var(--tone-text-sm); font-weight: 500; text-align: left; }
-.field-hint { font-size: var(--tone-text-xs); color: var(--tone-ink-muted); text-align: left; }
-.field-hint.is-error { color: var(--tone-danger); }
-.form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
-.form-actions .nut-button { margin-right: 0; }
-.created-link { margin: 12px 0; padding: 12px 14px; border-radius: var(--tone-radius-md); background: var(--tone-bg-subtle); }
-.created-link-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 8px; }
-.created-link-head strong { color: var(--tone-ink); font-size: var(--tone-text-caption); font-weight: 600; }
-.created-link-head span { color: var(--tone-ink-muted); font-size: var(--tone-text-xs); }
-.created-link-body { display: flex; align-items: center; gap: 10px; }
-.created-link-body code { flex: 1; min-width: 0; color: var(--tone-ink); font-family: var(--tone-font-mono); font-size: var(--tone-text-xs); overflow-wrap: anywhere; user-select: all; }
-.created-link-body .nut-button { flex-shrink: 0; margin-right: 0; }
-.created-link-body svg { margin-right: 4px; }
-.list-item { min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--tone-border); padding: 8px 0; }
-.list-item-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.list-item strong { color: var(--tone-ink); font-size: var(--tone-text-sm); font-weight: 600; overflow-wrap: anywhere; }
-.list-item small, .stats, .empty { color: var(--tone-ink-muted); font-size: var(--tone-text-xs); }
-.badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: var(--tone-radius-pill); font-size: var(--tone-text-xs); font-weight: 500; line-height: 18px; vertical-align: 1px; }
-.badge.is-on { color: var(--tone-ink); background: var(--tone-bg-subtle); border: 1px solid var(--tone-border-control); }
-.badge.is-off { color: var(--tone-ink-muted); border: 1px solid var(--tone-border); }
+
+select,
+input {
+  min-height: 36px;
+  padding: 0 10px;
+}
+
+.numeric-input {
+  font-variant-numeric: tabular-nums;
+}
+
+input.is-invalid {
+  border-color: var(--tone-danger);
+}
+
+textarea {
+  width: 100%;
+  min-height: 140px;
+  padding: 10px 12px;
+  resize: vertical;
+  font-family: var(--tone-font-mono);
+  font-size: var(--tone-text-xs);
+  line-height: 1.55;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.converter-actions {
+  margin-top: 12px;
+}
+
+.converter-result {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--tone-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.converter-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.converter-output {
+  min-height: 160px;
+}
+
+.tool-btn {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--tone-border-control);
+  border-radius: var(--tone-radius-md);
+  background: var(--tone-bg-surface);
+  color: var(--tone-ink-secondary);
+  font-size: var(--tone-text-xs);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    border-color var(--tone-dur-control) var(--tone-ease-out),
+    color var(--tone-dur-control) var(--tone-ease-out);
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  &:hover {
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
+
+  &.is-danger {
+    color: var(--tone-danger-ink, var(--tone-danger));
+    border-color: var(--tone-danger-border, var(--tone-border-control));
+
+    &:hover {
+      background: var(--tone-danger-soft);
+      border-color: var(--tone-danger-border);
+      color: var(--tone-danger-ink, var(--tone-danger));
+    }
+  }
+}
+
+.share-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  text-align: left;
+}
+
+.field select,
+.field input {
+  width: 100%;
+}
+
+.field-label {
+  color: var(--tone-ink-secondary);
+  font-size: var(--tone-text-sm);
+  font-weight: 500;
+  text-align: left;
+}
+
+.field-hint {
+  font-size: var(--tone-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--tone-ink-muted);
+  text-align: left;
+}
+
+.field-hint.is-error {
+  color: var(--tone-danger);
+}
+
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.form-actions .nut-button {
+  margin-right: 0;
+}
+
+.created-link {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: var(--tone-radius-md);
+  border: 1px solid var(--tone-border);
+  background: var(--tone-bg-subtle);
+}
+
+.created-link-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+}
+
+.created-link-head strong {
+  color: var(--tone-ink);
+  font-size: var(--tone-text-caption);
+  font-weight: 600;
+}
+
+.created-link-head span {
+  color: var(--tone-ink-muted);
+  font-size: var(--tone-text-xs);
+}
+
+.created-link-body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.created-link-body code {
+  flex: 1;
+  min-width: 0;
+  color: var(--tone-ink);
+  font-family: var(--tone-font-mono);
+  font-size: var(--tone-text-xs);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.item-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.list-item {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--tone-border);
+  padding: 10px 0;
+
+  &:first-child {
+    border-top: 0;
+    padding-top: 4px;
+  }
+}
+
+.share-form + .item-list .list-item:first-child,
+.created-link + .item-list .list-item:first-child {
+  border-top: 1px solid var(--tone-border);
+  padding-top: 10px;
+}
+
+.list-item-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.list-item strong {
+  color: var(--tone-ink);
+  font-size: var(--tone-text-sm);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.list-item small,
+.stats,
+.empty {
+  margin: 0;
+  color: var(--tone-ink-muted);
+  font-size: var(--tone-text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  padding: 12px 0 4px;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: var(--tone-radius-pill);
+  font-size: var(--tone-text-xs);
+  font-weight: 500;
+  line-height: 18px;
+  vertical-align: 1px;
+}
+
+.badge.is-on {
+  color: var(--tone-ink);
+  background: var(--tone-bg-subtle);
+  border: 1px solid var(--tone-border-control);
+}
+
+.badge.is-off {
+  color: var(--tone-ink-muted);
+  border: 1px solid var(--tone-border);
+}
+
+@media (max-width: 767px) {
+  .tools-segmented {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .tools-tab {
+    flex: 1 0 auto;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  select,
+  input {
+    min-height: 44px;
+  }
+
+  .tool-btn {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+
+  .converter-actions :deep(.nut-button),
+  .form-actions :deep(.nut-button) {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 520px) {
-  .row { flex-direction: column; }
-  .share-form { grid-template-columns: minmax(0, 1fr); }
-  .created-link-body { flex-direction: column; align-items: stretch; }
-  .list-item { align-items: flex-start; flex-direction: column; padding: 10px 0; }
+  .row {
+    flex-direction: column;
+  }
+
+  .share-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .created-link-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .list-item {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 12px 0;
+  }
+
+  .list-item .actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
 }
 </style>

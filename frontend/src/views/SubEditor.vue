@@ -28,7 +28,7 @@
       class="form-block-wrapper"
     >
       <div
-        v-if="appearanceSetting.isShowIcon && (!editorTabsEnabled || activeEditorTab === 'display')"
+        v-if="appearanceSetting.isShowIcon && hasCustomIcon && (!editorTabsEnabled || activeEditorTab === 'display')"
         class="sticky-title-icon-container"
       >
         <nut-image
@@ -186,13 +186,12 @@
             ]"
           >
             <template v-slot:label>
-              <span class="label-tips" @click="urlTips">
-                <p>{{$t(`editorPage.subConfig.basic.url.label`)}}</p>
+              <button type="button" class="label-tips" @click="urlTips">
+                <span>{{$t(`editorPage.subConfig.basic.url.label`)}}</span>
                 <span class="tips">
                   <span>{{$t(`editorPage.subConfig.basic.url.tips.label`)}}</span>
-                  <!-- <nut-icon name="tips"></nut-icon> -->
                 </span>
-              </span>
+              </button>
             </template>
             <nut-textarea
               class="textarea-wrapper"
@@ -219,25 +218,24 @@
               "
               type="text"
             /> -->
-            <button class="cimg-button" @click="isDis = false">
+            <button type="button" class="cimg-button tone-touch-target" @click="isDis = false">
               <font-awesome-icon icon="fa-solid fa-maximize" />
               {{ $t(`editorPage.subConfig.basic.url.tips.fullScreenEdit`) }}
             </button>
             <input type="file" ref="fileInput" @change="fileChange" style="display: none">
-            <button class="cimg-button" @click="upload">
+            <button type="button" class="cimg-button tone-touch-target" @click="upload">
               <font-awesome-icon icon="fa-solid fa-cloud-arrow-up" />
               {{ $t(`editorPage.subConfig.basic.url.tips.importFromFile`) }}
             </button>
-            <button class="cimg-button" :disabled="localPreviewLoading || !localContentText.trim()" @click="validateLocalContent()">
+            <button type="button" class="cimg-button tone-touch-target" :disabled="localPreviewLoading || !localContentText.trim()" @click="validateLocalContent()">
               <font-awesome-icon icon="fa-solid fa-check" />
               {{ localPreviewLoading ? $t(`editorPage.subConfig.basic.content.validation.checking`) : $t(`editorPage.subConfig.basic.content.validation.action`) }}
             </button>
-            <span class="button-tips" @click="contentTips">
+            <button type="button" class="button-tips tone-touch-target" @click="contentTips">
                 <span class="tips">
                   <span>{{$t(`editorPage.subConfig.basic.url.tips.label`)}}</span>
-                  <!-- <nut-icon name="tips"></nut-icon> -->
                 </span>
-              </span>
+              </button>
             <div
               v-if="localPreviewSummary"
               class="local-preview-summary"
@@ -310,12 +308,19 @@
         </template>
 
         <template v-else-if="editType === 'collections'">
-          <nut-cell class="nut-form-item line template-trigger" @click.stop="openTemplatePicker">
-            <view class="nut-cell__title nut-form-item__label">
+          <nut-cell
+            class="nut-form-item line template-trigger"
+            tabindex="0"
+            role="button"
+            @click.stop="openTemplatePicker"
+            @keydown.enter.prevent="openTemplatePicker"
+            @keydown.space.prevent="openTemplatePicker"
+          >
+            <div class="nut-cell__title nut-form-item__label">
               {{ $t(`editorPage.subConfig.basic.template.label`) }}
-            </view>
-            <view class="nut-cell__value nut-form-item__body">
-              <view class="nut-form-item__body__slots">
+            </div>
+            <div class="nut-cell__value nut-form-item__body">
+              <div class="nut-form-item__body__slots">
                 <nut-input
                   :model-value="selectedTemplateLabel"
                   :border="false"
@@ -327,15 +332,23 @@
                   @click-left-icon.stop="templateTips"
                   @click-right-icon.stop="openTemplatePicker"
                 />
-              </view>
-            </view>
+              </div>
+            </div>
           </nut-cell>
-          <nut-cell class="nut-form-item line include-subs-trigger" @click.stop="toggleManualSubscriptionsFold">
-            <view class="nut-cell__title nut-form-item__label">
+          <nut-cell
+            class="nut-form-item line include-subs-trigger"
+            tabindex="0"
+            role="button"
+            :aria-expanded="!manualSubscriptionsIsFold"
+            @click.stop="toggleManualSubscriptionsFold"
+            @keydown.enter.prevent="toggleManualSubscriptionsFold"
+            @keydown.space.prevent="toggleManualSubscriptionsFold"
+          >
+            <div class="nut-cell__title nut-form-item__label">
               {{ $t(`editorPage.subConfig.basic.subscriptions.label`) }}
-            </view>
-            <view class="nut-cell__value nut-form-item__body">
-              <view class="nut-form-item__body__slots">
+            </div>
+            <div class="nut-cell__value nut-form-item__body">
+              <div class="nut-form-item__body__slots">
                 <nut-input
                   :model-value="selectedSubsDisplay"
                   :border="false"
@@ -344,19 +357,22 @@
                   input-align="right"
                   :right-icon="manualSubscriptionsIsFold ? 'rect-right' : 'rect-down'"
                 />
-              </view>
-            </view>
+              </div>
+            </div>
           </nut-cell>
           <div v-show="!manualSubscriptionsIsFold" class="include-subs-wrapper">
             <div v-show="!manualSubscriptionsIsFold && tags && tags.length > 0" class="tag-check">
               <div class="radio-wrapper">
-                <span
+                <button
                   v-for="i in tags"
-                  :class="{ tag: true, current: i.value === tag }"
+                  :key="i.value"
+                  type="button"
+                  :class="{ tag: true, 'tone-touch-target': true, current: i.value === tag }"
+                  :aria-pressed="i.value === tag"
                   @click="setTag(i.value)"
                 >
                   {{ i.label }}
-                </span>
+                </button>
               </div>
               <nut-checkbox v-model="subCheckbox" :indeterminate="subCheckboxIndeterminate" @click="subCheckboxClick"></nut-checkbox>
             </div>
@@ -374,7 +390,7 @@
               <draggable
                 v-model="displayedSubsSelectList"
                 item-key="0"
-                animation="300"
+                animation="180"
                 :scroll-sensitivity="200"
                 :force-fallback="true"
                 :scroll-speed="8"
@@ -487,7 +503,7 @@
   </div>
 </div>
 <div v-else style="width: 100%;max-height: 95vh;">
-    <button class="cimg-button" @click="isDis = true">
+    <button type="button" class="cimg-button tone-touch-target" @click="isDis = true">
       <font-awesome-icon icon="fa-solid fa-minimize" />
       {{ $t(`editorPage.subConfig.basic.url.tips.fullScreenEditCancel`) }}
     </button>
@@ -1412,13 +1428,14 @@ const urlValidator = (val: string): Promise<boolean> => {
     }
   }
   // 图标
+  const hasCustomIcon = computed(() => Boolean(String(form.icon || "").trim()));
   const subIcon = computed(() => {
-    if (form.icon) {
-      return form.icon
-    } else {
-      return appearanceSetting.value.isDefaultIcon ? logoIcon : logoRedIcon
+    const customIcon = String(form.icon || "").trim();
+    if (customIcon) {
+      return customIcon;
     }
-  })
+    return appearanceSetting.value.isDefaultIcon ? logoIcon : logoRedIcon;
+  });
   const uaTips = () => {
     Dialog({
         title: t("editorPage.subConfig.basic.ua.tips.title"),
@@ -1750,11 +1767,13 @@ const handleEditGlobalClick = () => {
 
 <style lang="scss" scoped>
 .page-wrapper {
-  padding: 0 var(--safe-area-side) calc(v-bind("padding") + 63px)
+  padding: 0 var(--safe-area-side) calc(v-bind("padding") + 72px)
     var(--safe-area-side);
 
   :deep(.nut-cell-group__warp) {
     border-radius: var(--tone-radius-lg);
+    background: var(--tone-bg-surface);
+    border: 1px solid var(--tone-border);
   }
   :deep(.nut-icon-tips:before), :deep(.nut-icon-shop:before) {
     cursor: pointer;
@@ -1789,41 +1808,63 @@ const handleEditGlobalClick = () => {
   .sticky-title-icon-container {
     display: flex;
     justify-content: center;
+    padding: 8px 0 4px;
     .nut-image {
-      cursor: pointer;
-      width: 70px;
-      height: 70px;
+      width: 64px;
+      height: 64px;
       border-radius: var(--tone-radius-md);
+      border: 1px solid var(--tone-border);
       overflow: hidden;
-      background: transparent;
-      padding: 10px;
+      background: var(--tone-bg-surface);
+      padding: 8px;
       :deep(img) {
         width: 100%;
         height: 100%;
-        border-radius: var(--tone-radius-md);
+        border-radius: var(--tone-radius-sm);
       }
     }
     .sub-item-customer-icon {
       :deep(img) {
-        & {
-          opacity: 0.85;
-          filter: brightness(var(--img-brightness));
-        }
+        filter: grayscale(1) brightness(var(--img-brightness));
       }
     }
   }
   .button-tips {
+    border: 0;
+    background: transparent;
+    padding: 2px 4px;
+    border-radius: var(--tone-radius-sm);
     color: var(--tone-ink);
     cursor: pointer;
+    font: inherit;
     font-size: var(--tone-text-xs);
     text-decoration: underline;
     text-underline-offset: 2px;
     margin-left: 6px;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
+    }
   }
   .label-tips {
     display: inline-flex;
     flex-direction: column;
+    align-items: flex-start;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tone-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
     cursor: pointer;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
+    }
+
     .tips {
       display: inline-flex;
       align-items: center;
@@ -1865,6 +1906,7 @@ const handleEditGlobalClick = () => {
     background: var(--tone-bg-subtle);
     color: var(--tone-ink-secondary);
     font-size: var(--tone-text-xs);
+    font-variant-numeric: tabular-nums;
 
     &.is-success {
       border-color: var(--tone-border-control);
@@ -1904,12 +1946,102 @@ const handleEditGlobalClick = () => {
 
   :deep(.nut-form-item__label) {
     width: auto;
+    color: var(--tone-ink-secondary);
   }
-  :deep(.nut-input-text){
+  :deep(input.nut-input-text) {
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid var(--tone-border-control-soft, var(--tone-border));
+    border-radius: var(--tone-radius-md);
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+    font-size: var(--tone-text-sm);
+    box-sizing: border-box;
+    transition: border-color var(--tone-dur-control) var(--tone-ease-out),
+      background-color var(--tone-dur-control) var(--tone-ease-out),
+      box-shadow var(--tone-dur-control) var(--tone-ease-out);
+
+    &::placeholder {
+      color: var(--tone-ink-muted);
+    }
+
+    &:focus,
+    &:focus-visible {
+      outline: none;
+      border-color: var(--tone-primary);
+      background: var(--tone-bg-surface);
+      box-shadow: var(--tone-shadow-focus);
+    }
+
+    &:disabled {
+      color: var(--tone-ink-disabled);
+      border-color: var(--tone-border);
+      background: var(--tone-bg-disabled, var(--tone-bg-subtle));
+      cursor: not-allowed;
+    }
+  }
+  :deep(.nut-input.nut-input-text) {
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1px solid var(--tone-border-control-soft, var(--tone-border));
+    border-radius: var(--tone-radius-md);
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+    box-sizing: border-box;
+    transition: border-color var(--tone-dur-control) var(--tone-ease-out),
+      background-color var(--tone-dur-control) var(--tone-ease-out),
+      box-shadow var(--tone-dur-control) var(--tone-ease-out);
+
+    &:focus-within {
+      border-color: var(--tone-primary);
+      background: var(--tone-bg-surface);
+      box-shadow: var(--tone-shadow-focus);
+    }
+
     .nut-input-inner {
       .nut-input-right-icon {
         margin-left: 8px;
       }
+    }
+
+    input {
+      color: var(--tone-ink);
+      &::placeholder {
+        color: var(--tone-ink-muted);
+      }
+    }
+  }
+  :deep(.nut-textarea.nut-input-text),
+  :deep(.nut-textarea.textarea-wrapper) {
+    padding: 8px 10px;
+    border: 1px solid var(--tone-border-control-soft, var(--tone-border));
+    border-radius: var(--tone-radius-md);
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+    box-sizing: border-box;
+    transition: border-color var(--tone-dur-control) var(--tone-ease-out),
+      background-color var(--tone-dur-control) var(--tone-ease-out),
+      box-shadow var(--tone-dur-control) var(--tone-ease-out);
+
+    &:focus-within {
+      border-color: var(--tone-primary);
+      background: var(--tone-bg-surface);
+      box-shadow: var(--tone-shadow-focus);
+    }
+
+    textarea {
+      color: var(--tone-ink);
+      &::placeholder {
+        color: var(--tone-ink-muted);
+      }
+    }
+  }
+  @media (max-width: 767px) {
+    :deep(input.nut-input-text),
+    :deep(.nut-input.nut-input-text input),
+    :deep(.nut-textarea textarea) {
+      font-size: 16px;
     }
   }
 }
@@ -1924,14 +2056,16 @@ const handleEditGlobalClick = () => {
   padding: 8px var(--safe-area-side) calc(v-bind("padding") + 8px)
     var(--safe-area-side);
   z-index: var(--tone-z-dock);
-  background: var(--nav-bar-color);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-top: 1px solid var(--tone-border);
+  background: var(--tone-glass-bar-bg);
+  backdrop-filter: blur(var(--tone-glass-bar-blur)) saturate(var(--tone-glass-bar-saturate));
+  -webkit-backdrop-filter: blur(var(--tone-glass-bar-blur)) saturate(var(--tone-glass-bar-saturate));
+  border-top: 1px solid var(--tone-glass-bar-border, var(--tone-border));
+  box-shadow: var(--tone-glass-bar-shadow);
   @include centered-fixed-container;
 
   .btn {
     border-radius: var(--tone-radius-md);
+    min-height: 40px;
     padding: 4px 12px;
     font-size: var(--tone-text-caption);
     font-weight: 500;
@@ -1940,6 +2074,12 @@ const handleEditGlobalClick = () => {
     align-items: center;
     svg {
       margin-right: 4px;
+    }
+  }
+
+  @media (pointer: coarse), (max-width: 767px) {
+    .btn {
+      min-height: 44px;
     }
   }
 
@@ -1956,12 +2096,48 @@ const handleEditGlobalClick = () => {
 .ignore-failed-wrapper {
   flex-direction: row;
   justify-content: space-between;
+  align-items: center;
   :deep(.nut-form-item__label) {
     width: auto;
   }
   .switch-wrapper {
     display: flex;
-    justify-content: flex-end
+    justify-content: flex-end;
+    align-items: center;
+
+    :deep(.nut-switch) {
+      background: var(--tone-primary);
+      border: 1px solid var(--tone-primary);
+      box-sizing: border-box;
+      transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+        border-color var(--tone-dur-control) var(--tone-ease-out);
+
+      .switch-button {
+        background: var(--tone-switch-thumb-checked);
+        box-shadow: var(--tone-switch-thumb-checked-shadow);
+        transition: transform var(--tone-dur-control) var(--tone-ease-out),
+          background-color var(--tone-dur-control) var(--tone-ease-out);
+      }
+
+      &.switch-close {
+        background: var(--tone-switch-track);
+        border-color: var(--tone-border-control);
+
+        .switch-button {
+          background: var(--tone-ink-secondary);
+          box-shadow: var(--tone-shadow-xs);
+        }
+
+        .close-line {
+          background: var(--tone-bg-surface);
+        }
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: var(--tone-shadow-focus);
+      }
+    }
   }
 }
 
@@ -2030,6 +2206,9 @@ const handleEditGlobalClick = () => {
     gap: 4px;
 
     .tag {
+      border: 1px solid var(--tone-border);
+      background: transparent;
+      font: inherit;
       font-size: var(--tone-text-xs);
       font-weight: 500;
       color: var(--tone-ink-muted);
@@ -2038,8 +2217,17 @@ const handleEditGlobalClick = () => {
       cursor: pointer;
       -webkit-user-select: none;
       user-select: none;
+      transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+        border-color var(--tone-dur-control) var(--tone-ease-out),
+        color var(--tone-dur-control) var(--tone-ease-out);
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: var(--tone-shadow-focus);
+      }
     }
     .current {
+      border-color: var(--tone-primary);
       background: var(--tone-primary);
       color: var(--tone-ink-on-primary);
       font-weight: 600;

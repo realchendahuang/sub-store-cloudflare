@@ -10,12 +10,15 @@ export default {
     or: "或",
     type: "类型",
     none: "无",
-    confirm: "确定"
+    confirm: "确定",
+    close: "关闭"
   },
   globalNotify: {
+    defaultTitle: "通知",
+    errorTitle: "操作失败",
     refresh: {
       succeed: "数据刷新完成",
-      flowFailed: "刷新 {name} 失败！",
+      flowFailed: "刷新 {name} 失败",
       failed: "数据刷新失败\n",
       loading: "刷新数据中...",
       backendChanged: "Worker 已更新，正在刷新数据..."
@@ -30,11 +33,12 @@ export default {
     }
   },
   navBar: {
+    primaryNav: "主导航",
     langSwitcher: {
-      cellTitle: "轻点语言以切换",
       zh: "简体中文",
       en: "English",
-      language: "语言"
+      language: "语言",
+      close: "关闭语言选择"
     },
     actions: {
       back: "返回",
@@ -74,7 +78,6 @@ export default {
     },
     converter: {
       title: "一次性转换",
-      desc: "粘贴节点、订阅或规则，直接转换为目标格式，不会保存任何内容。",
       kind: "输入类型",
       target: "输出格式",
       proxy: "节点/订阅",
@@ -87,7 +90,6 @@ export default {
     },
     shares: {
       title: "独立分享链接",
-      desc: "为单个订阅源或组合订阅创建可撤销的下载链接，可设置有效期，也可限定输出格式。",
       resourceType: "资源类型",
       resource: "资源",
       noResource: "暂无可分享的资源",
@@ -109,7 +111,6 @@ export default {
     },
     recycle: {
       title: "回收站",
-      desc: "保留最近删除的 50 条配置。恢复时不会覆盖已存在的同 ID 资源。",
       empty: "回收站为空",
       deletedAt: "删除于 {time}",
       restore: "恢复",
@@ -126,19 +127,19 @@ export default {
     }
   },
   notFoundPage: {
-    title: "啊哦～ URL 错误！",
-    desc: "回首页",
+    title: "页面不存在",
+    desc: "返回首页",
     backendDesc: "该链接被浏览器中的页面路由拦截了。强制刷新页面或直接打开链接即可，链接本身仍然可用。"
   },
   subPage: {
     import: {
       label: "导入",
-      succeed: "导入成功",
+      succeed: "已导入",
       failed: "导入失败\n{e}",
       tipsTitle: "导入订阅配置",
       tipsContent: "可导入订阅源或组合订阅的 JSON 配置。完整配置迁移请使用「设置」页面的备份恢复。"
     },
-    addSubTitle: "选择要创建的订阅类型",
+    addSubTitle: "新建订阅",
     previewTitle: "预览或复制订阅",
     tag: {
       addTagTitle: "添加标签",
@@ -151,17 +152,9 @@ export default {
       btn: "立即添加"
     },
     onboarding: {
-      welcome: "首次使用",
-      title: "三步生成你的第一个订阅链接",
-      desc: "数据保存在你自己的 Cloudflare D1 中。先添加订阅源，再创建组合订阅，最后复制链接到客户端。",
-      addSource: "添加远程订阅或本地节点",
-      addCollection: "确认默认 Daily，或新建组合订阅",
-      copyLink: "复制 Mihomo、sing-box 等下载链接",
       createSource: "添加第一个订阅源",
       openGuide: "查看五分钟快速开始",
-      step2: "下一步 · 2/3",
       collectionTitle: "创建一个组合订阅",
-      collectionDesc: "如果默认 Daily 已被删除，可以重新创建组合订阅，合并、去重并套用分流模板。",
       createCollection: "创建组合订阅"
     },
     loadFailed: {
@@ -180,8 +173,6 @@ export default {
       contain: "包含的订阅源"
     },
     actions: {
-      openMenu: "展开快捷操作",
-      closeMenu: "收起快捷操作",
       openApp: "打开订阅官网",
       preview: "即时预览",
       copyLink: "复制订阅链接",
@@ -211,26 +202,26 @@ export default {
     deleteItem: {
       title: "删除",
       desc: "确定删除 {displayName} 吗？\n删除后可在「工具」页的回收站中恢复。",
-      succeedNotify: "删除成功！",
+      succeedNotify: "已删除",
       btn: {
         confirm: "确认删除",
         cancel: "取消"
       }
     },
     copyNotify: {
-      succeed: "复制订阅链接成功\n请导入代理工具使用",
+      succeed: "已复制订阅链接\n请导入代理工具使用",
       failed: "复制订阅链接失败\n{e}",
       linkFailed: "获取订阅链接失败，请稍后重试"
     },
     copyConfigNotify: {
       loading: "克隆配置中...",
-      succeed: "配置克隆成功！",
-      failed: "配置克隆失败！\n{e}"
+      succeed: "已克隆配置",
+      failed: "配置克隆失败\n{e}"
     },
     exportConfigNotify: {
       loading: "导出配置中...",
-      succeed: "导出成功！",
-      failed: "导出失败！\n{e}"
+      succeed: "已导出",
+      failed: "导出失败\n{e}"
     },
     panel: {
       general: "通用订阅",
@@ -275,11 +266,11 @@ export default {
         helpTitle: "节点操作帮助",
         helpContent: "预览开关可控制即时预览时该模块是否生效，当保存时无论开启关闭都会保存并生效于订阅\n\n所有节点操作均为有序生效，可按住手柄拖动排序，点击即时进行预览对比",
         helpBtn: "我知道了",
-        errorTitle: "提交出错！",
+        errorTitle: "无法保存",
         errorBtn: "去修改",
-        succeedMsg: "保存成功！",
+        succeedMsg: "已保存",
         deleteTitle: "删除确认",
-        deleteDes: "是否确认删除此操作？删除后不可恢复！\n\ntips: 可使用开关控制即时预览时是否生效",
+        deleteDes: "确定删除此操作吗？删除后无法恢复。\n\n提示：可用开关控制即时预览时是否生效",
         deleteConfirm: "确认删除",
         deleteCancel: "取消",
         clearTitle: "清空确认",
@@ -439,6 +430,7 @@ export default {
       },
       commonOptions: {
         label: "常用配置",
+        remove: "移除",
         useless: {
           label: "过滤非法节点",
           disabled: "保留",
@@ -486,6 +478,16 @@ export default {
         },
         enable: "启用",
         disable: "禁用",
+        toggleAll: "全部折叠或展开",
+        toggleItem: "折叠或展开此操作",
+        rename: "重命名",
+        saveName: "保存名称",
+        cancelName: "取消重命名",
+        help: "查看说明",
+        copy: "复制操作",
+        delete: "删除操作",
+        drag: "拖动排序",
+        addItem: "添加规则",
         script: {
           freeVerified: "已通过 Cloudflare 免费版验证",
           personal: "个人构建时脚本",
@@ -733,14 +735,12 @@ export default {
   },
   myPage: {
     profile: {
-      desc: "运行在 Cloudflare 上的订阅聚合、节点处理与规则模板",
       runtime: "运行环境",
       storage: "存储",
       version: "版本"
     },
     backup: {
       title: "备份与恢复",
-      desc: "导出和恢复订阅源、组合订阅、规则模板与请求设置。",
       export: "备份",
       restore: "恢复",
       restoreTitle: "恢复备份",
@@ -748,7 +748,6 @@ export default {
     },
     session: {
       title: "管理 Token",
-      desc: "退出登录会清除保存在此浏览器中的管理 token，并回到 token 输入界面。",
       logout: "退出登录",
       confirmTitle: "退出登录",
       confirmContent: "将清除此浏览器中保存的管理 token，之后需要重新输入。确定退出吗？"
@@ -775,7 +774,6 @@ export default {
     },
     request: {
       title: "请求设置",
-      desc: "控制 Worker 拉取远程订阅的方式，保存后对下一次下载或预览生效。",
       defaultUserAgent: "默认 User-Agent",
       defaultFlowUserAgent: "流量信息 User-Agent",
       defaultTimeout: "请求超时（毫秒）",
@@ -820,6 +818,10 @@ export default {
   },
   comparePage: {
     title: "即时预览",
+    actions: {
+      close: "关闭",
+      refresh: "刷新预览"
+    },
     loading: "生成节点对比中...",
     subscriptionPreviewCopyLabel: "点击复制订阅链接:",
     subscriptionPreviewLoadFailed: "加载失败: {e}",
@@ -870,6 +872,17 @@ export default {
     }
   },
   codeEditor: {
+    toolbar: {
+      toggleHighlight: "切换语法高亮",
+      undo: "撤销",
+      redo: "重做",
+      format: "格式化代码",
+      search: "搜索与替换",
+      copy: "复制全部",
+      clear: "清空内容",
+      paste: "从剪贴板粘贴",
+      toggleToolbar: "展开或收起工具栏"
+    },
     copiedLength: "已复制字符串数: {count}",
     cleared: "已清空",
     pastedLength: "已粘贴字数: {count}",

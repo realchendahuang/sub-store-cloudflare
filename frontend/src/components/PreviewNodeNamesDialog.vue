@@ -1,19 +1,20 @@
 <template>
   <nut-dialog
-    visible
+    v-model:visible="dialogVisible"
     teleport="#app"
     pop-class="preview-node-names-dialog auto-dialog"
     :title="title"
     text-align="left"
     close-on-popstate
-    @closed="emit('close')"
+    @closed="handleClosed"
   >
-    <div class="preview-node-names-content">
+    <div class="preview-node-names-content tone-tabular">
       <p class="preview-node-names-desc">
         {{ t('comparePage.nodeNames.descriptionBefore') }}
         {{ t('comparePage.nodeNames.aiLink') }}
       </p>
       <textarea
+        ref="textareaRef"
         class="preview-node-names-textarea"
         :value="nodeNamesText"
         readonly
@@ -44,7 +45,7 @@
 <script lang="ts" setup>
 import { Toast } from '@nutui/nutui';
 import { useClipboard } from '@vueuse/core';
-import { computed } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import useV3Clipboard from 'vue-clipboard3';
 import { useI18n } from 'vue-i18n';
 import {
@@ -60,6 +61,38 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits(['close']);
+
+const dialogVisible = ref(true);
+const textareaRef = ref<HTMLTextAreaElement | null>(null);
+let previouslyFocusedEl: HTMLElement | null = null;
+let closedEmitted = false;
+
+const handleClosed = () => {
+  if (closedEmitted) return;
+  closedEmitted = true;
+  emit('close');
+};
+
+const handleKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && dialogVisible.value) {
+    event.preventDefault();
+    dialogVisible.value = false;
+    handleClosed();
+  }
+};
+
+onMounted(() => {
+  previouslyFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  window.addEventListener('keydown', handleKeydown);
+  nextTick(() => {
+    textareaRef.value?.focus();
+  });
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleKeydown);
+  previouslyFocusedEl?.focus?.();
+});
 
 const { t } = useI18n();
 const { copy, isSupported } = useClipboard();
@@ -140,6 +173,7 @@ const copyPrompt = async () => {
   background: var(--tone-bg-subtle);
   font-family: var(--tone-font-mono);
   font-size: var(--tone-text-xs);
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
   white-space: pre;
   overflow: auto;
@@ -153,6 +187,12 @@ const copyPrompt = async () => {
 
 .preview-node-names-footer-button {
   min-width: 96px;
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  .preview-node-names-footer-button {
+    min-height: 44px;
+  }
 }
 
 @media screen and (max-width: 520px) {

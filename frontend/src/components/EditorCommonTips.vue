@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    class="editor-common-tips-button"
+    class="editor-common-tips-button tone-touch-target"
     :aria-label="t('editorPage.commonTips.open')"
     :title="t('editorPage.commonTips.open')"
     @click.stop="openTips"

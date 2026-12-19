@@ -131,18 +131,18 @@ img {
   }
 }
 
-// tab 切换面板
+// tab 切换面板（P1-09 顶对齐定位，防止切换 Tab 时高度变化造成标题栏跳动）
 .tab-panel-wrapper {
   position: fixed;
-  top: 50%;
+  top: max(64px, 10vh);
   left: 50%;
-  transform: translateX(-50%) translateY(-50%);
+  transform: translateX(-50%);
   z-index: var(--tone-z-modal);
-  max-height: 95vh;
-  max-width: 80vw;
-  width: 80vw;
+  max-height: calc(100vh - 120px);
+  max-width: 88vw;
+  width: 88vw;
   border-radius: var(--tone-radius-xl);
-  border: 1px solid var(--tone-border);
+  border: 1px solid var(--tone-border-strong);
   box-shadow: var(--tone-shadow-popover);
   overflow: auto;
   padding-bottom: 24px;

@@ -1,18 +1,231 @@
-// Tone UI 全局组件覆写层（对齐 NutUI 3 与 Toastify 至 Radix Sand + Pure Ink）
+// ============================================================================
+// Tone UI v1.3 · Radix Sand (Light) & Warm Dark (Dark) Canvas Token Layer
+// Derived from `tone.mjs theme --canvas sand --font system` (WCAG AAA / APCA)
+// Light: #fafaf9 canvas -> #ffffff card surface
+// Dark:  #111110 canvas -> #1c1c1b card surface
+// ============================================================================
+@layer tone.tokens {
+  @media screen {
+    :root {
+      --tone-bg: #fafaf9;
+      --tone-canvas-base: #fafaf9;
+      --tone-bg-stage: #f5f4f2;
+      --tone-bg-recessed: #f5f4f2;
+      --tone-bg-sidebar: #f9f9f8;
+      --tone-bg-subtle: #f5f4f2;
+      --tone-bg-muted: rgba(23, 22, 21, 0.05);
+      --tone-bg-surface: #ffffff;
+      --tone-bg-card: #ffffff;
+      --tone-bg-elevated: #ffffff;
+      --tone-bg-popover: #ffffff;
+      --tone-bg-input: #ffffff;
+      --tone-bg-hover: rgba(23, 22, 21, 0.04);
+      --tone-bg-active: rgba(23, 22, 21, 0.08);
+      --tone-bg-bubble: #f5f4f2;
+      --tone-bg-disabled: rgba(23, 22, 21, 0.04);
+      --tone-switch-track: #d8d5d0;
+      --tone-control-track: rgba(23, 22, 21, 0.055);
+      --tone-rail: rgba(23, 22, 21, 0.065);
+      --tone-rivet: rgba(23, 22, 21, 0.14);
+      --tone-secondary: #f5f4f2;
+      --tone-secondary-hover: #eceae6;
+      --tone-ink-on-secondary: #171615;
+      --tone-border-subtle: rgba(23, 22, 21, 0.055);
+      --tone-primary: #171615;
+      --tone-primary-hover: #2d2b29;
+      --tone-ink-on-primary: #fafaf9;
+      --tone-accent: #09090b;
+      --tone-accent-solid: #09090b;
+      --tone-accent-solid-hover: #27272a;
+      --tone-accent-active: #000000;
+      --tone-ink-on-accent: #ffffff;
+      --tone-accent-hover: #27272a;
+      --tone-accent-soft: #f4f4f5;
+      --tone-accent-border: #d4d4d8;
+      --tone-control-accent: #09090b;
+      --tone-switch-thumb-checked: #ffffff;
+      --tone-switch-thumb-checked-shadow: 0 1px 2.5px rgba(9, 9, 11, 0.22),
+        0 0.5px 1px rgba(9, 9, 11, 0.12),
+        0 0 0 0.5px rgba(9, 9, 11, 0.08),
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.92);
+      --tone-bg-selected: rgba(9, 9, 11, 0.06);
+      --tone-selection-bg: rgba(9, 9, 11, 0.12);
+      --tone-success: #1a7e64;
+      --tone-success-solid: #1a7e64;
+      --tone-success-solid-hover: #006f56;
+      --tone-success-soft: #e9f8f2;
+      --tone-success-border: #bcdfd2;
+      --tone-ink-on-success: #ffffff;
+      --tone-warning: #b87700;
+      --tone-warning-solid: #ffc53d;
+      --tone-warning-solid-hover: #eeb524;
+      --tone-warning-soft: #fef2e3;
+      --tone-warning-border: #eed1ae;
+      --tone-ink-on-warning: #1a1a17;
+      --tone-danger: #ce2d32;
+      --tone-danger-solid: #ce2d32;
+      --tone-danger-solid-hover: #bc1423;
+      --tone-danger-soft: #fff0ee;
+      --tone-danger-border: #fec6c1;
+      --tone-ink-on-danger: #ffffff;
+      --tone-info: #2563a8;
+      --tone-info-solid: #2563a8;
+      --tone-info-solid-hover: #145498;
+      --tone-info-soft: #ecf5ff;
+      --tone-info-border: #bed9f9;
+      --tone-ink-on-info: #ffffff;
+    }
 
-// 按钮：Pure Ink 主按钮 + 全站统一 Apple G² 圆角 + 焦点环
+    :root:not([data-tone-glass-clarity]) {
+      --tone-glass-bar-bg: rgba(250, 250, 249, 0.84);
+    }
+
+    .dark,
+    [data-theme="dark"],
+    [data-tn-mode="dark"],
+    [data-tone-mode="dark"] {
+      --tone-bg: #111110;
+      --tone-canvas-base: #111110;
+      --tone-bg-stage: #232221;
+      --tone-bg-recessed: #151514;
+      --tone-bg-sidebar: #161615;
+      --tone-bg-subtle: #161615;
+      --tone-bg-muted: rgba(245, 244, 242, 0.08);
+      --tone-bg-surface: #1c1c1b;
+      --tone-bg-card: #1c1c1b;
+      --tone-bg-elevated: #242322;
+      --tone-bg-popover: #21201f;
+      --tone-bg-input: #161615;
+      --tone-bg-hover: rgba(245, 244, 242, 0.065);
+      --tone-bg-active: rgba(245, 244, 242, 0.11);
+      --tone-bg-bubble: #21201f;
+      --tone-bg-disabled: rgba(245, 244, 242, 0.045);
+      --tone-switch-track: #43403d;
+      --tone-control-track: rgba(245, 244, 242, 0.08);
+      --tone-control-thumb: #242322;
+      --tone-rail: rgba(245, 244, 242, 0.08);
+      --tone-rivet: rgba(245, 244, 242, 0.16);
+      --tone-secondary: #242322;
+      --tone-secondary-hover: #43403d;
+      --tone-ink-on-secondary: #f5f4f2;
+      --tone-border-subtle: rgba(245, 244, 242, 0.06);
+      --tone-primary: #f5f4f2;
+      --tone-primary-hover: #e2dfd9;
+      --tone-ink-on-primary: #111110;
+      --tone-accent: #fafafa;
+      --tone-accent-solid: #fafafa;
+      --tone-accent-solid-hover: #e4e4e7;
+      --tone-accent-active: #d4d4d8;
+      --tone-ink-on-accent: #0a0a0b;
+      --tone-accent-hover: #e4e4e7;
+      --tone-accent-soft: rgba(250, 250, 250, 0.1);
+      --tone-accent-border: rgba(250, 250, 250, 0.2);
+      --tone-control-accent: #fafafa;
+      --tone-switch-thumb-checked: #111110;
+      --tone-switch-thumb-checked-shadow: 0 1px 2.5px rgba(0, 0, 0, 0.28),
+        0 0.5px 1px rgba(0, 0, 0, 0.16),
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+      --tone-bg-selected: rgba(250, 250, 250, 0.12);
+      --tone-selection-bg: rgba(250, 250, 250, 0.2);
+      --tone-success: #17785e;
+      --tone-success-solid: #17785e;
+      --tone-success-solid-hover: #31866d;
+      --tone-success-soft: rgba(23, 120, 94, 0.16);
+      --tone-success-border: rgba(23, 120, 94, 0.34);
+      --tone-ink-on-success: #ffffff;
+      --tone-warning: #ffc53d;
+      --tone-warning-solid: #ffc53d;
+      --tone-warning-solid-hover: #ffc84b;
+      --tone-warning-soft: rgba(255, 197, 61, 0.16);
+      --tone-warning-border: rgba(255, 197, 61, 0.34);
+      --tone-ink-on-warning: #111110;
+      --tone-danger: #c6292e;
+      --tone-danger-solid: #c6292e;
+      --tone-danger-solid-hover: #d54140;
+      --tone-danger-soft: rgba(198, 41, 46, 0.16);
+      --tone-danger-border: rgba(198, 41, 46, 0.34);
+      --tone-ink-on-danger: #ffffff;
+      --tone-info: #0068c0;
+      --tone-info-solid: #0068c0;
+      --tone-info-solid-hover: #2578cd;
+      --tone-info-soft: rgba(0, 104, 192, 0.16);
+      --tone-info-border: rgba(0, 104, 192, 0.34);
+      --tone-ink-on-info: #ffffff;
+    }
+
+    :is(.dark, [data-theme="dark"], [data-tn-mode="dark"], [data-tone-mode="dark"]):not([data-tone-glass-clarity]) {
+      --tone-glass-bar-bg: rgba(17, 17, 16, 0.84);
+    }
+  }
+
+  @media screen and (prefers-contrast: no-preference), screen and (prefers-contrast: less) {
+    :root {
+      --tone-border: #e7e5e0;
+      --tone-border-control: #8c8984;
+      --tone-border-strong: #d5d2cc;
+      --tone-border-hover: #716e69;
+      --tone-ink: #171615;
+      --tone-ink-secondary: #363432;
+      --tone-ink-muted: #504e4b;
+      --tone-ink-faint: #64625e;
+      --tone-accent-ink: #09090b;
+      --tone-ring: rgba(9, 9, 11, 0.2);
+      --tone-success-ink: #006e56;
+      --tone-warning-ink: #815200;
+      --tone-danger-ink: #a5292b;
+      --tone-info-ink: #205ea3;
+    }
+
+    .dark,
+    [data-theme="dark"],
+    [data-tn-mode="dark"],
+    [data-tone-mode="dark"] {
+      --tone-border: #2c2b29;
+      --tone-border-control: #706d68;
+      --tone-border-strong: #43403d;
+      --tone-border-hover: #88847e;
+      --tone-ink: #f5f4f2;
+      --tone-ink-secondary: #d7d4cf;
+      --tone-ink-muted: #b7b4ae;
+      --tone-ink-faint: #97948e;
+      --tone-accent-ink: #fafafa;
+      --tone-ring: rgba(250, 250, 250, 0.28);
+      --tone-success-ink: #75c3a8;
+      --tone-warning-ink: #fac757;
+      --tone-danger-ink: #fe8b83;
+      --tone-info-ink: #75b5ff;
+    }
+  }
+}
+
+// ============================================================================
+// Tone UI v1.3 全局组件覆写层（NutUI 3 + Toastify -> Radix Sand / Warm Dark）
+// ============================================================================
+
+// TONE-MOT-009: 明确声明按钮按压态 transition-property，杜绝隐式 transition-property: all
+.tone-app button:active:not(:disabled),
+.tone-app input[type="button"]:active:not(:disabled),
+.tone-app input[type="submit"]:active:not(:disabled),
+.tone-app input[type="reset"]:active:not(:disabled) {
+  transition-property: background-color, border-color, color, box-shadow, transform;
+  transition-duration: var(--tone-dur-press-in, 90ms);
+  transition-timing-function: var(--tone-ease-out);
+}
+
+// 按钮：Pure Ink 主按钮 + 语义极性安全 + 显式属性过渡 + 双环焦点
 .nut-button,
 .nut-button--round {
   border-radius: var(--tone-radius-md) !important;
   font-family: var(--tone-font-sans);
   font-weight: 500;
-  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
-    border-color var(--tone-dur-control) var(--tone-ease-out),
-    color var(--tone-dur-control) var(--tone-ease-out),
-    transform var(--tone-dur-press-in) var(--tone-ease-out);
+  white-space: nowrap;
+  transition-property: background-color, border-color, color, box-shadow, transform;
+  transition-duration: var(--tone-dur-control);
+  transition-timing-function: var(--tone-ease-out);
 
   &:active:not(:disabled) {
     transform: scale(var(--tone-press-scale));
+    transition-duration: var(--tone-dur-press-in);
   }
 
   &:focus-visible {
@@ -32,36 +245,65 @@
     color: var(--tone-ink);
   }
 
-  &.nut-button--default {
+  &.nut-button--default,
+  &.nut-button--info,
+  &.nut-button--info.nut-button--plain {
     background: var(--tone-bg-surface);
     border-color: var(--tone-border-control);
     color: var(--tone-ink);
   }
 
+  &.nut-button--info.nut-button--plain {
+    background: transparent;
+  }
+
   &.nut-button--danger:not(.nut-button--plain) {
     background: var(--tone-danger);
     border-color: var(--tone-danger);
-    color: var(--tone-ink-on-accent);
+    color: var(--tone-ink-on-danger);
   }
 
   &.nut-button--danger.nut-button--plain {
     background: transparent;
-    border-color: var(--tone-danger);
-    color: var(--tone-danger);
+    border-color: var(--tone-danger-border);
+    color: var(--tone-danger-ink);
+  }
+
+  &.nut-button--success:not(.nut-button--plain) {
+    background: var(--tone-success);
+    border-color: var(--tone-success);
+    color: var(--tone-ink-on-success);
   }
 }
 
-.dark .nut-button.nut-button--danger.nut-button--plain {
-  color: color-mix(in srgb, var(--tone-danger) 62%, var(--tone-ink));
-  border-color: color-mix(in srgb, var(--tone-danger) 70%, var(--tone-ink));
-}
-
-// 消除 NutUI Swipe 的 transition: all 违例
+// TONE-MOT-009 & TONE-VIS-STATUS-SLOP:
+// 消除 NutUI Swipe 的 transition: all 并将侧滑操作按钮收敛至 90/9/1 克制单色表面
 .nut-swipe {
-  transition: transform var(--tone-dur-surface) var(--tone-ease-out) !important;
+  transition-property: transform !important;
+  transition-duration: var(--tone-dur-surface) !important;
+  transition-timing-function: var(--tone-ease-out) !important;
+
+  .nut-swipe__left,
+  .nut-swipe__right {
+    .nut-button {
+      background: var(--tone-bg-surface) !important;
+      border: 1px solid var(--tone-border-control) !important;
+      color: var(--tone-ink) !important;
+
+      &:hover:not(:disabled) {
+        background: var(--tone-bg-subtle) !important;
+      }
+
+      &.nut-button--danger {
+        background: var(--tone-bg-surface) !important;
+        border-color: var(--tone-danger-border) !important;
+        color: var(--tone-danger-ink) !important;
+      }
+    }
+  }
 }
 
-// 移动端输入框/下拉框字号 >= 16px，避免 iOS Safari 聚焦自动放大
+// 移动端输入框/下拉框字号 >= 16px，避免 iOS Safari 聚焦自动放大（P1-11）
 @media (max-width: 767px) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
   select,
@@ -70,13 +312,58 @@
   }
 }
 
-// switch
+// Switch：Light / Dark 四态高对比度轨道 + 滑块（修复暗色白底白圆问题）
 .nut-switch {
   background: var(--tone-primary);
+  border: 1px solid transparent;
+  box-sizing: border-box;
+  transition-property: background-color, border-color, box-shadow;
+  transition-duration: var(--tone-dur-control);
+  transition-timing-function: var(--tone-ease-out);
+
+  .switch-button {
+    background: var(--tone-switch-thumb-checked) !important;
+    box-shadow: var(--tone-switch-thumb-checked-shadow);
+    transition-property: transform, background-color !important;
+    transition-duration: var(--tone-dur-control) !important;
+    transition-timing-function: var(--tone-ease-out) !important;
+  }
 
   &.switch-close {
-    background: var(--tone-border);
+    background: var(--tone-switch-track);
+    border-color: var(--tone-border-control);
+
+    .switch-button {
+      background: var(--tone-bg-surface) !important;
+      box-shadow: var(--tone-shadow-xs);
+    }
+
+    .close-line {
+      background: var(--tone-ink-muted);
+    }
   }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
+}
+
+.dark .nut-switch.switch-close .switch-button {
+  background: var(--tone-ink) !important;
+}
+
+// Checkbox / Radio / Tabs：收紧 NutUI 默认 0.3s 过渡至 <=160ms，消除 Tab 下划线宽/高回流
+.nut-checkbox__icon,
+.nut-radio__icon {
+  transition-duration: var(--tone-dur-control) !important;
+  transition-timing-function: var(--tone-ease-out) !important;
+}
+
+.nut-tabs__titles-item__line {
+  transition-property: transform, opacity !important;
+  transition-duration: var(--tone-dur-control) !important;
+  transition-timing-function: var(--tone-ease-out) !important;
 }
 
 // tab 切换面板
@@ -96,6 +383,7 @@
   }
 }
 
+// 编辑器分段顶栏：Tone UI v1.3 三原语玻璃浮条
 .editor-section-tabs {
   box-sizing: border-box;
   position: fixed;
@@ -104,19 +392,19 @@
   z-index: var(--tone-z-sticky);
   display: flex;
   flex-wrap: nowrap;
-  align-items: flex-start;
+  align-items: center;
   width: 100%;
   overflow: hidden;
-  padding: 10px 12px;
-  background: color-mix(in srgb, var(--tone-bg) 82%, transparent);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--tone-border);
+  padding: 8px 12px;
+  background: var(--tone-glass-bar-bg);
+  backdrop-filter: blur(var(--tone-glass-bar-blur)) saturate(var(--tone-glass-bar-saturate));
+  -webkit-backdrop-filter: blur(var(--tone-glass-bar-blur)) saturate(var(--tone-glass-bar-saturate));
+  border-bottom: 1px solid var(--tone-glass-bar-border);
   color: var(--tone-ink);
   max-width: var(--content-max-width);
 
   @media screen and (min-width: 768px) {
-    border: 1px solid var(--tone-border);
+    border: 1px solid var(--tone-glass-bar-border);
     border-radius: var(--tone-radius-lg);
   }
 
@@ -129,18 +417,18 @@
 
   .editor-section-tab {
     margin: 0 4px;
-    padding: 6px 8px;
+    padding: 6px 10px;
     border: 0;
     border-radius: var(--tone-radius-sm);
     background: transparent;
-    color: var(--tone-ink-muted);
+    color: var(--tone-ink-secondary);
     font-size: var(--tone-text-sm);
     font-weight: 500;
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
-    transition: background-color var(--tone-dur-control) var(--tone-ease-out),
-      color var(--tone-dur-control) var(--tone-ease-out);
+    transition-property: background-color, color;
+    transition-duration: var(--tone-dur-instant, 0ms);
 
     &:hover {
       color: var(--tone-ink);
@@ -160,9 +448,9 @@
   }
 
   .editor-grouping-tips-button {
-    flex: 0 0 28px;
-    width: 28px;
-    height: 28px;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
     margin: 0 4px 0 auto;
     padding: 0;
     border: 0;
@@ -173,8 +461,15 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: color var(--tone-dur-control) var(--tone-ease-out),
-      background-color var(--tone-dur-control) var(--tone-ease-out);
+    transition-property: color, background-color;
+    transition-duration: var(--tone-dur-control);
+    transition-timing-function: var(--tone-ease-out);
+
+    @media (max-width: 767px), (pointer: coarse) {
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+    }
 
     &:hover {
       color: var(--tone-ink);
@@ -208,6 +503,39 @@
   color: var(--tone-ink-muted);
 }
 
+// Overlay & Popup：进场 <=200ms ease-out，退场 <=120ms ease-exit（P1-09）
+.overlay-fade-enter-active {
+  transition-property: opacity !important;
+  transition-duration: var(--tone-dur-surface, 200ms) !important;
+  transition-timing-function: var(--tone-ease-out) !important;
+}
+
+.overlay-fade-leave-active {
+  transition-property: opacity !important;
+  transition-duration: var(--tone-dur-exit, 120ms) !important;
+  transition-timing-function: var(--tone-ease-exit) !important;
+}
+
+.popup-slide-center-enter-active,
+.popup-slide-bottom-enter-active,
+.popup-slide-top-enter-active,
+.popup-slide-left-enter-active,
+.popup-slide-right-enter-active {
+  transition-property: transform, opacity !important;
+  transition-duration: var(--tone-dur-surface, 200ms) !important;
+  transition-timing-function: var(--tone-ease-out) !important;
+}
+
+.popup-slide-center-leave-active,
+.popup-slide-bottom-leave-active,
+.popup-slide-top-leave-active,
+.popup-slide-left-leave-active,
+.popup-slide-right-leave-active {
+  transition-property: transform, opacity !important;
+  transition-duration: var(--tone-dur-exit, 120ms) !important;
+  transition-timing-function: var(--tone-ease-exit) !important;
+}
+
 // picker & popup
 .nut-popup {
   -webkit-user-select: none;
@@ -221,14 +549,36 @@
 
   &.popup-bottom {
     @include popup-centered;
-    border-top: 1px solid var(--tone-border);
+    border-top: 1px solid var(--tone-border-strong);
     border-top-left-radius: var(--tone-radius-xl);
     border-top-right-radius: var(--tone-radius-xl);
   }
 
+  &__close-icon {
+    color: var(--tone-ink-muted) !important;
+    border-radius: var(--tone-radius-sm);
+
+    &:hover {
+      color: var(--tone-ink) !important;
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
+    }
+
+    @media (max-width: 767px), (pointer: coarse) {
+      width: 44px !important;
+      height: 44px !important;
+      line-height: 44px !important;
+    }
+  }
+
   .nut-picker-roller {
     @media screen and (min-width: 560px) {
-      transition: transform var(--tone-dur-surface) var(--tone-ease-out) !important;
+      transition-property: transform !important;
+      transition-duration: var(--tone-dur-surface) !important;
+      transition-timing-function: var(--tone-ease-out) !important;
     }
   }
 
@@ -292,7 +642,7 @@ img.auto-reverse {
 // dialog
 .auto-dialog {
   background-color: var(--tone-bg-surface) !important;
-  border: 1px solid var(--tone-border);
+  border: 1px solid var(--tone-border-strong);
   border-radius: var(--tone-radius-xl) !important;
   box-shadow: var(--tone-shadow-popover);
 
@@ -309,11 +659,16 @@ img.auto-reverse {
   }
 }
 
-// form & cell group
+// form & cell group：明暗双模清晰卡片边线 + 输入控件可见边界（P1-11）
 .nut-cell-group__warp {
   border-radius: var(--tone-radius-lg) !important;
-  box-shadow: var(--tone-shadow-border);
+  border: 1px solid var(--tone-border);
+  box-shadow: var(--tone-shadow-xs);
   background: var(--tone-bg-surface) !important;
+}
+
+.dark .nut-cell-group__warp {
+  border-color: var(--tone-border-strong);
 }
 
 .nut-cascader__popup,
@@ -334,6 +689,10 @@ img.auto-reverse {
   }
 }
 
+.dark .nut-cell-group__warp .nut-form-item::after {
+  border-color: var(--tone-border-strong);
+}
+
 .form-block-wrapper {
   .nut-form-item:has(.nut-input-left-icon) > .nut-form-item__label {
     margin-right: 6px;
@@ -352,6 +711,45 @@ img.auto-reverse {
     display: inline-flex;
     justify-content: center;
     width: 20px;
+  }
+
+  // 表单内原生输入框/文本域提供清晰可交互槽与聚焦环（暗色不再隐没）
+  .nut-form-item__body__slots > input.nut-input-text,
+  .nut-form-item__body__slots > .nut-input,
+  .nut-form-item__body__slots > .nut-textarea {
+    box-sizing: border-box;
+    border: 1px solid var(--tone-border-strong);
+    border-radius: var(--tone-radius-md);
+    background: var(--tone-bg-input, var(--tone-bg-subtle));
+    padding: 7px 10px !important;
+    transition-property: border-color, box-shadow;
+    transition-duration: var(--tone-dur-control);
+    transition-timing-function: var(--tone-ease-out);
+
+    &:focus,
+    &:focus-visible,
+    &:focus-within {
+      outline: none;
+      border-color: var(--tone-primary);
+      box-shadow: var(--tone-shadow-focus);
+    }
+  }
+
+  .nut-form-item__body__slots > .nut-input {
+    border-bottom-color: var(--tone-border-strong);
+  }
+}
+
+// 独立 NutUI 输入框（如弹窗内）默认带可见边界
+.nut-popup .nut-input:not(.nut-input--border-none) {
+  border: 1px solid var(--tone-border-strong);
+  border-radius: var(--tone-radius-md);
+  background: var(--tone-bg-input, var(--tone-bg-subtle));
+  padding: 8px 12px;
+
+  &:focus-within {
+    border-color: var(--tone-primary);
+    box-shadow: var(--tone-shadow-focus);
   }
 }
 
@@ -389,7 +787,7 @@ textarea::-webkit-input-placeholder {
   opacity: 1;
 }
 
-// Notify & Toastify: 高对比纯色、居顶不遮挡底部操作
+// Notify: 语义极性安全（零硬编码 #ffffff）
 .nut-notify {
   font-size: var(--tone-text-sm);
   font-weight: 500;
@@ -399,24 +797,238 @@ textarea::-webkit-input-placeholder {
 
 .nut-notify--danger {
   background: var(--tone-danger);
-  color: #ffffff;
+  color: var(--tone-ink-on-danger);
 }
 
 .nut-notify--success {
   background: var(--tone-success);
-  color: #ffffff;
+  color: var(--tone-ink-on-success);
+}
+
+// ============================================================================
+// Tone UI v1.3 Toastify 样式（完整替代 vue3-toastify/dist/index.css）
+// - 彻底清除 Toastify__zoomIn / zoomOut / bounce / flip 违例关键帧（TONE-MOT-001）
+// - 90/9/1 克制纸面 + 左侧语义色条，居顶且容器 pointer-events: none 不遮挡底部操作
+// ============================================================================
+@keyframes tone-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tone-toast-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+.Toastify__toast-container {
+  position: fixed;
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 24px));
+  padding: 0;
+  z-index: var(--tone-z-toast, 80);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.Toastify__toast-container--top-center {
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.Toastify__toast-container--top-left {
+  top: max(12px, env(safe-area-inset-top));
+  left: 12px;
+}
+
+.Toastify__toast-container--top-right {
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+}
+
+.Toastify__toast-container--bottom-center {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.Toastify__toast {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  max-height: 240px;
+  padding: 10px 12px;
+  border-radius: var(--tone-radius-lg);
+  border: 1px solid var(--tone-border-strong);
+  border-left: 3px solid var(--tone-ink-secondary);
+  background: var(--tone-bg-popover);
+  color: var(--tone-ink);
+  font-family: var(--tone-font-sans);
+  font-size: var(--tone-text-sm);
+  line-height: var(--tone-leading-normal);
+  box-shadow: var(--tone-shadow-popover);
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: default;
+}
+
+.Toastify__toast--info {
+  border-left-color: var(--tone-ink-secondary);
+  .Toastify__toast-icon {
+    color: var(--tone-ink-secondary);
+  }
+}
+
+.Toastify__toast--success {
+  border-left-color: var(--tone-success);
+  .Toastify__toast-icon {
+    color: var(--tone-success-ink);
+  }
+}
+
+.Toastify__toast--warning {
+  border-left-color: var(--tone-warning);
+  .Toastify__toast-icon {
+    color: var(--tone-warning-ink);
+  }
+}
+
+.Toastify__toast--error {
+  border-left-color: var(--tone-danger);
+  .Toastify__toast-icon {
+    color: var(--tone-danger-ink);
+  }
+}
+
+.Toastify__toast-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+
+  > div:last-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.Toastify__toast-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 20px;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+  }
+}
+
+.Toastify__toast-body strong,
+.Toastify__toast-text-title {
+  display: inline-block;
+  font-weight: 600;
+  color: var(--tone-ink);
+}
+
+.Toastify__toast-body span,
+.Toastify__toast-text-content {
+  font-size: var(--tone-text-xs);
+  color: var(--tone-ink-secondary);
 }
 
 .Toastify__close-button {
-  position: relative;
-  left: -8px;
-  bottom: -8px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: -2px -4px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tone-radius-sm);
+  background: transparent;
+  color: var(--tone-ink-muted);
+  cursor: pointer;
+  transition-property: background-color, color;
+  transition-duration: var(--tone-dur-control);
+  transition-timing-function: var(--tone-ease-out);
+
+  @media (max-width: 767px), (pointer: coarse) {
+    width: 44px;
+    height: 44px;
+    margin: -10px -10px -10px 0;
+  }
+
+  &:hover {
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
+
+  > svg {
+    width: 14px;
+    height: 14px;
+    fill: currentColor;
+  }
 }
 
-.Toastify__toast-container,
-.Toastify__toast-container--top-center {
-  --toastify-toast-min-height: 44px;
-  z-index: var(--tone-z-toast);
+.Toastify__progress-bar {
+  display: none;
+}
+
+.Toastify--animate {
+  animation-duration: var(--tone-dur-surface, 200ms);
+  animation-fill-mode: both;
+}
+
+.Toastify__slide-enter--top-center,
+.Toastify__slide-enter--top-left,
+.Toastify__slide-enter--top-right,
+.Toastify__slide-enter--bottom-center {
+  animation-name: tone-toast-in;
+  animation-duration: var(--tone-dur-surface, 200ms);
+  animation-timing-function: var(--tone-ease-out);
+}
+
+.Toastify__slide-exit--top-center,
+.Toastify__slide-exit--top-left,
+.Toastify__slide-exit--top-right,
+.Toastify__slide-exit--bottom-center {
+  animation-name: tone-toast-out;
+  animation-duration: var(--tone-dur-exit, 120ms);
+  animation-timing-function: var(--tone-ease-exit-spatial, var(--tone-ease-exit));
 }
 
 .nut-radio,

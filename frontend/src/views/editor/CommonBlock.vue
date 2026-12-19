@@ -2,13 +2,18 @@
   <div class="form-block-wrapper">
     <div class="sticky-title-wrapper">
       <div class="common-title-row">
-        <div class="title" @click="toggleFold">
-          <p>
+        <button
+          type="button"
+          class="title tone-touch-target"
+          :aria-expanded="!isFold"
+          @click="toggleFold"
+        >
+          <span>
             {{ $t(`editorPage.subConfig.commonOptions.label`) }}
-          </p>
+          </span>
           <nut-icon v-if="!isFold" name="rect-down" size="12px"></nut-icon>
           <nut-icon v-else name="rect-right" size="12px"></nut-icon>
-        </div>
+        </button>
         <EditorCommonTips />
       </div>
     </div>
@@ -18,8 +23,9 @@
           v-for="option in quickOptions"
           :key="option.key"
           type="button"
-          class="quick-option-chip"
+          class="quick-option-chip tone-touch-target"
           :class="{ 'quick-option-chip--active': isConfigured(option.key) }"
+          :aria-pressed="isConfigured(option.key)"
           @click="toggleQuickOption(option.key)"
         >
           {{ $t(`editorPage.subConfig.commonOptions${option.localePath}.label`) }}
@@ -50,8 +56,9 @@
         </div>
         <button
           type="button"
-          class="quick-option-remove"
-          :aria-label="$t('editorPage.subConfig.pop.deleteConfirm')"
+          class="quick-option-remove tone-touch-target"
+          :aria-label="$t('editorPage.subConfig.commonOptions.remove')"
+          :title="$t('editorPage.subConfig.commonOptions.remove')"
           @click="removeQuickOption(option.key)"
         >
           <nut-icon name="mask-close" />
@@ -256,17 +263,36 @@
       }
 
       .title {
-        display: flex;
+        display: inline-flex;
         flex: 1;
         justify-content: flex-start;
         align-items: center;
         min-width: 0;
+        min-height: 32px;
+        padding: 4px 6px 4px 0;
+        margin: 0;
+        border: 0;
+        border-radius: var(--tone-radius-sm);
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
         cursor: pointer;
-        p {
+        transition: color var(--tone-dur-control) var(--tone-ease-out);
+
+        &:hover {
+          color: var(--tone-ink);
+        }
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: var(--tone-shadow-focus);
+        }
+
+        span {
           margin-right: 6px;
         }
         :deep(.nut-icon) {
-          // transform: rotate(270deg);
           font-size: 12px;
           height: 12px;
         }
@@ -321,7 +347,7 @@
   .configured-option-item {
     :deep(.nut-form-item__body__slots) {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto 22px;
+      grid-template-columns: minmax(0, 1fr) auto 32px;
       align-items: center;
       column-gap: 12px;
       width: 100%;
@@ -346,8 +372,8 @@
 
   .quick-option-remove {
     display: inline-flex;
-    width: 22px;
-    height: 22px;
+    width: 32px;
+    height: 32px;
     align-items: center;
     justify-content: center;
     justify-self: end;
@@ -355,10 +381,13 @@
     border: 0;
     border-radius: var(--tone-radius-sm);
     background: transparent;
-    color: var(--tone-ink-faint);
+    color: var(--tone-ink-muted);
     cursor: pointer;
+    transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+      color var(--tone-dur-control) var(--tone-ease-out);
 
     &:hover {
+      background: var(--tone-bg-subtle);
       color: var(--tone-danger);
     }
 
@@ -369,6 +398,23 @@
 
     :deep(.nut-icon) {
       font-size: 14px;
+    }
+  }
+
+  @media (pointer: coarse), (max-width: 767px) {
+    .configured-option-item {
+      :deep(.nut-form-item__body__slots) {
+        grid-template-columns: minmax(0, 1fr) auto 44px;
+      }
+    }
+
+    .quick-option-remove {
+      width: 44px;
+      height: 44px;
+    }
+
+    .quick-option-chip {
+      min-height: 36px;
     }
   }
 

@@ -1,84 +1,71 @@
 <template>
-  <div class="side-bar-wrapper" :class="{ 'is-expanded': isExpanded }">
+  <nav
+    class="side-bar-wrapper"
+    :class="{ 'is-expanded': isExpanded }"
+    :aria-label="t('navBar.primaryNav')"
+  >
     <div class="sidebar-content">
       <div class="menu-items">
-        <div 
-          class="menu-item" 
-          :class="{ active: activeTab === 0 }" 
-          role="button"
-          tabindex="0"
-          :aria-label="$t('tabBar.sub')"
-          :aria-current="activeTab === 0 ? 'page' : undefined"
-          @click="router.push('/subs')"
-          @keydown.enter="router.push('/subs')"
+        <button
+          v-for="item in navItems"
+          :key="item.path"
+          type="button"
+          class="menu-item tone-focus"
+          :class="{ active: activeTab === item.index }"
+          :aria-label="item.label"
+          :title="isExpanded ? undefined : item.label"
+          :aria-current="activeTab === item.index ? 'page' : undefined"
+          @click="router.push(item.path)"
         >
-          <nut-icon name="link" size="22px" />
-          <span class="label" v-show="isExpanded">{{ $t('tabBar.sub') }}</span>
-        </div>
-
-        <div 
-          class="menu-item" 
-          :class="{ active: activeTab === 1 }" 
-          role="button"
-          tabindex="0"
-          :aria-label="$t('tabBar.tools')"
-          :aria-current="activeTab === 1 ? 'page' : undefined"
-          @click="router.push('/tools')"
-          @keydown.enter="router.push('/tools')"
-        >
-          <div class="icon-container">
-            <font-awesome-icon class="menu-icon" icon="fa-solid fa-toolbox" />
-          </div>
-          <span class="label" v-show="isExpanded">{{ $t('tabBar.tools') }}</span>
-        </div>
-
-        <div
-          class="menu-item"
-          :class="{ active: activeTab === 2 }"
-          role="button"
-          tabindex="0"
-          :aria-label="$t('tabBar.my')"
-          :aria-current="activeTab === 2 ? 'page' : undefined"
-          @click="router.push('/my')"
-          @keydown.enter="router.push('/my')"
-        >
-          <div class="icon-container">
-            <nut-icon name="setting" size="22px" />
-          </div>
-          <span class="label" v-show="isExpanded">{{ $t('tabBar.my') }}</span>
-        </div>
+          <span class="icon-container" aria-hidden="true">
+            <font-awesome-icon
+              v-if="item.faIcon"
+              class="menu-icon"
+              :icon="item.faIcon"
+            />
+            <nut-icon v-else :name="item.nutIcon" size="22px" />
+          </span>
+          <span v-show="isExpanded" class="label">{{ item.label }}</span>
+        </button>
       </div>
     </div>
-  </div>
+  </nav>
 </template>
 
 <script lang="ts" setup>
-import { useSystemStore } from "@/store/system";
-import { SIDEBAR_EXPANDED_BREAKPOINT } from "@/store/system";
-import { storeToRefs } from 'pinia';
-import { ref, computed, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { useWindowSize } from '@vueuse/core';
+import { useSystemStore, SIDEBAR_EXPANDED_BREAKPOINT } from "@/store/system";
+import { storeToRefs } from "pinia";
+import { ref, computed, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRoute, useRouter } from "vue-router";
+import { useWindowSize } from "@vueuse/core";
 
+const { t } = useI18n();
 const route = useRoute();
 const router = useRouter();
-const routeList = ['/subs', '/tools', '/my'];
+const routeList = ["/subs", "/tools", "/my"];
 const activeTab = ref(routeList.indexOf(route.path));
+
+const navItems = computed(() => [
+  { index: 0, path: "/subs", label: t("tabBar.sub"), nutIcon: "link" },
+  { index: 1, path: "/tools", label: t("tabBar.tools"), faIcon: "fa-solid fa-toolbox" },
+  { index: 2, path: "/my", label: t("tabBar.my"), nutIcon: "setting" },
+]);
 
 watch(
   () => route.path,
   (newPath) => {
     let matchedIndex = routeList.indexOf(newPath);
     if (matchedIndex === -1) {
-      if (newPath.includes('/subs')) matchedIndex = 0;
-      else if (newPath.includes('/tools')) matchedIndex = 1;
-      else if (newPath.includes('/my')) matchedIndex = 2;
+      if (newPath.includes("/subs")) matchedIndex = 0;
+      else if (newPath.includes("/tools")) matchedIndex = 1;
+      else if (newPath.includes("/my")) matchedIndex = 2;
     }
     if (matchedIndex !== -1) {
       activeTab.value = matchedIndex;
     }
   },
-  { immediate: true }
+  { immediate: true },
 );
 
 const { width: windowWidth } = useWindowSize();
@@ -88,14 +75,12 @@ const isExpanded = computed(() => {
 });
 
 const systemStore = useSystemStore();
-
 const { navBarHeight } = storeToRefs(systemStore);
-
 </script>
 
 <style lang="scss" scoped>
 .side-bar-wrapper {
-  display: none; // Hidden by default, shown on medium+ screens
+  display: none; // Hidden on mobile, shown on medium+ screens
 
   @media screen and (min-width: 768px) {
     display: flex;
@@ -105,11 +90,11 @@ const { navBarHeight } = storeToRefs(systemStore);
     top: calc(v-bind(navBarHeight) + 16px);
     width: 60px;
     padding: 8px;
-    transition: width var(--tone-dur-surface) var(--tone-ease-out);
+    box-sizing: border-box;
     z-index: var(--tone-z-dock);
 
     border-radius: var(--tone-radius-lg);
-    background: var(--tone-bg-surface);
+    background-color: var(--tone-bg-surface);
     border: 1px solid var(--tone-border);
     box-shadow: var(--tone-shadow-xs);
 
@@ -142,10 +127,19 @@ const { navBarHeight } = storeToRefs(systemStore);
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
+    gap: 0;
     color: var(--tone-ink-muted);
     width: 100%;
+    min-width: 44px;
+    min-height: 44px;
     padding: 11px 14px;
+    border: 0;
+    margin: 0;
+    box-sizing: border-box;
     border-radius: var(--tone-radius-md);
+    background-color: transparent;
+    box-shadow: none;
+    text-align: left;
     transition: color var(--tone-dur-control) var(--tone-ease-out),
       background-color var(--tone-dur-control) var(--tone-ease-out),
       transform var(--tone-dur-press-in) var(--tone-ease-out);
@@ -156,27 +150,33 @@ const { navBarHeight } = storeToRefs(systemStore);
 
     &.active {
       color: var(--tone-ink);
-      background: var(--tone-bg-subtle);
+      background-color: var(--tone-bg-subtle);
     }
 
-    &:hover:not(.active) {
-      color: var(--tone-ink);
-      background: var(--tone-bg-subtle);
+    @media (hover: hover) {
+      &:hover:not(.active) {
+        color: var(--tone-ink);
+        background-color: var(--tone-bg-subtle);
+      }
     }
 
     &:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
       box-shadow: var(--tone-shadow-focus);
     }
 
     .icon-container {
       position: relative;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
     }
 
-    // 与 nut-icon（20px）保持同样的占位，折叠成纯图标时不留空缺
+    // 与 nut-icon（22px）保持同样的占位，折叠成纯图标时不留空缺
     .menu-icon {
       width: 20px;
       height: 20px;
@@ -201,16 +201,6 @@ const { navBarHeight } = storeToRefs(systemStore);
       padding: 11px 0;
       justify-content: center;
     }
-  }
-
-  .nut-badge__content.is-dot {
-    position: absolute;
-    top: -2px;
-    right: -2px;
-    width: 8px;
-    height: 8px;
-    border-radius: var(--tone-radius-pill);
-    background: var(--tone-danger);
   }
 }
 </style>

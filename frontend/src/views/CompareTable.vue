@@ -1,13 +1,32 @@
 <template>
   <Teleport to="#app">
-    <div class="compare-page-wrapper">
+    <div
+      class="compare-page-wrapper"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="$t('comparePage.title')"
+    >
       <header class="compare-page-header preview-popup-header">
         <div class="btn-groups preview-leading">
-          <button type="button" class="btn close" @click="clickClose">
-            <font-awesome-icon icon="fa-solid fa-xmark" />
+          <button
+            ref="closeBtnRef"
+            type="button"
+            class="btn close tone-touch-target"
+            :aria-label="$t('comparePage.actions.close')"
+            :title="$t('comparePage.actions.close')"
+            @click="clickClose"
+          >
+            <font-awesome-icon icon="fa-solid fa-xmark" aria-hidden="true" />
           </button>
-          <button v-if="showRefresh" type="button" class="btn refresh" @click="emit('refresh')">
-            <font-awesome-icon icon="fa-solid fa-arrows-rotate" />
+          <button
+            v-if="showRefresh"
+            type="button"
+            class="btn refresh tone-touch-target"
+            :aria-label="$t('comparePage.actions.refresh')"
+            :title="$t('comparePage.actions.refresh')"
+            @click="emit('refresh')"
+          >
+            <font-awesome-icon icon="fa-solid fa-arrows-rotate" aria-hidden="true" />
           </button>
         </div>
         <h1 class="preview-popup-title">{{ $t(`comparePage.title`) }}</h1>
@@ -16,8 +35,18 @@
       <div class="compare-page-body">
         <div class="block-wrapper">
           <!--块标题-->
-          <div class="sticky-title-wrapperse compare-title">
-            <p>{{ $t(`comparePage.remain.title`) }}({{ remainDesc }}) <small v-if="filteredOriginalData.length > 0" @click="goToFilterRef">{{ $t(`comparePage.filter.title`) }}({{ filterDesc }})</small></p>
+          <div class="sticky-title-wrapperse compare-title tone-tabular">
+            <p>
+              <span>{{ $t(`comparePage.remain.title`) }}({{ remainDesc }})</span>
+              <button
+                v-if="filteredOriginalData.length > 0"
+                type="button"
+                class="filter-jump-btn tone-tabular"
+                @click="goToFilterRef"
+              >
+                {{ $t(`comparePage.filter.title`) }}({{ filterDesc }})
+              </button>
+            </p>
           </div>
 
           <!--指示器说明-->
@@ -103,119 +132,137 @@
             </span>
           </div>
 
-          <!--表格标题-->
-          <ul class="compare-table-head">
-            <li v-for="title in titleList" :key="title">
-              {{ $t(`comparePage.tableHead.${title}`) }}
-            </li>
-          </ul>
-
           <!--表格内容-->
           <table
-            class="compare-table-body"
+            class="tone-table compare-table-body"
             :class="{
               'compare-table-body--paired':
                 isProcessedVisible && isOriginalVisible,
             }"
           >
-            <template v-for="[processed = {}, original] in data" :key="processed.id">
-              <tr
-                v-if="isProcessedVisible"
-                class="compare-table-row processed-tr"
-                :class="{ 'processed-tr--unpaired': !hasNodeDisplayInfo(original) }"
-                @click="openNodeInfoPanel(processed)"
-              >
-                <td class="processed-item">
-                  <div class="name-wrapper">
-                    <div>
-                      <nut-tag class="type-tag">{{ processed.type }}</nut-tag
-                      >{{ processed.name }}
-                    </div>
-                    <div v-if="formatNodeEndpoint(processed)">{{ formatNodeEndpoint(processed) }}</div>
-                  </div>
-                </td>
-                <td>
-                  <span :class="processed.udp ? 'item-true' : 'item-false'">
-                    <font-awesome-icon
-                      v-if="processed.udp"
-                      icon="fa-solid fa-check"
-                    />
-                  </span>
-                </td>
-                <td>
-                  <span :class="(processed.tfo || processed['fast-open']) ? 'item-true' : 'item-false'">
-                    <font-awesome-icon
-                      v-if="(processed.tfo || processed['fast-open'])"
-                      icon="fa-solid fa-check"
-                    />
-                  </span>
-                </td>
-                <td>
-                  <span
-                    :class="
-                      processed['skip-cert-verify'] ? 'item-true' : 'item-false'
-                    "
-                    ><font-awesome-icon
-                      v-if="processed['skip-cert-verify']"
-                      icon="fa-solid fa-check"
-                  /></span>
-                </td>
-                <td>
-                  <span :class="processed.aead ? 'item-true' : 'item-false'"
-                    ><font-awesome-icon
-                      v-if="processed.aead"
-                      icon="fa-solid fa-check"
-                  /></span>
-                </td>
+            <thead class="compare-table-head">
+              <tr class="compare-table-head-row">
+                <th v-for="title in titleList" :key="title" scope="col">
+                  {{ $t(`comparePage.tableHead.${title}`) }}
+                </th>
               </tr>
-              <tr
-                v-if="isOriginalVisible && hasNodeDisplayInfo(original)"
-                class="compare-table-row original-tr"
-                @click="openNodeInfoPanel(original)"
-              >
-                <td class="original-item">
-                  <div class="name-wrapper">
-                    <div>
-                      {{ original.name }}
+            </thead>
+            <tbody>
+              <template v-for="[processed = {}, original] in data" :key="processed.id">
+                <tr
+                  v-if="isProcessedVisible"
+                  class="compare-table-row processed-tr"
+                  :class="{ 'processed-tr--unpaired': !hasNodeDisplayInfo(original) }"
+                  tabindex="0"
+                  role="button"
+                  @click="openNodeInfoPanel(processed)"
+                  @keydown.enter.prevent="openNodeInfoPanel(processed)"
+                  @keydown.space.prevent="openNodeInfoPanel(processed)"
+                >
+                  <td class="processed-item">
+                    <div class="name-wrapper">
+                      <div>
+                        <nut-tag class="type-tag">{{ processed.type }}</nut-tag
+                        >{{ processed.name }}
+                      </div>
+                      <div v-if="formatNodeEndpoint(processed)" class="endpoint-text tone-tabular">{{ formatNodeEndpoint(processed) }}</div>
                     </div>
-                    <div v-if="formatNodeEndpoint(original)">{{ formatNodeEndpoint(original) }}</div>
-                  </div>
-                </td>
-                <td>
-                  <span :class="original.udp ? 'item-true' : 'item-false'">
-                    <font-awesome-icon
-                      v-if="original.udp"
-                      icon="fa-solid fa-check"
-                    />
-                  </span>
-                </td>
-                <td>
-                  <span :class="(original.tfo || original['fast-open']) ? 'item-true' : 'item-false'">
-                    <font-awesome-icon
-                      v-if="(original.tfo || original['fast-open'])"
-                      icon="fa-solid fa-check"
-                    />
-                  </span>
-                </td>
-                <td>
-                  <span
-                    :class="
-                      original['skip-cert-verify'] ? 'item-true' : 'item-false'
-                    "
-                    ><font-awesome-icon
-                      v-if="original['skip-cert-verify']"
-                      icon="fa-solid fa-check"
-                  /></span>
-                </td>
-                <td>
-                  <span :class="original.aead ? 'item-true' : 'item-false'"
-                    ><font-awesome-icon
-                      v-if="original.aead"
-                      icon="fa-solid fa-check"
-                  /></span>
-                </td>
-              </tr>
-            </template>
+                  </td>
+                  <td>
+                    <span :class="processed.udp ? 'item-true' : 'item-false'">
+                      <font-awesome-icon
+                        v-if="processed.udp"
+                        icon="fa-solid fa-check"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </td>
+                  <td>
+                    <span :class="(processed.tfo || processed['fast-open']) ? 'item-true' : 'item-false'">
+                      <font-awesome-icon
+                        v-if="(processed.tfo || processed['fast-open'])"
+                        icon="fa-solid fa-check"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </td>
+                  <td>
+                    <span
+                      :class="
+                        processed['skip-cert-verify'] ? 'item-true' : 'item-false'
+                      "
+                      ><font-awesome-icon
+                        v-if="processed['skip-cert-verify']"
+                        icon="fa-solid fa-check"
+                        aria-hidden="true"
+                    /></span>
+                  </td>
+                  <td>
+                    <span :class="processed.aead ? 'item-true' : 'item-false'"
+                      ><font-awesome-icon
+                        v-if="processed.aead"
+                        icon="fa-solid fa-check"
+                        aria-hidden="true"
+                    /></span>
+                  </td>
+                </tr>
+                <tr
+                  v-if="isOriginalVisible && hasNodeDisplayInfo(original)"
+                  class="compare-table-row original-tr"
+                  tabindex="0"
+                  role="button"
+                  @click="openNodeInfoPanel(original)"
+                  @keydown.enter.prevent="openNodeInfoPanel(original)"
+                  @keydown.space.prevent="openNodeInfoPanel(original)"
+                >
+                  <td class="original-item">
+                    <div class="name-wrapper">
+                      <div>
+                        {{ original.name }}
+                      </div>
+                      <div v-if="formatNodeEndpoint(original)" class="endpoint-text tone-tabular">{{ formatNodeEndpoint(original) }}</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span :class="original.udp ? 'item-true' : 'item-false'">
+                      <font-awesome-icon
+                        v-if="original.udp"
+                        icon="fa-solid fa-check"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </td>
+                  <td>
+                    <span :class="(original.tfo || original['fast-open']) ? 'item-true' : 'item-false'">
+                      <font-awesome-icon
+                        v-if="(original.tfo || original['fast-open'])"
+                        icon="fa-solid fa-check"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </td>
+                  <td>
+                    <span
+                      :class="
+                        original['skip-cert-verify'] ? 'item-true' : 'item-false'
+                      "
+                      ><font-awesome-icon
+                        v-if="original['skip-cert-verify']"
+                        icon="fa-solid fa-check"
+                        aria-hidden="true"
+                    /></span>
+                  </td>
+                  <td>
+                    <span :class="original.aead ? 'item-true' : 'item-false'"
+                      ><font-awesome-icon
+                        v-if="original.aead"
+                        icon="fa-solid fa-check"
+                        aria-hidden="true"
+                    /></span>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
           </table>
         </div>
 
@@ -232,68 +279,78 @@
 
         <div ref="filterRef" class="block-wrapper" v-if="filteredOriginalData.length > 0">
           <!--块标题-->
-          <div class="sticky-title-wrapperse compare-title">
+          <div class="sticky-title-wrapperse compare-title tone-tabular">
             <p>{{ $t(`comparePage.filter.title`) }}({{ filterDesc }})</p>
           </div>
 
-          <!--表格标题-->
-          <ul class="compare-table-head filter-table-head">
-            <li v-for="title in titleList" :key="title">
-              {{ $t(`comparePage.tableHead.${title}`) }}
-            </li>
-          </ul>
-
           <!--表格内容-->
-          <table class="compare-table-body">
-            <template v-for="node in filteredOriginalData" :key="node.id">
-              <tr
-                class="compare-table-row original-tr"
-                @click="openNodeInfoPanel(node)"
-              >
-                <td class="original-item">
-                  <div class="name-wrapper">
-                    <div>
-                      <nut-tag class="type-tag">{{ node.type }} </nut-tag
-                      >{{ node.name }}
-                    </div>
-                    <div v-if="formatNodeEndpoint(node)">{{ formatNodeEndpoint(node) }}</div>
-                  </div>
-                </td>
-                <td>
-                  <span :class="node.udp ? 'item-true' : 'item-false'">
-                    <font-awesome-icon
-                      v-if="node.udp"
-                      icon="fa-solid fa-check"
-                    />
-                  </span>
-                </td>
-                <td>
-                  <span :class="node.tfo ? 'item-true' : 'item-false'">
-                    <font-awesome-icon
-                      v-if="node.tfo"
-                      icon="fa-solid fa-check"
-                    />
-                  </span>
-                </td>
-                <td>
-                  <span
-                    :class="
-                      node['skip-cert-verify'] ? 'item-true' : 'item-false'
-                    "
-                    ><font-awesome-icon
-                      v-if="node['skip-cert-verify']"
-                      icon="fa-solid fa-check"
-                  /></span>
-                </td>
-                <td>
-                  <span :class="node.aead ? 'item-true' : 'item-false'"
-                    ><font-awesome-icon
-                      v-if="node.aead"
-                      icon="fa-solid fa-check"
-                  /></span>
-                </td>
+          <table class="tone-table compare-table-body">
+            <thead class="compare-table-head filter-table-head">
+              <tr class="compare-table-head-row">
+                <th v-for="title in titleList" :key="title" scope="col">
+                  {{ $t(`comparePage.tableHead.${title}`) }}
+                </th>
               </tr>
-            </template>
+            </thead>
+            <tbody>
+              <template v-for="node in filteredOriginalData" :key="node.id">
+                <tr
+                  class="compare-table-row original-tr"
+                  tabindex="0"
+                  role="button"
+                  @click="openNodeInfoPanel(node)"
+                  @keydown.enter.prevent="openNodeInfoPanel(node)"
+                  @keydown.space.prevent="openNodeInfoPanel(node)"
+                >
+                  <td class="original-item">
+                    <div class="name-wrapper">
+                      <div>
+                        <nut-tag class="type-tag">{{ node.type }} </nut-tag
+                        >{{ node.name }}
+                      </div>
+                      <div v-if="formatNodeEndpoint(node)" class="endpoint-text tone-tabular">{{ formatNodeEndpoint(node) }}</div>
+                    </div>
+                  </td>
+                  <td>
+                    <span :class="node.udp ? 'item-true' : 'item-false'">
+                      <font-awesome-icon
+                        v-if="node.udp"
+                        icon="fa-solid fa-check"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </td>
+                  <td>
+                    <span :class="(node.tfo || node['fast-open']) ? 'item-true' : 'item-false'">
+                      <font-awesome-icon
+                        v-if="(node.tfo || node['fast-open'])"
+                        icon="fa-solid fa-check"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </td>
+                  <td>
+                    <span
+                      :class="
+                        node['skip-cert-verify'] ? 'item-true' : 'item-false'
+                      "
+                      ><font-awesome-icon
+                        v-if="node['skip-cert-verify']"
+                        icon="fa-solid fa-check"
+                        aria-hidden="true"
+                    /></span>
+                  </td>
+                  <td>
+                    <span :class="node.aead ? 'item-true' : 'item-false'"
+                      ><font-awesome-icon
+                        v-if="node.aead"
+                        icon="fa-solid fa-check"
+                        aria-hidden="true"
+                    /></span>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
           </table>
         </div>
       </div>
@@ -319,7 +376,7 @@
   import PreviewNodeNamesDialog from '@/components/PreviewNodeNamesDialog.vue';
   import { useSubsStore } from '@/store/subs';
   import { extractPreviewNodeInfos, PreviewNodeNameSide } from '@/utils/previewNodeNames';
-  import { computed, ref, toRaw, watch } from 'vue';
+  import { computed, nextTick, onBeforeUnmount, onMounted, ref, toRaw, watch } from 'vue';
 
   const subsStore = useSubsStore();
   const props = defineProps<{
@@ -335,6 +392,8 @@
   const emit = defineEmits(['closeCompare', 'refresh']);
 
   const filterRef = ref(null);
+  const closeBtnRef = ref<HTMLButtonElement | null>(null);
+  let previouslyFocusedEl: HTMLElement | null = null;
   const isOriginalVisible = ref(false);
   const isProcessedVisible = ref(true);
 
@@ -513,6 +572,31 @@
     nodeInfoIsVisible.value = true;
     nodeInfoPanelKey.value += 1;
   };
+
+  const handleKeydown = (event: KeyboardEvent) => {
+    if (
+      event.key === 'Escape' &&
+      !event.defaultPrevented &&
+      !nodeInfoIsVisible.value &&
+      !nodeNamesDialogVisible.value
+    ) {
+      event.preventDefault();
+      clickClose();
+    }
+  };
+
+  onMounted(() => {
+    previouslyFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    window.addEventListener('keydown', handleKeydown);
+    nextTick(() => {
+      closeBtnRef.value?.focus();
+    });
+  });
+
+  onBeforeUnmount(() => {
+    window.removeEventListener('keydown', handleKeydown);
+    previouslyFocusedEl?.focus?.();
+  });
 </script>
 
 <style lang="scss" scoped>
@@ -556,16 +640,39 @@
   }
 
   .compare-table-body {
+    display: block;
     width: 100%;
 
+    thead,
+    tbody {
+      display: block;
+      width: 100%;
+    }
+
+    th,
+    td {
+      border-bottom: none;
+      padding: 0;
+    }
+
+    tbody tr:hover td {
+      background-color: transparent;
+    }
+
     .compare-table-row {
-      padding-top: 16px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--tone-border);
+      padding-top: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--tone-border-subtle);
       transition: background-color var(--tone-dur-control) var(--tone-ease-out);
 
       &:hover {
-        background: var(--tone-bg-subtle);
+        background: var(--tone-bg-hover, var(--tone-bg-subtle));
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: inset 0 0 0 2px var(--tone-accent, var(--tone-primary));
+        background: var(--tone-bg-hover, var(--tone-bg-subtle));
       }
     }
 
@@ -576,8 +683,8 @@
       }
 
       .processed-tr--unpaired {
-        padding-bottom: 16px;
-        border-bottom: 1px solid var(--tone-border);
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--tone-border-subtle);
       }
 
       .original-tr {
@@ -590,27 +697,31 @@
     padding: 0 var(--safe-area-side);
     width: 100%;
     cursor: pointer;
+    box-sizing: border-box;
   }
 
-  .compare-table-head {
+  .compare-table-head-row {
     padding: 10px var(--safe-area-side);
+    width: 100%;
+    box-sizing: border-box;
   }
 
-  .compare-table-head,
+  .compare-table-head-row,
   .compare-table-row {
     margin: 0;
     display: grid;
     grid-template-columns: 46% 1fr 1fr 1fr 1fr;
 
-    li,
+    th,
     td {
       display: flex;
       justify-content: center;
       align-items: center;
       min-width: 0;
+      background: transparent;
     }
 
-    li:first-child,
+    th:first-child,
     td:first-child {
       justify-content: start;
     }
@@ -622,12 +733,16 @@
     top: calc(var(--compare-header-offset) + 62px);
     border-bottom: 1px solid var(--tone-border);
     font-weight: 600;
-    background: var(--tone-bg);
-    color: var(--tone-ink-muted);
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink-secondary);
 
     &.filter-table-head {
       top: calc(var(--compare-header-offset) + 28px);
     }
+  }
+
+  .endpoint-text {
+    color: var(--tone-ink-muted);
   }
 
   .processed-item,
@@ -640,11 +755,11 @@
     &::before {
       content: '';
       display: block;
-      width: 6px;
-      height: 6px;
-      border-radius: var(--tone-radius-pill);
+      width: 2px;
+      height: 14px;
+      border-radius: 1px;
       margin-right: 10px;
-      background: var(--tone-ink);
+      background: var(--tone-ink-muted);
       flex-shrink: 0;
     }
   }
@@ -666,8 +781,8 @@
     display: inline-flex;
     align-items: center;
     width: auto;
-    padding: 4px 10px;
-    border: none;
+    padding: 5px 10px;
+    border: 1px solid transparent;
     border-radius: var(--tone-radius-pill);
     background: transparent;
     color: var(--tone-ink-muted);
@@ -675,24 +790,43 @@
     line-height: 1;
     cursor: pointer;
     flex-shrink: 0;
+    transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+      border-color var(--tone-dur-control) var(--tone-ease-out),
+      color var(--tone-dur-control) var(--tone-ease-out);
 
     &.is-active {
       background: var(--tone-bg-subtle);
-      box-shadow: var(--tone-shadow-border);
+      border-color: var(--tone-border-control);
     }
 
     &.is-inactive {
-      opacity: 0.45;
+      color: var(--tone-ink-muted);
+      background: transparent;
+      border-color: var(--tone-border);
+
+      &::before {
+        background: var(--tone-border-control);
+      }
     }
 
     &.is-disabled {
-      opacity: 0.25;
+      color: var(--tone-ink-disabled);
+      background: var(--tone-bg-disabled, transparent);
+      border-color: var(--tone-border-subtle);
       cursor: not-allowed;
       box-shadow: none;
+
+      &::before {
+        background: var(--tone-ink-disabled);
+      }
     }
 
     &.original-item.is-active {
       color: var(--tone-ink);
+
+      &::before {
+        background: var(--tone-ink);
+      }
     }
 
     &.processed-item.is-active {
@@ -710,7 +844,7 @@
     align-items: center;
     gap: 4px;
     min-width: 0;
-    padding: 2px 6px;
+    padding: 4px 8px;
     border: none;
     border-radius: var(--tone-radius-sm);
     background: none;
@@ -720,8 +854,10 @@
     font-size: var(--tone-text-xs);
     line-height: 1;
     white-space: nowrap;
+    transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+      color var(--tone-dur-control) var(--tone-ease-out);
 
-    &:hover {
+    &:hover:not(.is-disabled) {
       color: var(--tone-ink);
       background: var(--tone-bg-subtle);
     }
@@ -732,7 +868,7 @@
     }
 
     &.is-disabled {
-      opacity: 0.25;
+      color: var(--tone-ink-disabled);
       cursor: not-allowed;
     }
 
@@ -758,10 +894,32 @@
       margin-top: 0;
       top: var(--compare-header-offset);
       background: var(--tone-bg);
-      small {
+      p {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .filter-jump-btn {
+        border: 0;
+        padding: 2px 4px;
+        border-radius: var(--tone-radius-sm);
+        background: transparent;
+        color: var(--tone-ink-secondary);
+        font: inherit;
+        font-size: var(--tone-text-xs);
         cursor: pointer;
         text-decoration: underline;
         text-underline-offset: 2px;
+
+        &:hover {
+          color: var(--tone-ink);
+        }
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: var(--tone-shadow-focus);
+        }
       }
     }
 
@@ -924,6 +1082,14 @@
       width: 14px;
       height: 14px;
       font-size: 14px;
+    }
+  }
+
+  @media (pointer: coarse), (max-width: 767px) {
+    .compare-page-header .preview-leading button,
+    .compare-page-header .preview-trailing button {
+      width: 44px;
+      height: 44px;
     }
   }
 

@@ -78,12 +78,13 @@ const changeVariables = (newMode: CustomTheme) => {
     });
   }
 
-  // 切换浏览器窗口 / 状态栏颜色
+  // 切换浏览器窗口 / 状态栏颜色（对齐 Tone UI v1.3 Radix Sand / Warm Dark）
   const themeColorMeta = document.getElementById('theme__color');
   const rawStatusColor = activeTheme.colors['status-bar-background-color'];
+  const computedToneBg = getComputedStyle(rootEl).getPropertyValue('--tone-bg').trim();
   const resolvedThemeColor = rawStatusColor && !rawStatusColor.startsWith('var(')
     ? rawStatusColor
-    : (isDark ? '#0a0a0b' : '#ffffff');
+    : (computedToneBg || (isDark ? '#111110' : '#fafaf9'));
   themeColorMeta?.setAttribute('content', resolvedThemeColor);
   document.body.style.backgroundColor = activeTheme.colors['background-color'] || 'var(--tone-bg)';
 };

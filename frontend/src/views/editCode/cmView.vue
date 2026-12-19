@@ -3,31 +3,97 @@
     <div
       class="cm-img-button"
       :class="{ 'nodark-imgbutton': !isDarkModeEnabled }"
+      role="toolbar"
     >
-      <div v-if="openPanel">
-        <button @click="hiCode"><img :src="jsimg" /></button>
-        <button @click="undoCode"><img :src="undoimg" /></button>
-        <button @click="redoCode"><img :src="redoimg" /></button>
-        <button v-if="isJS" @click="formatCode"><img :src="format" /></button>
-        <button @click="searchs"><img :src="searchimg" /></button>
-        <button @click="copyText"><img :src="copyimg" /></button>
-        <button @click="delAllCode"><img :src="del" /></button>
-        <button @click="pasteNav"><img :src="paste" /></button>
+      <div v-if="openPanel" class="cm-toolbar-group">
+        <button
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.toggleHighlight')"
+          :title="t('codeEditor.toolbar.toggleHighlight')"
+          :aria-pressed="isJS"
+          @click="hiCode"
+        >
+          <img :src="jsimg" alt="" />
+        </button>
+        <button
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.undo')"
+          :title="t('codeEditor.toolbar.undo')"
+          @click="undoCode"
+        >
+          <img :src="undoimg" alt="" />
+        </button>
+        <button
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.redo')"
+          :title="t('codeEditor.toolbar.redo')"
+          @click="redoCode"
+        >
+          <img :src="redoimg" alt="" />
+        </button>
+        <button
+          v-if="isJS"
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.format')"
+          :title="t('codeEditor.toolbar.format')"
+          @click="formatCode"
+        >
+          <img :src="format" alt="" />
+        </button>
+        <button
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.search')"
+          :title="t('codeEditor.toolbar.search')"
+          @click="searchs"
+        >
+          <img :src="searchimg" alt="" />
+        </button>
+        <button
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.copy')"
+          :title="t('codeEditor.toolbar.copy')"
+          @click="copyText"
+        >
+          <img :src="copyimg" alt="" />
+        </button>
+        <button
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.clear')"
+          :title="t('codeEditor.toolbar.clear')"
+          @click="delAllCode"
+        >
+          <img :src="del" alt="" />
+        </button>
+        <button
+          type="button"
+          class="cm-toolbar-btn tone-touch-target"
+          :aria-label="t('codeEditor.toolbar.paste')"
+          :title="t('codeEditor.toolbar.paste')"
+          @click="pasteNav"
+        >
+          <img :src="paste" alt="" />
+        </button>
       </div>
-      <span
-        v-else
-        style="
-          opacity: 0.9;
-          font-size: 12px;
-          padding-left: 10px;
-          line-height: 14px;
-          height: 22px;
-          color: var(--second-text-color);
-        "
-      >
-        {{ Length }} &nbsp;
+      <span v-else class="cm-doc-length tone-tabular">
+        {{ Length }}
       </span>
-      <button @click="setPanel"><img :src="more" /></button>
+      <button
+        type="button"
+        class="cm-toolbar-btn tone-touch-target"
+        :aria-label="t('codeEditor.toolbar.toggleToolbar')"
+        :title="t('codeEditor.toolbar.toggleToolbar')"
+        :aria-expanded="openPanel"
+        @click="setPanel"
+      >
+        <img :src="more" alt="" />
+      </button>
     </div>
 
     <div ref="viewRef" style="width: 100%; font-size: 12px" />
@@ -39,7 +105,8 @@
 import { darkCode } from "./dark.js";
 import { lightCode } from "./light.js";
 import { javascript } from "@codemirror/lang-javascript";
-import { ref, onMounted, watch, watchEffect } from "vue";
+import { ref, onBeforeUnmount, onMounted, watch, watchEffect } from "vue";
+import { useI18n } from "vue-i18n";
 
 import {
   highlightSelectionMatches,
@@ -81,6 +148,7 @@ import { useSettingsStore } from "@/store/settings";
 import { useCodeStore } from "@/store/codeStore";
 import { storeToRefs } from "pinia";
 import { useAppNotifyStore } from "@/store/appNotify";
+const { t } = useI18n();
 const { toClipboard } = useV3Clipboard();
 const { showNotify } = useAppNotifyStore();
 
@@ -212,11 +280,16 @@ const updateDarkModeStatus = () => {
   ).matches;
 };
 
+let darkModeMediaQuery = null;
 updateDarkModeStatus();
 if (theme.value.auto === true) {
-  const darkModeMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+  darkModeMediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
   darkModeMediaQuery.addEventListener("change", updateDarkModeStatus);
 }
+onBeforeUnmount(() => {
+  darkModeMediaQuery?.removeEventListener("change", updateDarkModeStatus);
+  view?.destroy?.();
+});
 watchEffect(() => {
   if (theme.value.auto === false) {
     if (/^mocha$|light/.test(theme.value.name)) {
@@ -375,54 +448,110 @@ const pasteNav = async () => {
 
 .cm-img-button {
   display: flex;
-  padding-top: 9px;
-  z-index: 10;
-  height: 33px;
-  width: 100%;
+  align-items: center;
   justify-content: flex-end;
+  gap: 2px;
+  padding: 4px 6px;
+  z-index: 10;
+  min-height: 40px;
+  width: 100%;
+  box-sizing: border-box;
+
+  .cm-toolbar-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+
   img {
     width: 16px;
     height: 16px;
-  }
-  button {
-    cursor: pointer;
+    display: block;
   }
 }
 
-.cm-img-button button {
-  height: 16px;
-  background-repeat: no-repeat;
-  border: none;
-  background: none;
+.cm-doc-length {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: var(--tone-text-xs);
+  line-height: 1.4;
+  color: var(--tone-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-img-button .cm-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
   padding: 0;
   margin: 0;
-  width: 33px;
-  transition: transform var(--tone-dur-control) var(--tone-ease-out);
+  border: none;
+  border-radius: var(--tone-radius-sm);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    transform var(--tone-dur-control) var(--tone-ease-out);
+
+  &:hover {
+    background: var(--tone-bg-subtle);
+  }
+
+  &:active {
+    transform: scale(var(--tone-press-scale-icon));
+  }
 
   &:focus-visible {
     outline: none;
     box-shadow: var(--tone-shadow-focus);
   }
 }
+
+@media (pointer: coarse), (max-width: 767px) {
+  .cm-img-button {
+    min-height: 48px;
+  }
+
+  .cm-img-button .cm-toolbar-btn {
+    min-width: 44px;
+    height: 44px;
+  }
+}
+
 .cimg-button {
-  height: 16px;
+  min-height: 32px;
   font-size: var(--tone-text-xs);
   background-repeat: no-repeat;
   border: none;
+  border-radius: var(--tone-radius-sm);
   background: none;
-  padding: 0;
-  margin: 0;
-  margin-left: 10px;
-  margin-top: 8px;
+  padding: 4px 8px;
+  margin: 4px 0 4px 6px;
   color: var(--tone-ink-muted);
   cursor: pointer;
-}
-.cm-img-button button:hover {
-  transform: scale(0.95);
-}
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    color var(--tone-dur-control) var(--tone-ease-out);
 
-.cm-img-button button:active {
-  transform: scale(var(--tone-press-scale-icon));
+  &:hover:not(:disabled) {
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+  }
+
+  &:disabled {
+    color: var(--tone-ink-disabled);
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
 }
 
 .cm-button {
@@ -481,7 +610,7 @@ const pasteNav = async () => {
   font-size: var(--tone-text-xs) !important;
 }
 
-.nodark-imgbutton {
+.nodark-imgbutton img {
   filter: invert(1);
 }
 

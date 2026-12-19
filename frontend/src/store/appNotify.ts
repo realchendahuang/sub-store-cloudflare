@@ -1,6 +1,6 @@
 import { defineStore } from "pinia";
 import { toast } from "vue3-toastify";
-import "vue3-toastify/dist/index.css";
+import i18n from "@/locales";
 
 const formatNotifyText = (value: unknown) => {
   if (typeof value === "string") {
@@ -39,33 +39,37 @@ export const useAppNotifyStore = defineStore("appNotify", {
     showNotify(settings: NotifySettings) {
       const { title, content, type, duration } = settings;
       const notifyType = type || "primary";
-      const fallbackTitle = notifyType === "danger" ? "操作失败" : "通知";
+      const fallbackTitle = notifyType === "danger"
+        ? i18n.global.t("globalNotify.errorTitle")
+        : i18n.global.t("globalNotify.defaultTitle");
       const safeTitle = formatNotifyText(title) || fallbackTitle;
       const safeContent = formatNotifyText(content);
       let html = `<strong>${formatNotifyHtml(safeTitle)}</strong>`;
       if (safeContent) {
-        html += `<br/>${formatNotifyHtml(safeContent)}`;
+        html += `<br/><span>${formatNotifyHtml(safeContent)}</span>`;
       }
-      // primary，success ，danger，warning
-      // info, success, warning, error, default
+      // primary, success, danger, warning -> info, success, error, warning
       const types = {
         primary: "INFO",
         success: "SUCCESS",
         danger: "ERROR",
         warning: "WARNING",
       };
+      const isDark = document.documentElement.classList.contains("dark")
+        || document.documentElement.getAttribute("data-tone-mode") === "dark";
       toast(html, {
-        theme: "colored",
+        theme: isDark ? "dark" : "light",
         type: toast.TYPE[types[notifyType] || "DEFAULT"],
         position: "top-center",
         transition: "slide",
+        hideProgressBar: true,
         dangerouslyHTMLString: true,
         closeButton: true,
         pauseOnHover: true,
         pauseOnFocusLoss: true,
         closeOnClick: false,
         autoClose: duration || 2500,
-        style: { zIndex: 65535, paddingTop: this.navBartop + "px" },
+        style: this.navBartop ? { marginTop: `${this.navBartop}px` } : undefined,
       });
     },
   },

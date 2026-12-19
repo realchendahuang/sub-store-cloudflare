@@ -1,7 +1,7 @@
 <template>
   <button
     type="button"
-    class="editor-grouping-tips-button tone-focus"
+    class="editor-grouping-tips-button tone-focus tone-touch-target"
     :aria-label="t('editorPage.groupingTips.open')"
     :title="t('editorPage.groupingTips.open')"
     @click.stop="openTips"

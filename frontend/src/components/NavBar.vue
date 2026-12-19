@@ -1,140 +1,161 @@
 <template>
-  <div
-    class="nav-bar-wrapper"
-  >
-    <nav>
-      <nut-navbar
-        @on-click-back="back"
-        :title="currentTitle"
+  <header class="nav-bar-wrapper">
+    <div
+      class="nav-bar tone-glass-bar"
+      :class="{ 'nav-bar--searching': isListSearchActive }"
+    >
+      <div class="nav-bar__left">
+        <button
+          v-if="isNeedBack"
+          type="button"
+          class="nav-icon-button nav-leading-button icon-back tone-focus tone-touch-target"
+          :aria-label="t('navBar.actions.back')"
+          :title="t('navBar.actions.back')"
+          @click="back"
+        >
+          <font-awesome-icon
+            class="icon"
+            icon="fa-solid fa-arrow-left"
+            aria-hidden="true"
+          />
+        </button>
+
+        <button
+          v-if="showRefreshButton"
+          type="button"
+          class="nav-icon-button navBar-left-icon navBar-left-icon--refresh tone-focus tone-touch-target"
+          :aria-label="t('navBar.actions.refresh')"
+          :title="t('navBar.actions.refresh')"
+          @click="refresh"
+        >
+          <font-awesome-icon
+            class="icon fa-arrow-rotate-right"
+            icon="fa-solid fa-arrow-rotate-right"
+            aria-hidden="true"
+          />
+        </button>
+
+        <button
+          v-if="showSearchButton"
+          ref="searchTriggerRef"
+          type="button"
+          class="nav-icon-button navBar-left-icon navBar-left-icon--search tone-focus tone-touch-target"
+          :class="{ 'is-active': isListSearchActive || listSearchStore.hasQuery }"
+          :aria-label="t('navBar.listSearch.open')"
+          :title="searchButtonTitle"
+          :aria-expanded="isListSearchActive"
+          aria-keyshortcuts="Meta+K Control+K"
+          @click="toggleListSearch"
+        >
+          <font-awesome-icon
+            class="icon"
+            icon="fa-solid fa-magnifying-glass"
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+
+      <div
+        v-if="isListSearchActive"
+        class="nav-search-field"
+        @keydown.esc="handleSearchEscape"
       >
-        <template #left>
-          <button
-            v-if="isNeedBack"
-            type="button"
-            class="nav-leading-button icon-back"
-            :aria-label="t('navBar.actions.back')"
-            :title="t('navBar.actions.back')"
-            @click.stop="back"
-          >
+        <font-awesome-icon
+          class="nav-search-leading-icon"
+          icon="fa-solid fa-magnifying-glass"
+          aria-hidden="true"
+        />
+        <input
+          ref="searchInputRef"
+          v-model="listSearchQuery"
+          class="nav-search-input tone-focus"
+          type="search"
+          :placeholder="t('navBar.listSearch.placeholder')"
+          :aria-label="t('navBar.listSearch.placeholder')"
+        />
+        <button
+          type="button"
+          class="nav-search-clear tone-focus tone-touch-target"
+          :aria-label="listSearchQuery ? t('navBar.listSearch.clear') : t('navBar.listSearch.close')"
+          :title="listSearchQuery ? t('navBar.listSearch.clear') : t('navBar.listSearch.close')"
+          @click="handleSearchCloseButton"
+        >
+          <font-awesome-icon icon="fa-solid fa-circle-xmark" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div v-else class="nav-bar__title">
+        <h1 v-if="currentTitle && !isNotFoundRoute" class="title">
+          {{ currentTitle }}
+        </h1>
+        <span v-else-if="currentTitle" class="title">
+          {{ currentTitle }}
+        </span>
+      </div>
+
+      <div class="nav-bar__right">
+        <button
+          v-if="showAddButton"
+          type="button"
+          class="nav-bar-cta navBar-left-icon--add tone-focus tone-touch-target"
+          :aria-label="t('navBar.actions.add')"
+          :title="t('navBar.actions.add')"
+          @click="add(route)"
+        >
+          <span class="nav-bar-cta__surface">
             <font-awesome-icon
-              class="icon-back-icon"
-              icon="fa-solid fa-arrow-left"
+              class="nav-bar-cta__icon"
+              icon="fa-solid fa-plus"
+              aria-hidden="true"
             />
-          </button>
-          <div v-else :class="leftIconClass" @click.stop="back"></div>
-          <div class="icon-group">
-            <button
-              v-if="showRefreshButton"
-              type="button"
-              @click.stop="refresh"
-              class="navBar-left-icon navBar-left-icon--refresh"
-              :style="{ left: navLeftButtonLeft.refresh }"
-              :aria-label="t('navBar.actions.refresh')"
-              :title="t('navBar.actions.refresh')"
-            >
-              <font-awesome-icon
-                class="icon fa-arrow-rotate-right"
-                icon="fa-solid fa-arrow-rotate-right"
-              />
-            </button>
-            <button
-              v-if="showAddButton"
-              type="button"
-              @click.stop="add(route)"
-              class="navBar-left-icon navBar-left-icon--add"
-              :style="{ left: navLeftButtonLeft.add }"
-              :aria-label="t('navBar.actions.add')"
-              :title="t('navBar.actions.add')"
-            >
-              <font-awesome-icon
-                class="icon fa-plus"
-                icon="fa-solid fa-plus"
-              />
-            </button>
-            <button
-              v-if="showSearchButton"
-              type="button"
-              @click.stop="openListSearch"
-              class="navBar-left-icon navBar-left-icon--search"
-              :class="{ 'is-active': isListSearchActive || listSearchStore.hasQuery }"
-              :style="{ left: navLeftButtonLeft.search }"
-              :aria-label="t('navBar.listSearch.open')"
-              :title="t('navBar.listSearch.open')"
-            >
-              <font-awesome-icon
-                class="icon"
-                icon="fa-solid fa-magnifying-glass"
-              />
-            </button>
-          </div>
-          <div
-            v-if="isListSearchActive"
-            class="nav-search-field"
-            @click.stop
-          >
-            <input
-              ref="searchInputRef"
-              v-model="listSearchQuery"
-              class="nav-search-input tone-focus"
-              type="search"
-              :placeholder="t('navBar.listSearch.placeholder')"
-              :aria-label="t('navBar.listSearch.placeholder')"
-              @keydown.esc="if (!$event.isComposing) { $event.stopPropagation(); $event.preventDefault(); closeListSearch(); }"
-            />
-            <button
-              type="button"
-              class="nav-search-clear"
-              :aria-label="listSearchQuery ? t('navBar.listSearch.clear') : t('navBar.listSearch.close')"
-              :title="listSearchQuery ? t('navBar.listSearch.clear') : t('navBar.listSearch.close')"
-              @click.stop="handleSearchCloseButton"
-            >
-              <font-awesome-icon icon="fa-solid fa-circle-xmark" />
-            </button>
-          </div>
-        </template>
-      </nut-navbar>
-    </nav>
-  </div>
+            <span class="nav-bar-cta__label">{{ t("navBar.actions.add") }}</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRoute, useRouter } from "vue-router";
-import { useGlobalStore } from "@/store/global";
+import { useRoute, useRouter, type RouteLocationNormalizedLoaded } from "vue-router";
 import { useSystemStore } from "@/store/system";
-import { useSettingsStore } from '@/store/settings';
+import { useSettingsStore } from "@/store/settings";
 import { storeToRefs } from "pinia";
 import { initStores } from "@/utils/initApp";
-import { useMethodStore } from '@/store/methodStore';
+import { useMethodStore } from "@/store/methodStore";
 import { useAppNotifyStore } from "@/store/appNotify";
 import { useListSearchStore } from "@/store/listSearch";
-import i18n from "@/locales";
 
-const { t:i18n_global } = i18n.global;
 const { showNotify } = useAppNotifyStore();
 const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
-const methodStore = useMethodStore()
-const globalStore = useGlobalStore();
+const methodStore = useMethodStore();
 const systemStore = useSystemStore();
 const settingsStore = useSettingsStore();
 const listSearchStore = useListSearchStore();
 const { appearanceSetting } = storeToRefs(settingsStore);
 
-onMounted(() => {
-  systemStore.initSystemState();
+const { navBarHeight, navBartop } = storeToRefs(systemStore);
+const searchInputRef = ref<HTMLInputElement | null>(null);
+const searchTriggerRef = ref<HTMLButtonElement | null>(null);
+
+const isApplePlatform = computed(() => {
+  if (typeof navigator === "undefined") return false;
+  return /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
 });
 
-const { navBarHeight, navBartop, navActionOffset } = storeToRefs(systemStore);
-const searchInputRef = ref<HTMLInputElement | null>(null);
+const searchShortcutLabel = computed(() => (isApplePlatform.value ? "⌘K" : "Ctrl+K"));
+const searchButtonTitle = computed(() => `${t("navBar.listSearch.open")} (${searchShortcutLabel.value})`);
 
 const isNeedBack = computed(() => {
   return route.meta.needNavBack ?? false;
 });
-const leftIconClass = computed(() => {
-  return isNeedBack.value ? "icon-back" : "icon-home";
+
+const isNotFoundRoute = computed(() => {
+  return route.meta.title === "notFound";
 });
 
 const currentTitle = computed(() => {
@@ -154,49 +175,31 @@ const currentTitle = computed(() => {
   const metaTitle = route.meta.title;
   return metaTitle ? t(`navBar.pagesTitle.${metaTitle}`) : undefined;
 });
+
 const showRefreshButton = computed(() => {
   return !isNeedBack.value && !appearanceSetting.value.showFloatingRefreshButton;
 });
+
 const showAddButton = computed(() => {
   return ["/subs"].includes(route.path)
     && !appearanceSetting.value.showFloatingAddButton;
 });
+
 const showSearchButton = computed(() => {
   return Boolean(route.meta.supportsListSearch);
 });
+
 const isListSearchActive = computed(() => {
   return showSearchButton.value
     && listSearchStore.isSearchOpen
     && listSearchStore.activeRoutePath === route.path;
 });
+
 const listSearchQuery = computed({
   get: () => listSearchStore.query,
   set: (value: string) => {
     listSearchStore.setQuery(value);
   },
-});
-const navLeftButtonLeft = computed<Record<string, string>>(() => {
-  if (isNeedBack.value) {
-    return {
-      search: "42px",
-    };
-  }
-
-  const buttons: string[] = [];
-  if (showRefreshButton.value) {
-    buttons.push("refresh");
-  }
-  if (showAddButton.value) {
-    buttons.push("add");
-  }
-  if (showSearchButton.value) {
-    buttons.push("search");
-  }
-
-  return buttons.reduce((acc, key, index) => {
-    acc[key] = `${7 + index * 30}px`;
-    return acc;
-  }, {} as Record<string, string>);
 });
 
 watch(
@@ -207,18 +210,42 @@ watch(
   { immediate: true },
 );
 
-const focusSearchInput = async () => {
+const focusSearchInput = async (selectAll = false) => {
   await nextTick();
-  searchInputRef.value?.focus();
+  const input = searchInputRef.value;
+  if (!input) return;
+  input.focus();
+  if (selectAll) {
+    input.select();
+  }
 };
 
-const openListSearch = async () => {
+const openListSearch = async (selectAll = false) => {
   listSearchStore.open(route.path);
-  await focusSearchInput();
+  await focusSearchInput(selectAll);
 };
 
-const closeListSearch = () => {
+const closeListSearch = async (restoreFocus = false) => {
   listSearchStore.close();
+  if (restoreFocus) {
+    await nextTick();
+    searchTriggerRef.value?.focus();
+  }
+};
+
+const toggleListSearch = async () => {
+  if (isListSearchActive.value) {
+    await closeListSearch(false);
+    return;
+  }
+  await openListSearch();
+};
+
+const handleSearchEscape = (event: KeyboardEvent) => {
+  if (event.isComposing) return;
+  event.stopPropagation();
+  event.preventDefault();
+  void closeListSearch(true);
 };
 
 const handleSearchCloseButton = async () => {
@@ -228,14 +255,43 @@ const handleSearchCloseButton = async () => {
     return;
   }
 
-  closeListSearch();
+  await closeListSearch(true);
 };
-const add = (route: any) => {
-  const routePath = route.path;
-  const addMethodMap = {
+
+const handleGlobalKeydown = (event: KeyboardEvent) => {
+  if (event.isComposing || !showSearchButton.value) return;
+  if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+  if (event.key.toLowerCase() !== "k") return;
+
+  // Do not hijack Cmd/Ctrl+K while an active modal dialog is open
+  if (document.querySelector('[aria-modal="true"]')) return;
+
+  event.preventDefault();
+  if (isListSearchActive.value) {
+    void focusSearchInput(true);
+  } else {
+    void openListSearch(true);
+  }
+};
+
+onMounted(() => {
+  systemStore.initSystemState();
+  window.addEventListener("keydown", handleGlobalKeydown);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", handleGlobalKeydown);
+});
+
+const add = (currentRoute: RouteLocationNormalizedLoaded) => {
+  const routePath = currentRoute.path;
+  const addMethodMap: Record<string, string> = {
     "/subs": "addSub",
   };
-  methodStore.invokeMethod(addMethodMap[routePath], {});
+  const methodName = addMethodMap[routePath];
+  if (methodName) {
+    methodStore.invokeMethod(methodName, {});
+  }
 };
 
 const back = () => {
@@ -246,7 +302,7 @@ const back = () => {
       } else {
         router.push("/");
       }
-    } catch (error) {
+    } catch {
       router.push("/");
     }
   }
@@ -258,254 +314,365 @@ const refresh = async () => {
   } else if (["/subs"].includes(route.path)) {
     initStores(true, true, { forceFlows: true });
   } else {
-    showNotify({ title: i18n_global("globalNotify.refresh.loading"), type: "primary" });
+    showNotify({ title: t("globalNotify.refresh.loading"), type: "primary" });
     await initStores(true, true, { forceFlows: true });
   }
 };
 </script>
 
-<style lang="scss">
+<style scoped lang="scss">
 .nav-bar-wrapper {
   top: 0;
   height: v-bind(navBarHeight);
   z-index: var(--tone-z-header);
   @include centered-fixed-container;
+}
 
-  nav {
-    .nut-navbar {
-      padding-top: v-bind(navBartop);
-      height: v-bind(navBarHeight);
-      top: 0;
-      box-shadow: none;
-      backdrop-filter: blur(var(--nav-bar-blur, 16px));
-      -webkit-backdrop-filter: blur(var(--nav-bar-blur, 16px));
-      background: var(--nav-bar-color);
-      border-bottom: 1px solid var(--tone-border);
-      @media screen and (min-width: 768px) {
-        border-radius: var(--tone-radius-lg);
-        overflow: hidden;
-      }
-      .nut-navbar__title {
-        position: absolute;
-        left: 50%;
-        top: v-bind(navBartop);
-        bottom: 0;
-        transform: translateX(-50%);
-        width: 53%;
-        max-width: calc(100% - 160px);
-        min-width: 0;
-        margin: 0;
-        text-align: center;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+.nav-bar {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: v-bind(navBartop) 8px 0;
+  display: grid;
+  grid-template-columns: minmax(44px, 1fr) minmax(0, auto) minmax(44px, 1fr);
+  align-items: center;
+  gap: 8px;
+  border-width: 0 0 1px;
+  border-style: solid;
 
-        .title {
-          min-width: 20px;
-          font-size: var(--tone-text-lg);
-          font-weight: 600;
-          letter-spacing: var(--tone-tracking-heading);
-          color: var(--tone-ink);
-          display: nowrap;
-          -webkit-box-orient: vertical;
-          -webkit-line-clamp: 1;
-          overflow: hidden;
-        }
+  @media screen and (min-width: 768px) {
+    padding: v-bind(navBartop) 12px 0;
+    border-width: 0 1px 1px;
+    border-radius: 0 0 var(--tone-radius-lg) var(--tone-radius-lg);
+  }
 
-        .nutui-iconfont {
-          margin-left: 5px;
-        }
-      }
-      .icon-group {
-        .navBar-left-icon {
-          position: absolute;
-          top: v-bind(navActionOffset);
-          width: 32px;
-          height: 32px;
-          box-sizing: border-box;
-          padding: 0;
-          border: 0;
-          border-radius: var(--tone-radius-sm);
-          margin: 0;
-          background: transparent;
-          transform: translateY(-50%);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: var(--tone-ink-secondary);
-          cursor: pointer;
-          pointer-events: auto;
-          z-index: 3;
-          transition: background-color var(--tone-dur-control) var(--tone-ease-out),
-            color var(--tone-dur-control) var(--tone-ease-out);
+  &--searching {
+    @media screen and (min-width: 600px) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
 
-          &:hover {
-            background: var(--tone-bg-subtle);
-            color: var(--tone-ink);
-          }
+    @media screen and (max-width: 599px) {
+      grid-template-columns: 1fr;
 
-          &:focus-visible {
-            outline: none;
-            box-shadow: var(--tone-shadow-focus);
-          }
-
-          .icon {
-            pointer-events: none;
-            width: 14px;
-            height: 14px;
-            font-size: 14px;
-          }
-
-          &.is-active {
-            color: var(--tone-ink);
-            background: var(--tone-bg-subtle);
-          }
-        }
-
-        .navBar-left-icon--refresh,
-        .navBar-left-icon--add,
-        .navBar-left-icon--search {
-          left: 7px;
-        }
-      }
-      .nav-search-field {
-        position: absolute;
-        left: 50%;
-        top: v-bind(navBartop);
-        bottom: 0;
-        width: calc(100% - 220px);
-        max-width: 53%;
-        min-width: 96px;
-        transform: translateX(-50%);
-        display: flex;
-        align-items: center;
-        z-index: 4;
-      }
-
-      .nav-search-input {
-        width: 100%;
-        min-width: 0;
-        height: 32px;
-        box-sizing: border-box;
-        border: 1px solid var(--tone-border-control);
-        border-radius: var(--tone-radius-md);
-        background: var(--tone-bg-surface);
-        color: var(--tone-ink);
-        padding: 0 30px 0 10px;
-        font-size: var(--tone-text-caption);
-        line-height: 32px;
-        box-shadow: var(--tone-input-trough);
-
-        &::placeholder {
-          color: var(--tone-ink-faint);
-        }
-
-        &::-webkit-search-cancel-button,
-        &::-webkit-search-decoration {
-          -webkit-appearance: none;
-          appearance: none;
-          display: none;
-        }
-
-        &:focus-visible {
-          outline: none;
-          border-color: var(--tone-primary);
-          box-shadow: var(--tone-shadow-focus);
-        }
-      }
-
-      .nav-search-clear {
-        position: absolute;
-        right: 6px;
-        top: 50%;
-        width: 22px;
-        height: 22px;
-        padding: 0;
-        border: 0;
-        border-radius: var(--tone-radius-sm);
-        margin: 0;
-        background: transparent;
-        color: var(--tone-ink-muted);
-        transform: translateY(-50%);
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-
-        &:hover {
-          color: var(--tone-ink);
-        }
-
-        &:focus-visible {
-          outline: none;
-          box-shadow: var(--tone-shadow-focus);
-        }
-
-        svg {
-          width: 13px;
-          height: 13px;
-        }
-      }
-      .fa-plus {
-        color: currentColor;
-      }
-      .fa-arrow-rotate-right {
-        color: currentColor;
+      .nav-bar__left,
+      .nav-bar__right {
+        display: none;
       }
     }
   }
 }
 
-.nav-leading-button {
-  position: absolute;
-  top: v-bind(navActionOffset);
-  left: 10px;
+.nav-bar__left,
+.nav-bar__right {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.nav-bar__left {
+  justify-self: start;
+  gap: 4px;
+
+  @media (max-width: 767px), (hover: none), (pointer: coarse) {
+    gap: 0;
+  }
+}
+
+.nav-bar__right {
+  justify-self: end;
+}
+
+.nav-bar__title {
+  justify-self: center;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .title {
+    margin: 0;
+    min-width: 0;
+    font-size: var(--tone-text-lg);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: var(--tone-tracking-heading);
+    color: var(--tone-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.nav-icon-button {
   width: 32px;
   height: 32px;
+  min-width: 32px;
+  min-height: 32px;
   box-sizing: border-box;
   padding: 0;
   border: 0;
   border-radius: var(--tone-radius-sm);
   margin: 0;
-  background: transparent;
-  color: var(--tone-ink-secondary);
-  cursor: pointer;
-  pointer-events: auto;
-  transform: translateY(-50%);
+  background-color: transparent;
+  box-shadow: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: var(--tone-ink-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
   transition: background-color var(--tone-dur-control) var(--tone-ease-out),
-    color var(--tone-dur-control) var(--tone-ease-out);
+    color var(--tone-dur-control) var(--tone-ease-out),
+    transform var(--tone-dur-press-in) var(--tone-ease-out);
 
-  &:hover {
-    background: var(--tone-bg-subtle);
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--tone-bg-subtle);
+      color: var(--tone-ink);
+    }
+  }
+
+  &:active {
+    transform: scale(var(--tone-press-scale));
+  }
+
+  &:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow: var(--tone-shadow-focus);
+  }
+
+  &.is-active {
     color: var(--tone-ink);
+    background-color: var(--tone-bg-subtle);
+  }
+
+  .icon {
+    pointer-events: none;
+    width: 15px;
+    height: 15px;
+    font-size: 15px;
+    color: currentColor;
+  }
+
+  @media (max-width: 767px), (hover: none), (pointer: coarse) {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--tone-radius-md);
+  }
+}
+
+.nav-bar-cta {
+  height: 32px;
+  min-height: 32px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tone-radius-md);
+  margin: 0;
+  background-color: transparent;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform var(--tone-dur-press-in) var(--tone-ease-out);
+
+  &:active {
+    transform: scale(var(--tone-press-scale));
+  }
+
+  &:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow: var(--tone-shadow-focus);
+  }
+
+  &__surface {
+    height: 32px;
+    min-width: 32px;
+    padding: 0 12px;
+    box-sizing: border-box;
+    border-radius: var(--tone-radius-md);
+    background-color: var(--tone-primary);
+    color: var(--tone-ink-on-primary);
+    box-shadow: var(--tone-bevel-primary, var(--tone-shadow-xs));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: var(--tone-text-caption);
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition: background-color var(--tone-dur-control) var(--tone-ease-out);
+  }
+
+  @media (hover: hover) {
+    &:hover .nav-bar-cta__surface {
+      background-color: var(--tone-primary-hover);
+    }
+  }
+
+  &__icon {
+    width: 13px;
+    height: 13px;
+    font-size: 13px;
+    color: currentColor;
+    pointer-events: none;
+  }
+
+  &__label {
+    display: inline;
+
+    @media screen and (max-width: 519px) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 767px), (hover: none), (pointer: coarse) {
+    min-width: 44px;
+    min-height: 44px;
+    height: 44px;
+    padding: 4px;
+
+    &__surface {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+    }
+  }
+
+  @media screen and (max-width: 519px) {
+    width: 44px;
+
+    &__surface {
+      width: 36px;
+      padding: 0;
+    }
+  }
+}
+
+.nav-search-field {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  min-width: 0;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+
+  @media screen and (max-width: 599px) {
+    max-width: none;
+  }
+}
+
+.nav-search-leading-icon {
+  position: absolute;
+  left: 11px;
+  width: 13px;
+  height: 13px;
+  font-size: 13px;
+  color: var(--tone-ink-muted);
+  pointer-events: none;
+}
+
+.nav-search-input {
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  min-height: 32px;
+  box-sizing: border-box;
+  border: 1px solid var(--tone-border-control);
+  border-radius: var(--tone-radius-md);
+  background-color: var(--tone-bg-surface);
+  color: var(--tone-ink);
+  padding: 0 32px 0 30px;
+  font-size: var(--tone-text-caption);
+  line-height: 1.25;
+  box-shadow: var(--tone-input-trough);
+  transition: border-color var(--tone-dur-control) var(--tone-ease-out),
+    box-shadow var(--tone-dur-control) var(--tone-ease-out);
+
+  &::placeholder {
+    color: var(--tone-ink-muted);
+  }
+
+  &::-webkit-search-cancel-button,
+  &::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    border-color: var(--tone-primary);
+    box-shadow: var(--tone-shadow-focus);
+  }
+
+  @media (max-width: 767px), (hover: none), (pointer: coarse) {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 44px 0 34px;
+    font-size: 16px;
+  }
+}
+
+.nav-search-clear {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tone-radius-sm);
+  margin: 0;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--tone-ink-muted);
+  transform: translateY(-50%);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--tone-dur-control) var(--tone-ease-out),
+    background-color var(--tone-dur-control) var(--tone-ease-out);
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--tone-ink);
+      background-color: var(--tone-bg-subtle);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow: var(--tone-shadow-focus);
   }
 
   svg {
     width: 14px;
     height: 14px;
+    pointer-events: none;
   }
 
-  &:focus-visible {
-    outline: none;
-    box-shadow: var(--tone-shadow-focus);
+  @media (max-width: 767px), (hover: none), (pointer: coarse) {
+    right: 0;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--tone-radius-md);
   }
-}
-
-.nav-leading-placeholder {
-  width: 32px;
-  height: 32px;
-}
-
-
-.icon-back-icon {
-  font-size: 14px;
-  color: currentColor;
-}
-
-.icon-null::before {
-  content: "\2003";
 }
 </style>

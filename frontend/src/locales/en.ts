@@ -10,12 +10,15 @@ export default {
     or: "or",
     type: "Type",
     none: "None",
-    confirm: "Confirm"
+    confirm: "Confirm",
+    close: "Close"
   },
   globalNotify: {
+    defaultTitle: "Notice",
+    errorTitle: "Operation failed",
     refresh: {
       succeed: "Refresh Completed",
-      flowFailed: "Refresh of {name} failed!",
+      flowFailed: "Refresh of {name} failed",
       failed: "Refresh Failed\n",
       loading: "Refreshing Data...",
       backendChanged: "The Worker was updated. Refreshing data..."
@@ -30,11 +33,12 @@ export default {
     }
   },
   navBar: {
+    primaryNav: "Primary navigation",
     langSwitcher: {
-      cellTitle: "Tap a language to switch",
       zh: "简体中文",
       en: "English",
-      language: "Language"
+      language: "Language",
+      close: "Close language menu"
     },
     actions: {
       back: "Back",
@@ -74,7 +78,6 @@ export default {
     },
     converter: {
       title: "One-shot conversion",
-      desc: "Paste nodes, a subscription, or rules and convert them without saving anything.",
       kind: "Input type",
       target: "Output target",
       proxy: "Nodes / subscription",
@@ -87,7 +90,6 @@ export default {
     },
     shares: {
       title: "Scoped share links",
-      desc: "Create a revocable, optionally expiring link for one source or collection, optionally restricted to one output target.",
       resourceType: "Resource type",
       resource: "Resource",
       noResource: "Nothing to share yet",
@@ -109,7 +111,6 @@ export default {
     },
     recycle: {
       title: "Recycle bin",
-      desc: "Keeps the 50 most recently deleted items. Restoring never overwrites an existing ID.",
       empty: "Recycle bin is empty",
       deletedAt: "Deleted {time}",
       restore: "Restore",
@@ -126,19 +127,19 @@ export default {
     }
   },
   notFoundPage: {
-    title: "Oops! URL Error!",
-    desc: "Back to Home Page",
+    title: "Page not found",
+    desc: "Back to home",
     backendDesc: "The browser's page router intercepted this link. Force-refresh the page or open the link directly; the link itself still works."
   },
   subPage: {
     import: {
       label: "Import",
-      succeed: "Successfully imported!",
-      failed: "Failed to import!\n{e}",
+      succeed: "Imported",
+      failed: "Import failed\n{e}",
       tipsTitle: "Import subscription config",
       tipsContent: "Import a JSON config for one source or collection. Use backup restore on the Settings page for full config migration."
     },
-    addSubTitle: "Choose what to create",
+    addSubTitle: "New subscription",
     previewTitle: "Preview or copy subscription",
     tag: {
       addTagTitle: "Add Tag",
@@ -151,17 +152,9 @@ export default {
       btn: "Create subscription"
     },
     onboarding: {
-      welcome: "First run",
-      title: "Create your first subscription link in three steps",
-      desc: "Your configuration stays in your Cloudflare D1 database. Add a source, create a collection, then copy a client link.",
-      addSource: "Add a remote subscription or local node text",
-      addCollection: "Review the default Daily collection or create one",
-      copyLink: "Copy a Mihomo, sing-box, or other download link",
       createSource: "Add the first source",
       openGuide: "Open the five-minute guide",
-      step2: "Next step · 2/3",
       collectionTitle: "Create a collection",
-      collectionDesc: "If the default Daily collection was removed, create a collection to combine, deduplicate, and apply a routing template.",
       createCollection: "Create collection"
     },
     loadFailed: {
@@ -180,8 +173,6 @@ export default {
       contain: "Included sources"
     },
     actions: {
-      openMenu: "Expand quick actions",
-      closeMenu: "Collapse quick actions",
       openApp: "Open subscription website",
       preview: "Preview",
       copyLink: "Copy subscription link",
@@ -211,26 +202,26 @@ export default {
     deleteItem: {
       title: "Delete",
       desc: "Delete {displayName}?\nIt will be moved to the recycle bin on the Tools page.",
-      succeedNotify: "Successfully deleted!",
+      succeedNotify: "Deleted",
       btn: {
         confirm: "Delete",
         cancel: "Cancel"
       }
     },
     copyNotify: {
-      succeed: "Successfully copied link!",
-      failed: "Failed to copy subscription link!\n{e}",
+      succeed: "Link copied",
+      failed: "Failed to copy subscription link\n{e}",
       linkFailed: "Failed to get the subscription link. Please try again later."
     },
     copyConfigNotify: {
       loading: "Cloning...",
-      succeed: "Successfully cloned config!",
-      failed: "Failed to clone config!\n{e}"
+      succeed: "Config cloned",
+      failed: "Failed to clone config\n{e}"
     },
     exportConfigNotify: {
       loading: "Exporting...",
-      succeed: "Successfully exported config!",
-      failed: "Failed to export config!\n{e}"
+      succeed: "Config exported",
+      failed: "Failed to export config\n{e}"
     },
     panel: {
       general: "General",
@@ -274,12 +265,12 @@ export default {
       pop: {
         helpTitle: "Help",
         helpContent: "Proxy node actions will be executed in order, and you can drag and drop to sort them.\n\nThe preview switch is used to control whether the action takes effect in the instant preview.\n\nPlease note that node actions will be saved and take effect regardless of whether the preview switch is on or off.",
-        helpBtn: "I Understand",
-        errorTitle: "Submit Error!",
-        errorBtn: "OK",
-        succeedMsg: "Save Successfully!",
-        deleteTitle: "Delete Confirm",
-        deleteDes: "Do you really want to delete this action? Deleted action cannot be restored!",
+        helpBtn: "Got it",
+        errorTitle: "Unable to save",
+        errorBtn: "Review",
+        succeedMsg: "Saved",
+        deleteTitle: "Delete action",
+        deleteDes: "Delete this action? This cannot be undone.",
         deleteConfirm: "Delete it",
         deleteCancel: "Cancel",
         clearTitle: "Clear Confirm",
@@ -439,6 +430,7 @@ export default {
       },
       commonOptions: {
         label: "Common Settings",
+        remove: "Remove",
         useless: {
           label: "Remove Useless Nodes",
           disabled: "Retain",
@@ -486,6 +478,16 @@ export default {
         },
         enable: "Enable",
         disable: "Disable",
+        toggleAll: "Collapse or expand all",
+        toggleItem: "Collapse or expand action",
+        rename: "Rename",
+        saveName: "Save name",
+        cancelName: "Cancel rename",
+        help: "View help",
+        copy: "Copy action",
+        delete: "Delete action",
+        drag: "Drag to reorder",
+        addItem: "Add rule",
         script: {
           freeVerified: "Cloudflare Free verified",
           personal: "Personal build-time script",
@@ -733,14 +735,12 @@ export default {
   },
   myPage: {
     profile: {
-      desc: "Subscription aggregation, node processing, and rule templates on Cloudflare",
       runtime: "Runtime",
       storage: "Storage",
       version: "Version"
     },
     backup: {
       title: "Backup and Restore",
-      desc: "Export and restore sources, collections, rule templates, and request settings.",
       export: "Backup",
       restore: "Restore",
       restoreTitle: "Restore backup",
@@ -748,7 +748,6 @@ export default {
     },
     session: {
       title: "Admin Token",
-      desc: "Logging out clears the admin token stored in this browser and returns to the token entry screen.",
       logout: "Log out",
       confirmTitle: "Log out",
       confirmContent: "This clears the admin token stored in this browser. You will need to enter it again. Continue?"
@@ -775,7 +774,6 @@ export default {
     },
     request: {
       title: "Request Settings",
-      desc: "Controls how the Worker fetches remote subscriptions. Changes apply to the next download or preview.",
       defaultUserAgent: "Default User-Agent",
       defaultFlowUserAgent: "Usage-info User-Agent",
       defaultTimeout: "Request timeout (ms)",
@@ -820,6 +818,10 @@ export default {
   },
   comparePage: {
     title: "Instant Preview",
+    actions: {
+      close: "Close",
+      refresh: "Refresh preview"
+    },
     loading: "Generating node comparison...",
     subscriptionPreviewCopyLabel: "Click to copy the subscription link:",
     subscriptionPreviewLoadFailed: "Load failed: {e}",
@@ -870,6 +872,17 @@ export default {
     }
   },
   codeEditor: {
+    toolbar: {
+      toggleHighlight: "Toggle syntax highlight",
+      undo: "Undo",
+      redo: "Redo",
+      format: "Format code",
+      search: "Find and replace",
+      copy: "Copy all",
+      clear: "Clear content",
+      paste: "Paste from clipboard",
+      toggleToolbar: "Toggle toolbar"
+    },
     copiedLength: "Copied characters: {count}",
     cleared: "Cleared",
     pastedLength: "Pasted characters: {count}",

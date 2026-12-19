@@ -125,10 +125,10 @@
       }
     }
 
-    view {
+    :deep(.nut-checkbox) {
       margin-bottom: 14px;
 
-      :deep(.nut-checkbox__label) {
+      .nut-checkbox__label {
         font-size: var(--tone-text-caption);
         color: var(--tone-ink-secondary);
       }

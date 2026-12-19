@@ -1,17 +1,34 @@
 <template>
-  <div class="tab-panel-wrapper">
+  <div
+    ref="panelRef"
+    class="tab-panel-wrapper node-info-panel"
+    role="dialog"
+    aria-modal="true"
+    tabindex="-1"
+    :aria-label="$t('comparePage.nodeInfo.node.title')"
+  >
+    <button
+      ref="closeBtnRef"
+      type="button"
+      class="panel-close-btn tone-touch-target"
+      :aria-label="$t('comparePage.actions.close')"
+      :title="$t('comparePage.actions.close')"
+      @click="closePanel"
+    >
+      <font-awesome-icon icon="fa-solid fa-xmark" aria-hidden="true" />
+    </button>
     <nut-tabs v-model="currentTab" type="smile" class="auto-tab-panel">
       <nut-tabpane :title="$t('comparePage.nodeInfo.node.title')">
-        <ul class="info-ul">
-          <li>
+        <ul class="info-ul tone-tabular">
+          <li class="info-header-row">
             <strong class="node-name">
               <nut-tag class="type-tag">{{ props.nodeInfo.type }} </nut-tag
               >{{ props.nodeInfo.name }}</strong
             >
           </li>
-          <li v-for="(value, key) in displayNodeInfo" :key="key">
+          <li v-for="(value, key) in displayNodeInfo" :key="key" class="info-row">
             <span class="info-key">{{ key }}</span>
-            <span class="info-value"> : </span>
+            <span class="info-sep" aria-hidden="true">:</span>
             <span class="info-value">{{ value }}</span>
           </li>
         </ul>
@@ -27,10 +44,11 @@
           <span class="state-title">{{ $t('comparePage.nodeInfo.ipApi.loadFailed') }}</span>
           <nut-button class="ip-api-retry-btn" plain type="primary" size="small" @click="loadIpInfo">{{ $t('comparePage.nodeInfo.ipApi.retry') }}</nut-button>
         </div>
-        <ul v-else class="info-ul">
-          <li v-for="(value, key) in ipInfo" :key="key">
+        <ul v-else class="info-ul tone-tabular">
+          <li v-for="(value, key) in ipInfo" :key="key" class="info-row">
             <span class="info-key">{{ key }}</span>
-            <span class="info-value"> : {{ typeof value === 'object' ? JSON.stringify(value) : value }}</span>
+            <span class="info-sep" aria-hidden="true">:</span>
+            <span class="info-value">{{ typeof value === 'object' ? JSON.stringify(value) : value }}</span>
           </li>
         </ul>
       </nut-tabpane>
@@ -45,7 +63,7 @@
 </template>
 
 <script lang="ts" setup>
-  import { computed, onMounted, ref } from 'vue';
+  import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
   import { useCloudflareApi } from '@/api/app';
 
   const emit = defineEmits(['close']);
@@ -58,6 +76,9 @@
   const ipLoading = ref(false);
   const ipError = ref(false);
   const ipInfo = ref<Record<string, unknown>>({});
+  const panelRef = ref<HTMLElement | null>(null);
+  const closeBtnRef = ref<HTMLButtonElement | null>(null);
+  let previouslyFocusedEl: HTMLElement | null = null;
   const api = useCloudflareApi();
 
   const loadIpInfo = async () => {
@@ -93,10 +114,99 @@
     emit('close');
   };
 
-  onMounted(loadIpInfo);
+  const handleKeydown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closePanel();
+    }
+  };
+
+  onMounted(() => {
+    previouslyFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    window.addEventListener('keydown', handleKeydown);
+    nextTick(() => {
+      closeBtnRef.value?.focus() ?? panelRef.value?.focus();
+    });
+    loadIpInfo();
+  });
+
+  onBeforeUnmount(() => {
+    window.removeEventListener('keydown', handleKeydown);
+    previouslyFocusedEl?.focus?.();
+  });
 </script>
 
 <style lang="scss" scoped>
+  .node-info-panel {
+    height: min(560px, calc(100vh - 120px));
+    max-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 0;
+  }
+
+  .panel-close-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tone-radius-sm);
+    background: transparent;
+    color: var(--tone-ink-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+      color var(--tone-dur-control) var(--tone-ease-out);
+
+    &:hover {
+      background: var(--tone-bg-subtle);
+      color: var(--tone-ink);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
+    }
+
+    :deep(svg) {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .auto-tab-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+
+    :deep(.nut-tabs__titles) {
+      flex-shrink: 0;
+      padding-right: 44px;
+    }
+
+    :deep(.nut-tabs__content) {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    :deep(.nut-tabpane) {
+      height: 100%;
+      overflow-y: auto;
+      padding: 16px 20px 20px;
+      box-sizing: border-box;
+      text-align: left;
+    }
+  }
+
   .type-tag {
     color: var(--tone-ink) !important;
     border: 1px solid var(--tone-border-control) !important;
@@ -118,29 +228,57 @@
 
   .info-ul {
     margin: 0;
+    padding: 0;
+    list-style: none;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    align-items: flex-start;
+    justify-content: flex-start;
+    width: 100%;
     font-size: var(--tone-text-xs);
 
-    li:first-child {
-      margin-bottom: 18px;
+    .info-header-row {
+      width: 100%;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--tone-border);
     }
 
-    li:not(:first-child) {
-      margin-bottom: 8px;
+    .info-row {
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--tone-border-subtle);
+      color: var(--tone-ink-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    .info-key {
       color: var(--tone-ink-muted);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .info-sep {
+      color: var(--tone-ink-faint);
+      flex-shrink: 0;
+    }
+
+    .info-value {
+      color: var(--tone-ink);
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
   }
 
   .ip-api-state {
-    min-height: 220px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    padding: 0 20px;
+    justify-content: flex-start;
+    padding: 40px 20px;
     text-align: center;
   }
 
@@ -149,41 +287,45 @@
   }
 
   .state-title {
-    margin-top: 16px;
     color: var(--tone-ink-muted);
   }
 
-  .ip-api-empty {
-    padding: 16px 0 8px;
-  }
-
   .ip-api-retry-btn {
-    margin-top: 8px;
+    margin-top: 12px;
   }
 
   .input-wrapper {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
+    height: 100%;
 
-    >view.nut-textarea {
+    :deep(.nut-textarea) {
+      width: 100%;
       background: var(--tone-bg-subtle);
       border-radius: var(--tone-radius-md);
-      padding: 8px 12px;
+      padding: 10px 12px;
       color: var(--tone-ink);
-      border: 1px solid var(--tone-border);
+      border: 1px solid var(--tone-border-control-soft, var(--tone-border));
+      box-sizing: border-box;
 
-      :deep(textarea) {
+      textarea {
         color: inherit;
         font-family: var(--tone-font-mono);
+        font-variant-numeric: tabular-nums;
       }
     }
   }
 
-  .qrcode {
-    width: 92px;
-    height: 92px;
-    margin: 0 auto;
-    border-radius: var(--tone-radius-sm);
-    opacity: 0.9;
+  @media (pointer: coarse), (max-width: 767px) {
+    .panel-close-btn {
+      width: 44px;
+      height: 44px;
+      top: 4px;
+      right: 4px;
+    }
+
+    .auto-tab-panel :deep(.nut-tabs__titles) {
+      padding-right: 52px;
+    }
   }
 </style>

@@ -101,6 +101,23 @@ const localized = (english: string, chinese?: string) => locale.value.startsWith
 <style lang="scss" scoped>
 .script-action {
   width: 100%;
+
+  :deep(.nut-input),
+  :deep(.nut-textarea) {
+    background: var(--tone-bg-subtle);
+    border: 1px solid var(--tone-border-control-soft, var(--tone-border));
+    border-radius: var(--tone-radius-md);
+    padding: 6px 10px;
+    color: var(--tone-ink);
+    transition: border-color var(--tone-dur-control) var(--tone-ease-out),
+      box-shadow var(--tone-dur-control) var(--tone-ease-out);
+
+    &:focus-within {
+      border-color: var(--tone-primary);
+      box-shadow: var(--tone-shadow-focus);
+      background: var(--tone-bg-surface);
+    }
+  }
 }
 
 .script-description,

@@ -1,74 +1,96 @@
 <template>
   <div class="my-page-wrapper">
     <section class="profile-block">
-      <div class="radio-wrapper">
-        <span class="tag current">{{ env.runtime || "Cloudflare Workers" }}</span>
-        <div class="storage-language-switch">
-          <LanguageSwitcherButton />
-        </div>
-      </div>
-      <div class="info">
+      <div class="profile-header">
         <div class="avatar-wrapper">
           <nut-avatar
-            size="72"
+            size="52"
             bg-color="var(--card-color)"
             :url="logoIcon"
           />
           <div class="name">
-            <p class="title">{{ appName }}</p>
-            <p class="des">
-              <span class="des-line1">{{ t("myPage.profile.desc") }}</span>
-              <span class="des-line2">{{ env.storage || "D1" }} · v{{ env.version || "-" }}</span>
-            </p>
+            <h2 class="title">{{ appName }}</h2>
+            <p class="des">{{ env.storage || "D1" }} · v{{ env.version || "-" }}</p>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section class="config-card storage-card">
-      <div class="title-wrapper">
-        <h1>{{ t("myPage.backup.title") }}</h1>
-      </div>
-      <p class="card-desc">{{ t("myPage.backup.desc") }}</p>
-      <div class="card-actions">
-        <input ref="fileInput" type="file" accept="application/json,.json" @change="restoreFromFile" />
-        <nut-button plain type="primary" size="small" :loading="restoreIsLoading" @click="selectBackupFile">
-          <font-awesome-icon v-if="!restoreIsLoading" icon="fa-solid fa-cloud-arrow-up" />
-          {{ t("myPage.backup.restore") }}
-        </nut-button>
-        <nut-button type="primary" size="small" :loading="exportIsLoading" @click="exportBackup">
-          <font-awesome-icon v-if="!exportIsLoading" icon="fa-solid fa-cloud-arrow-down" />
-          {{ t("myPage.backup.export") }}
-        </nut-button>
-      </div>
-    </section>
-
-    <section class="config-card storage-card">
-      <div class="title-wrapper">
-        <h1>{{ t("myPage.session.title") }}</h1>
-      </div>
-      <p class="card-desc">{{ t("myPage.session.desc") }}</p>
-      <div class="card-actions">
-        <nut-button plain type="danger" size="small" @click="confirmLogout">
-          <font-awesome-icon icon="fa-solid fa-right-from-bracket" />
-          {{ t("myPage.session.logout") }}
-        </nut-button>
+        <div class="storage-language-switch">
+          <LanguageSwitcherButton />
+        </div>
       </div>
     </section>
 
     <section class="config-card">
       <div class="title-wrapper">
-        <h1>{{ t("myPage.templates.title") }}</h1>
-        <div class="storage-actions">
-          <input ref="templateFileInput" type="file" accept="application/json,.json,.yaml,.yml,text/yaml" @change="importTemplateFromFile" />
-          <nut-button plain type="primary" size="small" :loading="templateImporting" @click="selectTemplateFile">
-            <font-awesome-icon v-if="!templateImporting" icon="fa-solid fa-file-import" />
-            {{ t("myPage.templates.importFile") }}
-          </nut-button>
-          <nut-button type="primary" size="small" :loading="templateImporting" @click="openTemplateImport">
-            <font-awesome-icon v-if="!templateImporting" icon="fa-solid fa-plus" />
-            {{ t("myPage.templates.create") }}
-          </nut-button>
+        <h2>{{ t("myPage.backup.title") }}</h2>
+        <div class="card-header-actions">
+          <input ref="fileInput" type="file" accept="application/json,.json" class="sr-only-input" @change="restoreFromFile" />
+          <button
+            type="button"
+            class="settings-btn tone-focus"
+            :disabled="restoreIsLoading"
+            @click="selectBackupFile"
+          >
+            <font-awesome-icon icon="fa-solid fa-cloud-arrow-up" aria-hidden="true" />
+            <span>{{ t("myPage.backup.restore") }}</span>
+          </button>
+          <button
+            type="button"
+            class="settings-btn tone-focus"
+            :disabled="exportIsLoading"
+            @click="exportBackup"
+          >
+            <font-awesome-icon icon="fa-solid fa-cloud-arrow-down" aria-hidden="true" />
+            <span>{{ t("myPage.backup.export") }}</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="config-card">
+      <div class="title-wrapper">
+        <h2>{{ t("myPage.session.title") }}</h2>
+        <div class="card-header-actions">
+          <button
+            type="button"
+            class="settings-btn is-danger tone-focus"
+            @click="confirmLogout"
+          >
+            <font-awesome-icon icon="fa-solid fa-right-from-bracket" aria-hidden="true" />
+            <span>{{ t("myPage.session.logout") }}</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="config-card">
+      <div class="title-wrapper">
+        <h2>{{ t("myPage.templates.title") }}</h2>
+        <div class="card-header-actions">
+          <input
+            ref="templateFileInput"
+            type="file"
+            accept="application/json,.json,.yaml,.yml,text/yaml"
+            class="sr-only-input"
+            @change="importTemplateFromFile"
+          />
+          <button
+            type="button"
+            class="settings-btn tone-focus"
+            :disabled="templateImporting"
+            @click="selectTemplateFile"
+          >
+            <font-awesome-icon icon="fa-solid fa-file-import" aria-hidden="true" />
+            <span>{{ t("myPage.templates.importFile") }}</span>
+          </button>
+          <button
+            type="button"
+            class="settings-btn tone-focus"
+            :disabled="templateImporting"
+            @click="openTemplateImport"
+          >
+            <font-awesome-icon icon="fa-solid fa-plus" aria-hidden="true" />
+            <span>{{ t("myPage.templates.create") }}</span>
+          </button>
         </div>
       </div>
       <div class="template-list">
@@ -80,13 +102,21 @@
               · {{ getTargetLabel(template.target || "mihomo") }}
             </span>
           </div>
-          <div class="template-actions">
-            <nut-button v-if="!template.readonly" plain type="primary" size="mini" @click="openTemplateEdit(template)">
+          <div v-if="!template.readonly" class="template-actions">
+            <button
+              type="button"
+              class="settings-btn is-compact tone-focus"
+              @click="openTemplateEdit(template)"
+            >
               {{ t("myPage.btn.edit") }}
-            </nut-button>
-            <nut-button v-if="!template.readonly" plain type="danger" size="mini" @click="deleteCustomTemplate(template.name)">
+            </button>
+            <button
+              type="button"
+              class="settings-btn is-compact is-danger tone-focus"
+              @click="deleteCustomTemplate(template.name)"
+            >
               {{ t("myPage.btn.delete") }}
-            </nut-button>
+            </button>
           </div>
         </div>
       </div>
@@ -94,15 +124,14 @@
 
     <section class="config-card">
       <div class="title-wrapper">
-        <h1>{{ t("myPage.request.title") }}</h1>
+        <h2>{{ t("myPage.request.title") }}</h2>
       </div>
-      <p class="card-desc">{{ t("myPage.request.desc") }}</p>
       <form class="request-form" novalidate @submit.prevent="saveRequestSettings">
         <label v-for="field in numberFields" :key="field.key" class="field">
           <span class="field-label">{{ t(`myPage.request.${field.key}`) }}</span>
           <input
             v-model.trim="requestForm[field.key]"
-            class="field-input"
+            class="field-input is-numeric"
             :class="{ 'is-invalid': requestErrors[field.key] }"
             type="number"
             inputmode="numeric"
@@ -132,44 +161,109 @@
           <nut-switch v-model="requestForm.remoteCacheStaleOnError" />
         </div>
         <div class="form-actions">
-          <nut-button plain type="info" size="small" :disabled="requestSaving" @click="syncRequestForm">
-            <font-awesome-icon icon="fa-solid fa-ban" />
-            {{ t("myPage.btn.reset") }}
-          </nut-button>
-          <nut-button type="primary" size="small" :loading="requestSaving" native-type="submit" @click="saveRequestSettings">
-            <font-awesome-icon v-if="!requestSaving" icon="fa-solid fa-floppy-disk" />
+          <button
+            type="button"
+            class="settings-btn tone-focus"
+            :disabled="requestSaving"
+            @click="syncRequestForm"
+          >
+            <font-awesome-icon icon="fa-solid fa-ban" aria-hidden="true" />
+            <span>{{ t("myPage.btn.reset") }}</span>
+          </button>
+          <nut-button
+            type="primary"
+            size="small"
+            :loading="requestSaving"
+            :disabled="requestSaving"
+            native-type="submit"
+          >
+            <font-awesome-icon v-if="!requestSaving" icon="fa-solid fa-floppy-disk" aria-hidden="true" />
             {{ t("myPage.btn.save") }}
           </nut-button>
         </div>
       </form>
     </section>
 
-    <nut-popup v-model:visible="templateImportVisible" position="bottom" round closeable :style="{ height: '82vh' }">
-      <div class="template-import-panel">
-        <h2>{{ templateEditingId ? t("myPage.templates.editTitle") : t("myPage.templates.importTitle") }}</h2>
-        <nut-input class="input" v-model.trim="templateForm.id" :placeholder="t('myPage.templates.idPlaceholder')" input-align="left" :disabled="Boolean(templateEditingId)" />
-        <nut-input class="input" v-model.trim="templateForm.name" :placeholder="t('myPage.templates.namePlaceholder')" input-align="left" />
-        <nut-cell class="template-target-trigger" @click="openTemplateTargetPicker">
-          <view class="nut-cell__title">{{ t("myPage.templates.target") }}</view>
-          <view class="nut-cell__value">
-            <nut-input
-              :model-value="templateTargetLabel"
-              :border="false"
-              readonly
-              input-align="right"
-              right-icon="rect-right"
-              @click-right-icon.stop="openTemplateTargetPicker"
-            />
-          </view>
-        </nut-cell>
-        <div class="template-content-editor">
-          <CmView v-if="templateImportVisible" :is-read-only="false" id="TemplateEditor" />
+    <!-- 规则模板编辑/导入弹层（原生 Tone 模态，支持 Esc、焦点管理与无截断退场） -->
+    <Teleport to="body">
+      <div
+        v-if="templateModalMounted"
+        ref="templateBackdropRef"
+        class="template-modal-backdrop"
+        :data-state="templateModalOpen ? 'open' : 'closed'"
+        @click="closeTemplateModal"
+      >
+        <div
+          ref="templatePanelRef"
+          class="template-import-panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="template-modal-title"
+          tabindex="-1"
+          :data-state="templateModalOpen ? 'open' : 'closed'"
+          @click.stop
+          @keydown="onTemplateModalKeydown"
+        >
+          <div class="template-modal-header">
+            <h2 id="template-modal-title">
+              {{ templateEditingId ? t("myPage.templates.editTitle") : t("myPage.templates.importTitle") }}
+            </h2>
+            <button
+              type="button"
+              class="template-modal-close tone-focus"
+              :aria-label="t('specificWord.close')"
+              :title="t('specificWord.close')"
+              @click="closeTemplateModal"
+            >
+              <font-awesome-icon icon="fa-solid fa-xmark" aria-hidden="true" />
+            </button>
+          </div>
+          <input
+            v-model.trim="templateForm.id"
+            class="field-input"
+            type="text"
+            :aria-label="t('myPage.templates.idPlaceholder')"
+            :placeholder="t('myPage.templates.idPlaceholder')"
+            :disabled="Boolean(templateEditingId)"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <input
+            v-model.trim="templateForm.name"
+            class="field-input"
+            type="text"
+            :aria-label="t('myPage.templates.namePlaceholder')"
+            :placeholder="t('myPage.templates.namePlaceholder')"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button
+            type="button"
+            class="template-target-trigger tone-focus"
+            @click="openTemplateTargetPicker"
+          >
+            <span class="template-target-label">{{ t("myPage.templates.target") }}</span>
+            <span class="template-target-value">
+              <span>{{ templateTargetLabel }}</span>
+              <font-awesome-icon icon="fa-solid fa-angle-right" aria-hidden="true" />
+            </span>
+          </button>
+          <div class="template-content-editor">
+            <CmView v-if="templateModalMounted" :is-read-only="false" id="TemplateEditor" />
+          </div>
+          <nut-button
+            block
+            type="primary"
+            :loading="templateImporting"
+            :disabled="templateImporting"
+            @click="saveTemplate"
+          >
+            {{ t("myPage.templates.save") }}
+          </nut-button>
         </div>
-        <nut-button block type="primary" :loading="templateImporting" @click="saveTemplate">
-          {{ t("myPage.templates.save") }}
-        </nut-button>
       </div>
-    </nut-popup>
+    </Teleport>
+
     <DesktopPicker
       v-model="selectedTemplateTargetValue"
       v-model:visible="templateTargetPickerVisible"
@@ -183,8 +277,9 @@
 </template>
 
 <script lang="ts" setup>
+import { useEventListener } from "@vueuse/core";
 import { storeToRefs } from "pinia";
-import { computed, defineAsyncComponent, onMounted, reactive, ref, watch } from "vue";
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { Dialog } from "@nutui/nutui";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
@@ -220,9 +315,134 @@ const exportIsLoading = ref(false);
 const requestSaving = ref(false);
 const templateImporting = ref(false);
 const templateImportVisible = ref(false);
+const templateModalMounted = ref(false);
+const templateModalOpen = ref(false);
+const templateBackdropRef = ref<HTMLElement | null>(null);
+const templatePanelRef = ref<HTMLElement | null>(null);
 const templateEditingId = ref("");
 const templateTargetPickerVisible = ref(false);
 const templates = ref<any[]>([]);
+
+let templateModalSeq = 0;
+let templateModalPrevFocus: HTMLElement | null = null;
+let bodyOverflowBeforeLock: string | null = null;
+
+const lockBodyScroll = () => {
+  if (bodyOverflowBeforeLock !== null) return;
+  bodyOverflowBeforeLock = document.body.style.overflow;
+  document.body.style.overflow = "hidden";
+};
+
+const unlockBodyScroll = () => {
+  if (bodyOverflowBeforeLock === null) return;
+  document.body.style.overflow = bodyOverflowBeforeLock;
+  bodyOverflowBeforeLock = null;
+};
+
+const closeTemplateModal = () => {
+  templateTargetPickerVisible.value = false;
+  templateImportVisible.value = false;
+};
+
+const getTemplateModalFocusables = (): HTMLElement[] => {
+  const panel = templatePanelRef.value;
+  if (!panel) return [];
+  return Array.from(
+    panel.querySelectorAll<HTMLElement>(
+      'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((el) => el.offsetParent !== null);
+};
+
+const onTemplateModalKeydown = (event: KeyboardEvent) => {
+  if (event.key === "Escape" && !event.isComposing) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (templateTargetPickerVisible.value) {
+      templateTargetPickerVisible.value = false;
+    } else {
+      closeTemplateModal();
+    }
+    return;
+  }
+  if (event.key !== "Tab" || templateTargetPickerVisible.value) return;
+  const focusables = getTemplateModalFocusables();
+  if (focusables.length === 0) {
+    event.preventDefault();
+    templatePanelRef.value?.focus();
+    return;
+  }
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const active = document.activeElement as HTMLElement | null;
+  if (event.shiftKey) {
+    if (!active || active === first || active === templatePanelRef.value) {
+      event.preventDefault();
+      last.focus();
+    }
+  } else if (active === last) {
+    event.preventDefault();
+    first.focus();
+  }
+};
+
+watch(templateImportVisible, async (visible) => {
+  const seq = ++templateModalSeq;
+
+  if (visible) {
+    if (!templateModalMounted.value) {
+      templateModalPrevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+    templateModalMounted.value = true;
+    templateModalOpen.value = false;
+    lockBodyScroll();
+    await nextTick();
+    if (seq !== templateModalSeq) return;
+    templatePanelRef.value?.getBoundingClientRect();
+    templateModalOpen.value = true;
+    const firstInput = templatePanelRef.value?.querySelector<HTMLElement>("input:not(:disabled)");
+    (firstInput ?? getTemplateModalFocusables()[0] ?? templatePanelRef.value)?.focus();
+    return;
+  }
+
+  if (!templateModalMounted.value) {
+    unlockBodyScroll();
+    return;
+  }
+
+  templateModalOpen.value = false;
+  await nextTick();
+  templatePanelRef.value?.getBoundingClientRect();
+  const anims = [
+    ...(templateBackdropRef.value?.getAnimations?.() ?? []),
+    ...(templatePanelRef.value?.getAnimations?.() ?? []),
+  ];
+  if (anims.length > 0) {
+    await Promise.allSettled(anims.map((animation) => animation.finished));
+  }
+  if (seq !== templateModalSeq || templateImportVisible.value) return;
+  templateModalMounted.value = false;
+  unlockBodyScroll();
+  if (templateModalPrevFocus?.isConnected) {
+    templateModalPrevFocus.focus();
+  }
+  templateModalPrevFocus = null;
+});
+
+useEventListener(window, "keydown", (event: KeyboardEvent) => {
+  if (event.key !== "Escape" || event.isComposing) return;
+  if (templateTargetPickerVisible.value) {
+    event.preventDefault();
+    templateTargetPickerVisible.value = false;
+  } else if (templateImportVisible.value) {
+    event.preventDefault();
+    templateImportVisible.value = false;
+  }
+});
+
+onBeforeUnmount(() => {
+  unlockBodyScroll();
+});
 
 type RequestNumberKey =
   | "backendRequestConcurrency"
@@ -319,6 +539,7 @@ const validateRequestForm = () => {
 };
 
 const saveRequestSettings = async () => {
+  if (requestSaving.value) return;
   if (!validateRequestForm()) {
     showNotify({ type: "danger", title: t("myPage.request.invalid") });
     return;
@@ -359,6 +580,7 @@ const selectBackupFile = () => {
 };
 
 const exportBackup = async () => {
+  if (exportIsLoading.value) return;
   exportIsLoading.value = true;
   try {
     const response = await settingsApi.downloadBackup();
@@ -430,6 +652,7 @@ const handleTemplateTargetConfirm = ({ selectedValue }) => {
 };
 
 const saveTemplate = async () => {
+  if (templateImporting.value) return;
   const content = String(cmStore.EditCode[TEMPLATE_EDITOR_ID] || "");
   if (!templateForm.id || !content.trim()) {
     showNotify({ type: "danger", title: t("myPage.templates.validationRequired") });
@@ -519,6 +742,10 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.sr-only-input {
+  display: none;
+}
+
 .my-page-wrapper {
   min-height: 100%;
   padding: var(--safe-area-side);
@@ -531,67 +758,31 @@ onMounted(() => {
 .profile-block {
   width: 100%;
 
-  .radio-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-
-    .tag {
-      padding: 6px 12px;
-      border-radius: var(--tone-radius-pill);
-      flex-shrink: 0;
-      color: var(--tone-ink-muted);
-      font-size: var(--tone-text-xs);
-      font-weight: 500;
-      cursor: pointer;
-      user-select: none;
-      transition: background-color var(--tone-dur-control) var(--tone-ease-out),
-        color var(--tone-dur-control) var(--tone-ease-out);
-
-      &:hover {
-        color: var(--tone-ink);
-        background: var(--tone-bg-subtle);
-      }
-
-      &:focus-visible {
-        outline: none;
-        box-shadow: var(--tone-shadow-focus);
-      }
-    }
-
-    .current {
-      background: var(--tone-bg-subtle);
-      color: var(--tone-ink-secondary);
-      border: 1px solid var(--tone-border);
-      font-weight: 500;
-      cursor: default;
-    }
-
-    .storage-language-switch {
-      margin-left: auto;
-      flex-shrink: 0;
-    }
-  }
-
-  .info {
+  .profile-header {
     width: 100%;
-    margin-bottom: 10px;
-    padding: 12px 0 0;
+    padding: 4px 0 6px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 12px;
+  }
+
+  .storage-language-switch {
+    flex-shrink: 0;
   }
 
   .avatar-wrapper {
     min-width: 0;
-    max-width: 100%;
+    flex: 1;
     display: flex;
     align-items: center;
+    gap: 12px;
 
     :deep(.nut-avatar) {
+      flex-shrink: 0;
       background: var(--tone-bg-subtle);
       border: 1px solid var(--tone-border);
-      border-radius: var(--tone-radius-lg);
+      border-radius: var(--tone-radius-md);
 
       img {
         filter: brightness(0.72) contrast(1.15);
@@ -605,31 +796,30 @@ onMounted(() => {
 
   .name {
     min-width: 0;
-    margin-left: 12px;
     display: flex;
     flex-direction: column;
-    font-size: var(--tone-text-lg);
-    font-weight: 600;
+    gap: 2px;
   }
 
   .title {
     margin: 0;
     overflow: hidden;
     color: var(--tone-ink);
+    font-size: var(--tone-text-lg);
+    font-weight: 600;
+    letter-spacing: var(--tone-tracking-heading);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   .des {
-    margin-top: 4px;
-    display: flex;
-    flex-direction: column;
+    margin: 0;
     color: var(--tone-ink-muted);
     font-size: var(--tone-text-xs);
     font-weight: 400;
+    font-variant-numeric: tabular-nums;
     line-height: 1.45;
   }
-
 }
 
 .config-card {
@@ -641,8 +831,89 @@ onMounted(() => {
   overflow: hidden;
 }
 
-.nut-icon {
-  color: var(--tone-ink-faint);
+.title-wrapper {
+  min-height: 52px;
+  padding: 10px 16px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  h2 {
+    margin: 0;
+    font-size: var(--tone-text-base);
+    font-weight: 600;
+    color: var(--tone-ink);
+  }
+}
+
+.config-card > .title-wrapper + .template-list,
+.config-card > .title-wrapper + .request-form {
+  border-top: 1px solid var(--tone-border);
+}
+
+.card-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.settings-btn {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--tone-border-control);
+  border-radius: var(--tone-radius-md);
+  background: var(--tone-bg-surface);
+  color: var(--tone-ink-secondary);
+  font-size: var(--tone-text-xs);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    border-color var(--tone-dur-control) var(--tone-ease-out),
+    color var(--tone-dur-control) var(--tone-ease-out);
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  &.is-compact {
+    min-height: 30px;
+    padding: 0 10px;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    color: var(--tone-ink-muted);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
+
+  &.is-danger {
+    color: var(--tone-danger-ink, var(--tone-danger));
+    border-color: var(--tone-danger-border, var(--tone-border-control));
+
+    &:hover:not(:disabled) {
+      background: var(--tone-danger-soft);
+      border-color: var(--tone-danger-border);
+      color: var(--tone-danger-ink, var(--tone-danger));
+    }
+  }
 }
 
 .template-list {
@@ -668,7 +939,7 @@ onMounted(() => {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .template-title,
@@ -696,26 +967,238 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
+.field-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--tone-border-control);
+  border-radius: var(--tone-radius-md);
+  background: var(--tone-bg-surface);
+  color: var(--tone-ink);
+  font-size: var(--tone-text-caption);
+  box-shadow: var(--tone-input-trough);
+
+  &.is-numeric {
+    font-variant-numeric: tabular-nums;
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--tone-primary);
+    box-shadow: var(--tone-shadow-focus);
+  }
+
+  &:disabled {
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink-muted);
+    cursor: not-allowed;
+  }
+
+  &.is-invalid {
+    border-color: var(--tone-danger);
+  }
+}
+
+.request-form {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+
+  .field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-label {
+    color: var(--tone-ink-secondary);
+    font-size: var(--tone-text-sm);
+    font-weight: 500;
+  }
+
+  .field-hint {
+    color: var(--tone-ink-muted);
+    font-size: var(--tone-text-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.45;
+
+    &.is-error {
+      color: var(--tone-danger);
+    }
+  }
+
+  .switch-field {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+
+    :deep(.nut-button) {
+      margin-right: 0;
+    }
+
+    svg {
+      margin-right: 4px;
+    }
+  }
+}
+
+.template-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--tone-z-modal);
+  background: var(--tone-scrim);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity var(--tone-dur-page-exit, 120ms) var(--tone-ease-exit);
+
+  &[data-state="open"] {
+    opacity: 1;
+    transition: opacity var(--tone-dur-page-enter, 180ms) var(--tone-ease-out);
+  }
+}
+
 .template-import-panel {
-  height: 100%;
+  width: min(100%, 720px);
+  height: 82vh;
+  max-height: 82vh;
+  box-sizing: border-box;
   padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  border-radius: var(--tone-radius-xl) var(--tone-radius-xl) 0 0;
+  border: 1px solid var(--tone-border);
+  border-bottom: 0;
+  background: var(--tone-bg-surface);
+  box-shadow: var(--tone-shadow-popover);
   display: flex;
   flex-direction: column;
   gap: 10px;
   color: var(--tone-ink-secondary);
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity var(--tone-dur-page-exit, 120ms) var(--tone-ease-exit),
+    transform var(--tone-dur-page-exit, 120ms) var(--tone-ease-exit);
+
+  &[data-state="open"] {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity var(--tone-dur-page-enter, 180ms) var(--tone-ease-dialog-spring),
+      transform var(--tone-dur-page-enter, 180ms) var(--tone-ease-dialog-spring);
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-popover), var(--tone-shadow-focus);
+  }
+}
+
+.template-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 
   h2 {
-    margin: 0 0 4px;
+    margin: 0;
     font-size: var(--tone-text-lg);
     font-weight: 600;
     color: var(--tone-ink);
   }
 }
 
+.template-modal-close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tone-radius-sm);
+  background: transparent;
+  color: var(--tone-ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    color var(--tone-dur-control) var(--tone-ease-out);
+
+  &:hover {
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
 .template-target-trigger {
-  box-shadow: none;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--tone-border-control);
   border-radius: var(--tone-radius-md);
   background: var(--tone-bg-subtle);
+  color: var(--tone-ink);
+  font-size: var(--tone-text-caption);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    border-color var(--tone-dur-control) var(--tone-ease-out);
+
+  &:hover {
+    border-color: var(--tone-primary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
+}
+
+.template-target-label {
+  color: var(--tone-ink-secondary);
+  font-weight: 500;
+}
+
+.template-target-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--tone-ink);
+  font-weight: 500;
+
+  svg {
+    width: 12px;
+    height: 12px;
+    color: var(--tone-ink-muted);
+  }
 }
 
 .template-content-editor {
@@ -735,143 +1218,53 @@ onMounted(() => {
   }
 }
 
-.title-wrapper {
-  min-height: 48px;
-  padding: 0 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  border-bottom: 1px solid var(--tone-border);
-
-  h1 {
-    margin: 0;
-    font-size: var(--tone-text-base);
-    font-weight: 600;
-    color: var(--tone-ink);
+@media (prefers-reduced-motion: reduce) {
+  .template-modal-backdrop,
+  .template-import-panel,
+  .template-modal-backdrop[data-state="open"],
+  .template-import-panel[data-state="open"] {
+    transform: none;
+    transition: opacity 120ms linear;
   }
 }
 
-.storage-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+:global([data-tone-motion="instant"]) .template-modal-backdrop,
+:global([data-tone-motion="instant"]) .template-import-panel {
+  transition: none;
+  transform: none;
+}
 
-  input {
-    display: none;
+@media (max-width: 767px) {
+  .settings-btn,
+  .settings-btn.is-compact {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+
+  .field-input,
+  .template-target-trigger {
+    min-height: 44px;
+  }
+
+  .template-modal-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .request-form .form-actions :deep(.nut-button),
+  .template-import-panel :deep(.nut-button) {
+    min-height: 44px;
   }
 }
 
-.card-desc {
-  margin: 0;
-  padding: 12px 16px 14px;
-  color: var(--tone-ink-muted);
-  font-size: var(--tone-text-sm);
-  line-height: var(--tone-leading-normal);
-}
-
-.card-actions {
-  padding: 0 16px 16px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-
-  input {
-    display: none;
-  }
-
-  svg {
-    margin-right: 4px;
-  }
-
-  .nut-button--plain {
-    background: transparent;
-  }
-}
-
-.request-form {
-  padding: 0 16px 16px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 16px;
-
-  .field {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .field-label {
-    color: var(--tone-ink-secondary);
-    font-size: var(--tone-text-sm);
-    font-weight: 500;
-  }
-
-  .field-input {
-    box-sizing: border-box;
-    width: 100%;
-    min-height: 36px;
-    padding: 0 10px;
-    border: 1px solid var(--tone-border-control);
-    border-radius: var(--tone-radius-md);
-    background: var(--tone-bg-surface);
-    color: var(--tone-ink);
-    font-size: var(--tone-text-caption);
-    box-shadow: var(--tone-input-trough);
-
-    &:focus-visible {
-      outline: none;
-      border-color: var(--tone-primary);
-      box-shadow: var(--tone-shadow-focus);
-    }
-
-    &.is-invalid {
-      border-color: var(--tone-danger);
-    }
-  }
-
-  .field-hint {
-    color: var(--tone-ink-muted);
-    font-size: var(--tone-text-xs);
-    line-height: 1.45;
-
-    &.is-error {
-      color: var(--tone-danger);
-    }
-  }
-
-  .switch-field {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
-  .form-actions {
-    grid-column: 1 / -1;
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-
-    svg {
-      margin-right: 4px;
-    }
-
-    .nut-button--plain {
-      background: transparent;
-    }
-  }
-}
-
-@media screen and (max-width: 430px) {
+@media screen and (max-width: 520px) {
   .title-wrapper {
     align-items: flex-start;
     flex-direction: column;
     padding: 14px 16px;
   }
 
-  .storage-actions {
+  .card-header-actions {
     flex-wrap: wrap;
   }
 

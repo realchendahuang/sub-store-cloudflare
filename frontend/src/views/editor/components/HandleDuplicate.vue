@@ -30,14 +30,23 @@
     </div>
     <div class="input-wrapper">
       <nut-input
-       class="custom-input"
+        class="custom-input"
         label=""
         :placeholder="
           $t(`editorPage.subConfig.nodeActions['${type}'].field.placeholder`)
         "
         v-model="input"
+        @keyup.enter="handleAddEnter"
       />
-      <font-awesome-icon @click="addItem" icon="fa-solid fa-location-arrow" />
+      <button
+        type="button"
+        class="add-item-btn tone-touch-target"
+        :aria-label="$t('editorPage.subConfig.actions.addItem')"
+        :title="$t('editorPage.subConfig.actions.addItem')"
+        @click="addItem"
+      >
+        <font-awesome-icon icon="fa-solid fa-location-arrow" />
+      </button>
     </div>
     <p class="des-label">
       {{ $t(`editorPage.subConfig.nodeActions['${type}'].action.des`) }}
@@ -174,6 +183,11 @@ const onClickTag = el => {
 
     input.value = ''
   };
+
+  const handleAddEnter = (event: KeyboardEvent) => {
+    if (event.isComposing || event.keyCode === 229) return;
+    addItem();
+  };
   // 挂载时将 value 值指针指向 form 对应的数据
   onMounted(() => {
     const item = form.process.find(item => item.id === id);
@@ -212,21 +226,62 @@ const onClickTag = el => {
   .input-wrapper {
     display: flex;
     align-items: center;
+    gap: 8px;
 
-    > view.nut-input {
-      background: transparent;
+    :deep(.nut-input) {
+      flex: 1;
+      background: var(--tone-bg-subtle);
       padding: 8px 12px;
-      margin-right: 16px;
-      border-bottom: 1px solid var(--tone-border-control);
+      border: 1px solid var(--tone-border-control-soft, var(--tone-border));
+      border-radius: var(--tone-radius-md);
       color: var(--tone-ink);
+      transition: border-color var(--tone-dur-control) var(--tone-ease-out),
+        box-shadow var(--tone-dur-control) var(--tone-ease-out);
+
+      &:focus-within {
+        border-color: var(--tone-primary);
+        box-shadow: var(--tone-shadow-focus);
+        background: var(--tone-bg-surface);
+      }
     }
 
-    > svg {
-      width: 20px;
-      height: 20px;
+    .add-item-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid var(--tone-border);
+      border-radius: var(--tone-radius-md);
+      background: var(--tone-bg-subtle);
       color: var(--tone-ink);
-      flex: 1;
-      padding-right: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+        border-color var(--tone-dur-control) var(--tone-ease-out);
+
+      &:hover {
+        border-color: var(--tone-border-control);
+        background: var(--tone-bg-surface);
+      }
+
+      &:focus-visible {
+        outline: none;
+        box-shadow: var(--tone-shadow-focus);
+      }
+
+      svg {
+        width: 14px;
+        height: 14px;
+      }
+    }
+  }
+
+  @media (pointer: coarse), (max-width: 767px) {
+    .input-wrapper .add-item-btn {
+      width: 44px;
+      height: 44px;
     }
   }
 

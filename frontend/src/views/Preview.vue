@@ -3,24 +3,48 @@
     <div
       class="compare-page-wrapper"
       :class="{ 'compare-page-wrapper-overlay': !url }"
+      :role="!url ? 'dialog' : undefined"
+      :aria-modal="!url ? 'true' : undefined"
+      :aria-label="!url ? $t('comparePage.title') : undefined"
       :style="{ height: url ? 'calc(100vh - 80px)' : '100vh' }"
     >
       <header class="compare-page-header" :class="{ 'preview-popup-header': !url }">
         <template v-if="url">
           <h1>
-            <span class="title" @click="copyUrl"><font-awesome-icon class="copy" icon="fa-solid fa-clone" @click="copyUrl" /><span class="titleText">{{ t("comparePage.subscriptionPreviewCopyLabel") }}</span></span>
+            <button
+              type="button"
+              class="title copy-url-btn tone-touch-target"
+              @click="copyUrl"
+            >
+              <font-awesome-icon class="copy" icon="fa-solid fa-clone" aria-hidden="true" />
+              <span class="titleText">{{ t("comparePage.subscriptionPreviewCopyLabel") }}</span>
+            </button>
             <span class="displayName">
-              <a class="url" :href="url" target="_blank">{{ url }}</a>
+              <a class="url" :href="url" target="_blank" rel="noopener noreferrer">{{ url }}</a>
             </span>
           </h1>
         </template>
         <template v-else>
           <div class="btn-groups preview-leading">
-            <button type="button" class="btn close" @click="clickClose">
-              <font-awesome-icon icon="fa-solid fa-xmark" />
+            <button
+              ref="closeBtnRef"
+              type="button"
+              class="btn close tone-touch-target"
+              :aria-label="$t('comparePage.actions.close')"
+              :title="$t('comparePage.actions.close')"
+              @click="clickClose"
+            >
+              <font-awesome-icon icon="fa-solid fa-xmark" aria-hidden="true" />
             </button>
-            <button v-if="showRefresh" type="button" class="btn refresh" @click="emit('refresh')">
-              <font-awesome-icon icon="fa-solid fa-arrows-rotate" />
+            <button
+              v-if="showRefresh"
+              type="button"
+              class="btn refresh tone-touch-target"
+              :aria-label="$t('comparePage.actions.refresh')"
+              :title="$t('comparePage.actions.refresh')"
+              @click="emit('refresh')"
+            >
+              <font-awesome-icon icon="fa-solid fa-arrows-rotate" aria-hidden="true" />
             </button>
           </div>
           <h1 class="preview-popup-title">{{ $t(`comparePage.title`) }}</h1>
@@ -34,7 +58,7 @@
 
 <script lang="ts" setup>
 import axios from 'axios';
-import { computed, watch, watchEffect } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import { useClipboard } from "@vueuse/core";
 import useV3Clipboard from "vue-clipboard3";
@@ -105,9 +129,36 @@ watch(() => props.previewData?.processed, (val) => {
 }, { immediate: true });
 
  
+const closeBtnRef = ref<HTMLButtonElement | null>(null);
+let previouslyFocusedEl: HTMLElement | null = null;
+
 const clickClose = () => {
   emit("closePreview");
 };
+
+const handleKeydown = (event: KeyboardEvent) => {
+  if (!url && event.key === "Escape" && !event.defaultPrevented) {
+    event.preventDefault();
+    clickClose();
+  }
+};
+
+onMounted(() => {
+  if (!url) {
+    previouslyFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    window.addEventListener("keydown", handleKeydown);
+    nextTick(() => {
+      closeBtnRef.value?.focus();
+    });
+  }
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", handleKeydown);
+  if (!url) {
+    previouslyFocusedEl?.focus?.();
+  }
+});
 const copyUrl = async () => {
   if (isSupported) {
     await copy(url);
@@ -141,13 +192,21 @@ const copyUrl = async () => {
     gap: 0;
   }
 
-  .title {
+  .copy-url-btn {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
+    padding: 4px 8px;
+    font-size: var(--tone-text-caption);
+    font-weight: 500;
+    color: var(--tone-ink-secondary);
     white-space: nowrap;
-    cursor: pointer;
     min-width: 0;
+
+    .copy {
+      font-size: 14px;
+      flex-shrink: 0;
+    }
 
     .titleText {
       overflow: hidden;
@@ -274,6 +333,14 @@ const copyUrl = async () => {
     width: 14px;
     height: 14px;
     font-size: 14px;
+  }
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  .compare-page-header .preview-leading button,
+  .compare-page-header .preview-trailing button {
+    width: 44px;
+    height: 44px;
   }
 }
 

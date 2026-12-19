@@ -2,19 +2,20 @@
   <div class="form-block-wrapper">
     <div v-if="sourceType !== 'file'" class="sticky-title-wrapper actions-title-wrapper">
       <p>{{ $t(`editorPage.subConfig.actions.label`) }}</p>
-      <font-awesome-icon
-        v-if="isCollapsed"
-        @click.stop="setCollapsed(false)"
-        class="toggle fa-toggle"
-        icon="fa-solid fa-toggle-on "
-      />
-      <font-awesome-icon
-        v-else
-        @click.stop="setCollapsed(true)"
-        class="toggle fa-toggle"
-        icon="fa-solid fa-toggle-off"
-      />
-      <button @click="popActionsHelp">
+      <button
+        type="button"
+        class="toggle-all-btn tone-touch-target"
+        :aria-label="$t('editorPage.subConfig.actions.toggleAll')"
+        :title="$t('editorPage.subConfig.actions.toggleAll')"
+        :aria-pressed="isCollapsed"
+        @click.stop="setCollapsed(!isCollapsed)"
+      >
+        <font-awesome-icon
+          class="toggle fa-toggle"
+          :icon="isCollapsed ? 'fa-solid fa-toggle-on' : 'fa-solid fa-toggle-off'"
+        />
+      </button>
+      <button type="button" class="actions-help-btn tone-touch-target" @click="popActionsHelp">
         <font-awesome-icon icon="fa-solid fa-circle-question" />
         {{ $t(`editorPage.subConfig.basic.nodeActionsHelp`) }}
       </button>
@@ -45,65 +46,71 @@
       @start="drag = true"
       item-key="id"
     >
-      <template #item="{ element, index }">
-        <nut-cell class="list-group-item" aria-hidden="true">
+      <template #item="{ element }">
+        <nut-cell class="list-group-item">
           <div :class="{ 'list-group-item-title': true, 'collapsed': collapsedElements.includes(element.id) }">
             <div class="title-text left">
-              <span class="collapsed" @click="toggleElementCollapsed(element.id)">
+              <button
+                type="button"
+                class="collapse-toggle-btn tone-touch-target"
+                :aria-expanded="!collapsedElements.includes(element.id)"
+                :aria-label="$t('editorPage.subConfig.actions.toggleItem')"
+                :title="$t('editorPage.subConfig.actions.toggleItem')"
+                @click.stop="toggleElementCollapsed(element.id)"
+              >
                 <nut-icon v-if="!collapsedElements.includes(element.id)" name="rect-down" size="12px"></nut-icon>
                 <nut-icon v-if="collapsedElements.includes(element.id)" name="rect-right" size="12px"></nut-icon>
-              </span>
+              </button>
               <div class="input-wrapper">
                 <nut-input
                   :id="`action-input-${element.id}`"
                   @click.stop
                   v-model="findEditItemById(element).customName"
                   class="custom-name-input"
+                  :class="{ 'is-editing': findEditItemById(element).isEditing }"
                   type="text"
                   :readonly="!findEditItemById(element).isEditing"
                   :placeholder="findEditItemById(element).defaultName"
                   @blur="saveEditName(element)"
-                  @keyup.enter="saveEditName(element)"
+                  @keyup.enter="handleEditNameEnter($event, element)"
+                  @keyup.esc="exitEditName(element)"
                   @click="toggleInput(element)"
                 >
-                  <!-- <template #button>
-                    <div class="list-group-item-icons">
-                      <template v-if="!findEditItemById(element).isEditing">
-                        <font-awesome-icon icon="fa-solid fa-pen-to-square" @click.stop="toggleEditName(element)" />
-                      </template>
-                      <template v-else>
-                        <font-awesome-icon icon="fa-solid fa-floppy-disk" @click.stop="saveEditName(element)" />
-                        <font-awesome-icon icon="fa-solid fa-ban" @click.stop="exitEditName(element)" />
-                      </template>
-                      <font-awesome-icon icon="fa-solid fa-circle-question" @click.stop="pop(element.type, element.tipsDes)" />
-                    </div>
-                  </template> -->
                 </nut-input>
-                <!-- <div
-                  v-if="!findEditItemById(element).isEditing"
-                  class="input-overlay"
-                  @click="toggleElementCollapsed(element.id)"
-                ></div> -->
               </div>
-              <!-- <div class="list-group-item-icons">
-                <template v-if="!findEditItemById(element).isEditing">
-                  <font-awesome-icon icon="fa-solid fa-pen-to-square" @click.stop="toggleEditName(element)" />
-                </template>
-                <template v-else>
-                  <font-awesome-icon icon="fa-solid fa-floppy-disk" @click.stop="saveEditName(element)" />
-                  <font-awesome-icon icon="fa-solid fa-ban" @click.stop="exitEditName(element)" />
-                </template>
-                <font-awesome-icon icon="fa-solid fa-circle-question" @click.stop="pop(element.type, element.tipsDes)" />
-              </div> -->
             </div>
             <div class="right">
               <div class="list-group-item-icons icon-button__input">
                 <template v-if="!findEditItemById(element).isEditing">
-                  <font-awesome-icon icon="fa-solid fa-pen-to-square" @click.stop="toggleEditName(element)" />
+                  <button
+                    type="button"
+                    class="action-icon-btn tone-touch-target"
+                    :aria-label="$t('editorPage.subConfig.actions.rename')"
+                    :title="$t('editorPage.subConfig.actions.rename')"
+                    @click.stop="toggleEditName(element)"
+                  >
+                    <font-awesome-icon icon="fa-solid fa-pen-to-square" />
+                  </button>
                 </template>
                 <template v-else>
-                  <font-awesome-icon icon="fa-solid fa-floppy-disk" @click.stop="saveEditName(element)" />
-                  <font-awesome-icon icon="fa-solid fa-ban" @click.stop="exitEditName(element)" />
+                  <button
+                    type="button"
+                    class="action-icon-btn tone-touch-target"
+                    :aria-label="$t('editorPage.subConfig.actions.saveName')"
+                    :title="$t('editorPage.subConfig.actions.saveName')"
+                    @click.stop="saveEditName(element)"
+                  >
+                    <font-awesome-icon icon="fa-solid fa-floppy-disk" />
+                  </button>
+                  <button
+                    type="button"
+                    class="action-icon-btn tone-touch-target"
+                    :aria-label="$t('editorPage.subConfig.actions.cancelName')"
+                    :title="$t('editorPage.subConfig.actions.cancelName')"
+                    @click.stop="exitEditName(element)"
+                  >
+                    <font-awesome-icon icon="fa-solid fa-ban" />
+                  </button>
                 </template>
               </div>
               <div class="action-switch">
@@ -111,7 +118,13 @@
                   v-model="element.enabled"
                   class="my-switch"
                 ></nut-checkbox>
-                <span @click="toggleActionSwitch(element.id)">{{ $t(`editorPage.subConfig.actions.enable`) }}</span>
+                <button
+                  type="button"
+                  class="switch-label-btn"
+                  @click="toggleActionSwitch(element.id)"
+                >
+                  {{ $t(`editorPage.subConfig.actions.enable`) }}
+                </button>
               </div>
               <div
                 v-if="isPreviewSwitchDisabled(element)"
@@ -156,20 +169,48 @@
                   v-model="getItem(element.id)[1]"
                   class="my-switch"
                 ></nut-checkbox>
-                <span @click="togglePreviewSwitch(element)">
+                <button
+                  type="button"
+                  class="switch-label-btn"
+                  @click="togglePreviewSwitch(element)"
+                >
                   {{ $t(`editorPage.subConfig.basic.previewSwitch`) }}
-                </span>
+                </button>
               </div>
-              <div class="icon-button">
-                <font-awesome-icon icon="fa-solid fa-circle-question" @click.stop="pop(element.type, element.tipsDes)" />
-              </div>
-              <div class="icon-button">
-                <font-awesome-icon icon="fa-solid fa-clone" @click="copyItem(element)"></font-awesome-icon>
-              </div>
-              <div class="delete">
-                <font-awesome-icon icon="fa-solid fa-trash-can" @click="deleteItem(element.id)" />
-              </div>
-              <div class="drag-handler">
+              <button
+                type="button"
+                class="action-icon-btn tone-touch-target"
+                :aria-label="$t('editorPage.subConfig.actions.help')"
+                :title="$t('editorPage.subConfig.actions.help')"
+                @click.stop="pop(element.type, element.tipsDes)"
+              >
+                <font-awesome-icon icon="fa-solid fa-circle-question" />
+              </button>
+              <button
+                type="button"
+                class="action-icon-btn tone-touch-target"
+                :aria-label="$t('editorPage.subConfig.actions.copy')"
+                :title="$t('editorPage.subConfig.actions.copy')"
+                @click.stop="copyItem(element)"
+              >
+                <font-awesome-icon icon="fa-solid fa-clone" />
+              </button>
+              <button
+                type="button"
+                class="action-icon-btn action-icon-btn--danger tone-touch-target"
+                :aria-label="$t('editorPage.subConfig.actions.delete')"
+                :title="$t('editorPage.subConfig.actions.delete')"
+                @click.stop="deleteItem(element.id)"
+              >
+                <font-awesome-icon icon="fa-solid fa-trash-can" />
+              </button>
+              <div
+                class="drag-handler tone-touch-target"
+                role="button"
+                tabindex="0"
+                :aria-label="$t('editorPage.subConfig.actions.drag')"
+                :title="$t('editorPage.subConfig.actions.drag')"
+              >
                 <font-awesome-icon icon="fa-solid fa-grip" class="fa-lg" />
               </div>
             </div>
@@ -196,24 +237,38 @@
       > -->
     <!-- </button> -->
 
-    <nut-cell class="list-group-itemsa" aria-hidden="true">
+    <nut-cell class="list-group-itemsa">
       <div class="list-group-item-titlesa">
-        <!-- <div class="title-text left"> -->
         <span>{{
           $t(`editorPage.subConfig.actions.addAction.title`)
         }}</span>
-        <font-awesome-icon v-if="sourceType !== 'file'"  @click="popActionsHelp" icon="fa-solid fa-circle-question" />
+        <button
+          v-if="sourceType !== 'file'"
+          type="button"
+          class="action-icon-btn tone-touch-target"
+          :aria-label="$t('editorPage.subConfig.basic.nodeActionsHelp')"
+          :title="$t('editorPage.subConfig.basic.nodeActionsHelp')"
+          @click="popActionsHelp"
+        >
+          <font-awesome-icon icon="fa-solid fa-circle-question" />
+        </button>
       </div>
       <div class="horizontal-button-container">
-        <button v-for="(item, index) in columns" :key="index" @click="onButtonClick(item)" class="custom-button">
+        <button v-for="(item, index) in columns" :key="index" type="button" @click="onButtonClick(item)" class="custom-button">
           {{ item.text }}
         </button>
-        <button @click="paste" class="custom-button">
+        <button type="button" @click="paste" class="custom-button">
           {{ $t(`editorPage.subConfig.actions.pasteAction.label`) }}
         </button>
       </div>
     </nut-cell>
-    <nut-form v-if="showPasteboard" class="paste-action">
+    <nut-form
+      v-if="showPasteboard"
+      class="paste-action"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="$t('editorPage.subConfig.actions.pasteAction.label')"
+    >
       <nut-form-item>
         <nut-textarea
           class="textarea-wrapper"
@@ -223,10 +278,10 @@
           text-align="center"
         />
         <div class="horizontal-button-container">
-          <button @click="cancelPaste" class="custom-button">
+          <button type="button" @click="cancelPaste" class="custom-button">
             {{ $t(`editorPage.subConfig.actions.addAction.cancel`) }}
           </button>
-          <button @click="paste" class="custom-button">
+          <button type="button" @click="paste" class="custom-button">
             {{ $t(`editorPage.subConfig.actions.pasteAction.label`) }}
           </button>
         </div>
@@ -238,7 +293,7 @@
 <script lang="ts" setup>
 import i18nFile from '@/locales/zh';
 import { Dialog, Toast } from '@nutui/nutui';
-import { ref, inject, reactive, watch, nextTick, computed, onMounted } from 'vue';
+import { ref, inject, reactive, watch, nextTick, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useI18n } from 'vue-i18n';
 import Draggable from 'vuedraggable';
 import { useClipboard } from '@vueuse/core';
@@ -376,6 +431,22 @@ const cancelPaste = async () => {
   showPasteboard.value = false
   pasteboard.value = ''
 }
+const handlePasteboardEsc = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && showPasteboard.value) {
+    event.preventDefault();
+    cancelPaste();
+  }
+};
+watch(showPasteboard, (visible) => {
+  if (visible) {
+    window.addEventListener('keydown', handlePasteboardEsc);
+  } else {
+    window.removeEventListener('keydown', handlePasteboardEsc);
+  }
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handlePasteboardEsc);
+});
 const paste = async () => {
   try {
     let text = ''
@@ -533,6 +604,11 @@ watch(inCustomNameEditMode, (newV) => {
 const findEditItemById = (target) =>
   editNameList.find((item) => item.id === target.id);
 
+const handleEditNameEnter = (event: KeyboardEvent, element: ActionModuleProps) => {
+  if (event.isComposing || event.keyCode === 229) return;
+  saveEditName(element);
+};
+
 const saveEditName = (element) => {
   const editItem = editNameList.find((item) => item.id === element.id);
   editItem.isEditing = false;
@@ -658,6 +734,12 @@ defineExpose({ exitAllEditName });
         padding: 0;
         border: none;
         text-overflow: ellipsis;
+        &.is-editing {
+          background: var(--tone-bg-subtle);
+          border: 1px solid var(--tone-border-control);
+          border-radius: var(--tone-radius-sm);
+          padding: 2px 6px;
+        }
         &:focus-visible {
           outline: none;
           box-shadow: var(--tone-shadow-focus);
@@ -711,17 +793,38 @@ defineExpose({ exitAllEditName });
       display: flex;
       align-items: center;
       flex: 1;
+      min-width: 0;
       padding-right: 5px;
-      .collapsed, .name {
+      .collapse-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        margin-right: 4px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--tone-radius-sm);
+        background: transparent;
+        color: var(--tone-ink-muted);
         cursor: pointer;
-      }
+        flex-shrink: 0;
+        transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+          color var(--tone-dur-control) var(--tone-ease-out);
 
-      span {
-        margin-right: 6px;
+        &:hover {
+          background: var(--tone-bg-subtle);
+          color: var(--tone-ink);
+        }
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: var(--tone-shadow-focus);
+        }
       }
 
       svg {
-        color: var(--tone-ink-faint);
+        color: var(--tone-ink-muted);
       }
     }
 
@@ -737,10 +840,25 @@ defineExpose({ exitAllEditName });
         .toggle {
           color: var(--tone-ink-faint);
         }
-        span {
+        .switch-label-btn {
+          padding: 2px 4px;
+          border: 0;
+          border-radius: var(--tone-radius-sm);
+          background: transparent;
+          color: var(--tone-ink-secondary);
           font-weight: 400;
           font-size: var(--tone-text-xs);
+          cursor: pointer;
           flex-shrink: 0;
+
+          &:hover {
+            color: var(--tone-ink);
+          }
+
+          &:focus-visible {
+            outline: none;
+            box-shadow: var(--tone-shadow-focus);
+          }
         }
         .my-switch {
           width: 18px;
@@ -757,10 +875,29 @@ defineExpose({ exitAllEditName });
         align-items: center;
         padding-right: 5px;
 
+        .switch-label-btn,
         span {
           flex-shrink: 0;
           font-weight: 400;
           font-size: var(--tone-text-xs);
+        }
+
+        .switch-label-btn {
+          padding: 2px 4px;
+          border: 0;
+          border-radius: var(--tone-radius-sm);
+          background: transparent;
+          color: var(--tone-ink-secondary);
+          cursor: pointer;
+
+          &:hover {
+            color: var(--tone-ink);
+          }
+
+          &:focus-visible {
+            outline: none;
+            box-shadow: var(--tone-shadow-focus);
+          }
         }
 
         .my-switch {
@@ -770,13 +907,11 @@ defineExpose({ exitAllEditName });
           }
         }
         &--disabled {
-          color: var(--tone-ink-muted);
-          opacity: 0.48;
-          filter: grayscale(1);
+          color: var(--tone-ink-disabled);
           cursor: help;
 
           span {
-            color: var(--tone-ink-muted);
+            color: var(--tone-ink-disabled);
           }
         }
       }
@@ -801,26 +936,27 @@ defineExpose({ exitAllEditName });
         line-height: 1.45;
         white-space: normal;
       }
-      .icon-button {
-        padding: 0 8px;
-        cursor: pointer;
-        &__input {
-          padding-right: 20px;
-        }
-      }
-      .delete {
-        padding: 0 8px;
-        color: var(--tone-danger);
-        cursor: pointer;
+      .icon-button__input {
+        padding-right: 8px;
       }
 
       .drag-handler {
-        padding-left: 8px;
-        color: var(--tone-ink-faint);
-        cursor: move;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 28px;
+        height: 28px;
+        margin-left: 2px;
+        border-radius: var(--tone-radius-sm);
+        color: var(--tone-ink-muted);
         cursor: grab;
         cursor: -moz-grab;
         cursor: -webkit-grab;
+
+        &:focus-visible {
+          outline: none;
+          box-shadow: var(--tone-shadow-focus);
+        }
       }
 
       .drag-handler:active {
@@ -832,22 +968,57 @@ defineExpose({ exitAllEditName });
   }
 }
 
+.action-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tone-radius-sm);
+  background: transparent;
+  color: var(--tone-ink-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+    color var(--tone-dur-control) var(--tone-ease-out);
+
+  &:hover {
+    background: var(--tone-bg-subtle);
+    color: var(--tone-ink);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--tone-shadow-focus);
+  }
+
+  &--danger {
+    color: var(--tone-danger);
+
+    &:hover {
+      background: var(--tone-bg-subtle);
+      color: var(--tone-danger);
+    }
+  }
+}
+
 .list-group-itemsa {
   display: flex;
   flex-direction: column;
   box-shadow: none;
 
   .list-group-item-titlesa {
+    display: flex;
+    align-items: center;
+    gap: 4px;
     color: var(--tone-ink-muted);
     border-bottom: 1px solid var(--tone-border);
     padding: 1px 0 12px 12px;
 
     span {
-      margin-right: 6px;
-    }
-
-    svg {
-      color: var(--tone-ink-faint);
+      margin-right: 2px;
     }
   }
 }
@@ -857,23 +1028,25 @@ defineExpose({ exitAllEditName });
   justify-content: space-between;
   align-items: center;
 
-  .toggle {
-    cursor: pointer;
-    margin-left: 18px;
+  .toggle-all-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    margin-left: 12px;
     margin-right: auto;
-  }
-
-  button {
-    background: none;
-    border: none;
+    padding: 0 4px;
+    border: 0;
     border-radius: var(--tone-radius-sm);
-    font-weight: 400;
-    font-size: var(--tone-text-xs);
-    padding: 2px 4px;
+    background: transparent;
     color: var(--tone-ink-muted);
     cursor: pointer;
+    transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+      color var(--tone-dur-control) var(--tone-ease-out);
 
     &:hover {
+      background: var(--tone-bg-subtle);
       color: var(--tone-ink);
     }
 
@@ -881,9 +1054,32 @@ defineExpose({ exitAllEditName });
       outline: none;
       box-shadow: var(--tone-shadow-focus);
     }
+  }
 
-    svg {
-      margin-right: 4px;
+  .actions-help-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    border-radius: var(--tone-radius-sm);
+    font-weight: 400;
+    font-size: var(--tone-text-xs);
+    min-height: 28px;
+    padding: 2px 6px;
+    color: var(--tone-ink-muted);
+    cursor: pointer;
+    transition: background-color var(--tone-dur-control) var(--tone-ease-out),
+      color var(--tone-dur-control) var(--tone-ease-out);
+
+    &:hover {
+      background: var(--tone-bg-subtle);
+      color: var(--tone-ink);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--tone-shadow-focus);
     }
   }
 }
@@ -903,7 +1099,7 @@ defineExpose({ exitAllEditName });
 /*选中样式*/
 .chosen {
   border: 1px solid var(--tone-primary) !important;
-  opacity: 0.92 !important;
+  background: var(--tone-bg-subtle) !important;
 }
 
 .list-group {
@@ -951,5 +1147,19 @@ defineExpose({ exitAllEditName });
   background-color: var(--tone-bg-surface);
   margin: 10px;
   border-radius: var(--tone-radius-lg);
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  .custom-button {
+    min-height: 44px;
+  }
+
+  .action-icon-btn,
+  .actions-title-wrapper .toggle-all-btn,
+  .list-group-item .list-group-item-title .left .collapse-toggle-btn,
+  .list-group-item .list-group-item-title .right .drag-handler {
+    min-width: 36px;
+    min-height: 36px;
+  }
 }
 </style>
