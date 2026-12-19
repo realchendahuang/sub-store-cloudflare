@@ -62,7 +62,7 @@ export const apiRoutes = new Hono<{ Bindings: SubStoreEnv }>();
 type JsonMap = Record<string, unknown>;
 type ApiContext = Context<{ Bindings: SubStoreEnv }>;
 
-const FRONTEND_VERSION = "1.3.0";
+const FRONTEND_VERSION = "1.3.1";
 const MAX_REQUEST_CONCURRENCY = 6;
 const MAX_SHARE_LIFETIME_MS = 365 * 24 * 60 * 60 * 1000;
 apiRoutes.use("*", async (c, next) => {
@@ -180,7 +180,7 @@ apiRoutes.delete("/sources/:name", async (c) => {
     c.env,
     "source",
     existing.id,
-    existing as unknown as JsonMap,
+    existing,
     [
       c.env.DB.prepare("DELETE FROM sources WHERE id = ?").bind(existing.id),
       deleteResourceGrantsStatement(c.env, "source", existing.id),
@@ -232,7 +232,7 @@ apiRoutes.delete("/collections/:name", async (c) => {
     c.env,
     "collection",
     existing.id,
-    existing as unknown as JsonMap,
+    existing,
     [
       c.env.DB.prepare("DELETE FROM collections WHERE id = ?").bind(existing.id),
       deleteResourceGrantsStatement(c.env, "collection", existing.id),
@@ -274,7 +274,7 @@ apiRoutes.delete("/templates/:name", async (c) => {
       c.env,
       "template",
       existing.id,
-      existing as unknown as JsonMap,
+      existing,
       c.env.DB.prepare("DELETE FROM templates WHERE id = ?").bind(existing.id),
     );
     return success(c, { deleted: true });
@@ -328,7 +328,7 @@ apiRoutes.delete("/shares/:id", async (c) => {
     c.env,
     "share",
     snapshot.id,
-    snapshot as unknown as JsonMap,
+    snapshot,
     c.env.DB.prepare("DELETE FROM download_grants WHERE id = ?").bind(snapshot.id),
   );
   return success(c, { deleted: true });
@@ -350,15 +350,15 @@ apiRoutes.post("/recycle-bin/:id/restore", async (c) => {
     let restore: D1PreparedStatement;
     if (entry.resourceType === "source") {
       if (await getSource(c.env, entry.resourceId)) return failed(c, "Source id already exists", 409);
-      restore = (await prepareSourceUpsert(c.env, entry.snapshot as Partial<SourceRecord>, { createdAt })).statement;
+      restore = (await prepareSourceUpsert(c.env, entry.snapshot, { createdAt })).statement;
     } else if (entry.resourceType === "collection") {
       if (await getCollection(c.env, entry.resourceId)) return failed(c, "Collection id already exists", 409);
-      const validationError = await validateCollection(c.env, entry.snapshot as Partial<CollectionRecord>);
+      const validationError = await validateCollection(c.env, entry.snapshot);
       if (validationError) return failed(c, validationError, 409);
-      restore = (await prepareCollectionUpsert(c.env, entry.snapshot as Partial<CollectionRecord>, { createdAt })).statement;
+      restore = (await prepareCollectionUpsert(c.env, entry.snapshot, { createdAt })).statement;
     } else if (entry.resourceType === "template") {
       if (await getTemplate(c.env, entry.resourceId)) return failed(c, "Template id already exists", 409);
-      restore = (await prepareTemplateUpsert(c.env, entry.snapshot as Partial<TemplateRecord>, { createdAt })).statement;
+      restore = (await prepareTemplateUpsert(c.env, entry.snapshot, { createdAt })).statement;
     } else {
       if (await getDownloadGrant(c.env, entry.resourceId)) return failed(c, "Share id already exists", 409);
       restore = restoreDownloadGrantStatement(c.env, entry.snapshot);

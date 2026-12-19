@@ -6,6 +6,18 @@ This project follows semantic versioning where practical.
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-20
+
+### Security
+
+- Resolved all 60 production dependency audit vulnerabilities (down to `0` across low/moderate/high/critical via `pnpm audit --prod`): upgraded `vue` (`^3.5.48`), `vue-i18n` (`^11.5.2`, explicit `legacy: false`), `axios` (`^1.22.0`), `js-yaml` (`^4.3.3`), and `hono` (`^4.13.27`), and added `pnpm-workspace.yaml` overrides for `brace-expansion@^5`, `follow-redirects`, `glob@^13` (`^14.0.9`), `minimatch@^10` (`^11.0.19`), `nanoid@^3`, `postcss`, `semver@^7`, and `source-map-js`.
+
+### Fixed
+
+- Removed duplicate `cloudflare/pnpm-workspace.yaml` so `pnpm --dir cloudflare` resolves through the single root workspace lockfile and `pnpm run check:worker` (`types:check`) passes cleanly with zero Wrangler version drift.
+- Cleared all 81 Worker `oxlint` warnings down to `0 warnings, 0 errors` (preserving error `cause` in `scripts.ts`, tightening union types in `types.ts` with `(string & {})`, removing redundant assertions/conversions, hoisting test helpers, and allowing upstream underscore-prefixed proxy fields in `.oxlintrc.json`).
+- Added `.tone/` to root `.gitignore` for clean working-tree status.
+
 ## [1.3.0] - 2026-12-20
 
 ### Added
