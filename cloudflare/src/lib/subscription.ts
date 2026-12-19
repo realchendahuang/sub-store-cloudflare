@@ -9,6 +9,27 @@ import {
 } from "./limits";
 import { readResponseText, utf8ByteLength } from "./read";
 import { applyScriptAction, isIPv4, isIPv6, validateScriptActions } from "./scripts";
+import {
+  decodeQxAlpn,
+  encodeQxAlpn,
+  getEchConfigList,
+  getSnellObfsMode,
+  getXhttpHost,
+  isLikelyJsonSubscription,
+  isValidEgernVlessEncryption,
+  isValidMieruPortSpec,
+  isValidMihomoSnell,
+  isValidSnellV6Psk,
+  normalizeSnellV6Mode,
+  normalizeSurgeClientFingerprint,
+  normalizeVlessEncryption,
+  parseQxParameterPairs,
+  parseXhttpExtra,
+  sanitizeQxName,
+  sanitizeSurgeName,
+  uriUserInfoAuth,
+  utf8ByteLengthOf,
+} from "./protocol-helpers";
 import type {
   AppSettings,
   FilterRule,
@@ -162,16 +183,21 @@ export async function convertSubscriptionContent(input: {
 }
 
 export function isTargetCompatible(proxy: ProxyNode, target: SubscriptionTarget) {
-  if (target === "mihomo" || target === "stash" || target === "json") return true;
-  const commonUri = ["ss", "ssr", "vmess", "vless", "trojan", "hysteria", "hysteria2", "tuic", "anytls", "http", "socks5", "wireguard"];
+  if (target === "mihomo" || target === "stash") {
+    if (proxy.type === "masque-surge") return false;
+    if (proxy.type === "snell" && !isValidMihomoSnell(proxy)) return false;
+    return true;
+  }
+  if (target === "json") return true;
+  const commonUri = ["ss", "ssr", "vmess", "vless", "trojan", "hysteria", "hysteria2", "tuic", "anytls", "http", "socks5", "wireguard", "mieru"];
   if (target === "uri" || target === "v2ray" || target === "shadowrocket") return commonUri.includes(proxy.type);
-  if (target === "sing-box") return ["ss", "vmess", "vless", "trojan", "hysteria", "hysteria2", "tuic", "anytls", "http", "socks5", "wireguard"].includes(proxy.type);
-  if (target === "surge") return ["ss", "vmess", "trojan", "http", "socks5", "hysteria2", "tuic", "anytls", "snell"].includes(proxy.type);
-  if (target === "surge-mac") return ["ss", "vmess", "trojan", "http", "socks5", "hysteria2", "tuic", "anytls", "snell", "ssh", "h2-connect"].includes(proxy.type);
-  if (target === "surfboard") return ["ss", "vmess", "trojan", "http", "socks5"].includes(proxy.type);
-  if (target === "loon") return ["ss", "ssr", "vmess", "vless", "trojan", "http", "socks5", "hysteria2", "tuic", "anytls", "wireguard"].includes(proxy.type);
-  if (target === "qx") return ["ss", "ssr", "vmess", "vless", "trojan", "http", "socks5", "anytls"].includes(proxy.type);
-  if (target === "egern") return ["ss", "vmess", "trojan", "http", "socks5", "hysteria2", "tuic", "anytls"].includes(proxy.type);
+  if (target === "sing-box") return ["ss", "vmess", "vless", "trojan", "hysteria", "hysteria2", "tuic", "anytls", "http", "socks5", "wireguard", "snell"].includes(proxy.type);
+  if (target === "surge") return ["ss", "vmess", "vless", "trojan", "http", "socks5", "hysteria2", "tuic", "anytls", "snell"].includes(proxy.type);
+  if (target === "surge-mac") return ["ss", "vmess", "vless", "trojan", "http", "socks5", "hysteria2", "tuic", "anytls", "snell", "ssh", "h2-connect"].includes(proxy.type);
+  if (target === "surfboard") return ["ss", "vmess", "vless", "trojan", "http", "socks5", "snell"].includes(proxy.type);
+  if (target === "loon") return ["ss", "ssr", "vmess", "vless", "trojan", "http", "socks5", "hysteria2", "anytls", "snell", "mieru"].includes(proxy.type);
+  if (target === "qx") return ["ss", "ssr", "vmess", "vless", "trojan", "http", "socks5", "anytls", "hysteria2", "mieru"].includes(proxy.type);
+  if (target === "egern") return ["ss", "vmess", "vless", "trojan", "http", "socks5", "hysteria2", "tuic", "anytls", "wireguard", "snell"].includes(proxy.type);
   return false;
 }
 
@@ -278,7 +304,7 @@ async function fetchSubscriptionUrl(
   const timeoutId = setTimeout(() => controller.abort(), timeout);
   try {
     if (!consumeSubrequest(budget)) throw new SubrequestBudgetError(subrequestBudgetMessage(budget));
-    const requestHeaders: Record<string, string> = { "user-agent": userAgent };
+    const requestHeaders: Record<string, string> = { "user-agent": userAgent, accept: "*/*" };
     const etag = cached?.headers.get("x-sub-store-etag");
     const lastModified = cached?.headers.get("x-sub-store-last-modified");
     if (etag) requestHeaders["if-none-match"] = etag;
@@ -430,16 +456,16 @@ function looksLikeStructuredSubscription(text: string) {
   return (
     /^[a-z][a-z0-9+.-]*:\/\//im.test(text)
     || /^\s*(proxies|proxy-groups|rules)\s*:/m.test(text)
-    || /^\s*[\[{]/.test(text)
-    || /^\s*(shadowsocks|vmess|vless|trojan|http|socks5|anytls)\s*=/im.test(text)
-    || /^\s*[^=\n]{1,80}\s*=\s*(ss|shadowsocks|ssr|vmess|vless|trojan|http|https|socks5|socks5-tls|hysteria2|hysteria|anytls|tuic|tuic-v5)\s*,/im.test(text)
+    || isLikelyJsonSubscription(text)
+    || /^\s*(shadowsocks|vmess|vless|trojan|http|socks5|anytls|hysteria2|mieru)\s*=/im.test(text)
+    || /^\s*[^=\n]{1,80}\s*=\s*(ss|shadowsocks|ssr|vmess|vless|trojan|http|https|socks5|socks5-tls|hysteria2|hysteria|anytls|tuic|tuic-v5|snell|ssh|h2-connect|mieru)\s*,/im.test(text)
   );
 }
 
 function parseProxies(raw: string): ProxyNode[] {
   const text = raw.trim();
   if (!text) return [];
-  if (/^\s*[\[{]/.test(text)) return parseJsonProxies(text);
+  if (isLikelyJsonSubscription(text)) return parseJsonProxies(text);
   if (/^\s*proxies\s*:/m.test(text)) return parseYamlProxies(text);
   return parseProxyLines(text);
 }
@@ -469,10 +495,26 @@ function parseYamlProxies(raw: string) {
   try {
     const payload = parseYaml(raw) as { proxies?: unknown };
     const proxies = Array.isArray(payload?.proxies) ? payload.proxies : [];
-    return proxies.map(normalizeProxy).filter(isProxyNode);
+    return proxies.map((item) => normalizeStructuredProxy(item, true)).filter(isProxyNode);
   } catch {
     return [];
   }
+}
+
+function normalizeStructuredProxy(input: unknown, fromMihomoYaml = false): ProxyNode | undefined {
+  const proxy = normalizeProxy(input);
+  if (!proxy) return undefined;
+  if (fromMihomoYaml && proxy.type === "vless" && proxy.network === "xhttp") {
+    const xhttpOpts = proxy["xhttp-opts"];
+    if (xhttpOpts && typeof xhttpOpts === "object" && !Array.isArray(xhttpOpts)) {
+      const ds = (xhttpOpts as Record<string, unknown>)["download-settings"];
+      if (ds && typeof ds === "object" && !Array.isArray(ds)) {
+        // Track native Mihomo download-settings so we do not inject empty reality-opts overrides on re-export.
+        proxy._mihomo_xhttp_download = true;
+      }
+    }
+  }
+  return proxy;
 }
 
 function parseProxyLines(raw: string) {
@@ -480,13 +522,17 @@ function parseProxyLines(raw: string) {
     .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith("#") && !line.startsWith(";") && !/^\[[^\]]+\]$/.test(line))
-    .map((line, index) => parseProxyUri(line, index) || parseClientProxyLine(line, index))
+    .flatMap((line, index) => {
+      const parsed = parseProxyUri(line, index) || parseClientProxyLine(line, index);
+      if (!parsed) return [];
+      return Array.isArray(parsed) ? parsed : [parsed];
+    })
     .filter(isProxyNode);
 }
 
 function parseClientProxyLine(line: string, index: number): ProxyNode | undefined {
   try {
-    if (/^\s*(shadowsocks|vmess|vless|trojan|http|socks5|anytls)\s*=/i.test(line)) return parseQxProxyLine(line, index);
+    if (/^\s*(shadowsocks|vmess|vless|trojan|http|socks5|anytls|hysteria2|mieru)\s*=/i.test(line)) return parseQxProxyLine(line, index);
     if (/^\s*[^=\n]{1,120}\s*=/.test(line)) return parseNamedClientProxyLine(line, index);
     return undefined;
   } catch {
@@ -498,13 +544,21 @@ function parseQxProxyLine(line: string, index: number): ProxyNode | undefined {
   const equalIndex = line.indexOf("=");
   if (equalIndex <= 0) return undefined;
   const kind = line.slice(0, equalIndex).trim().toLowerCase();
-  const parts = splitClientCsv(line.slice(equalIndex + 1));
-  const [server, rawPort] = splitHostPort(parts[0]);
-  const options = parseClientOptions(parts.slice(1));
+  const body = line.slice(equalIndex + 1).trim();
+  const firstComma = body.indexOf(",");
+  const serverPart = firstComma === -1 ? body : body.slice(0, firstComma).trim();
+  const optionsPart = firstComma === -1 ? "" : body.slice(firstComma + 1);
+  const [server, rawPort] = splitHostPort(serverPart);
+  const options = parseQxParameterPairs(optionsPart);
   const name = clientOption(options, "tag") || `${kind}-${index + 1}`;
   const port = Number(rawPort || clientOption(options, "port") || (kind === "http" || kind === "socks5" ? 80 : 443));
   const tls = qxTlsEnabled(options);
   const common = clientCommonOptions(options);
+  const rawTlsAlpn = clientOption(options, "tls-alpn");
+  const decodedAlpn = rawTlsAlpn ? decodeQxAlpn(rawTlsAlpn) : undefined;
+  const alpnFields = rawTlsAlpn
+    ? stripUndefined({ "tls-alpn": rawTlsAlpn, alpn: decodedAlpn })
+    : {};
 
   if (kind === "shadowsocks") {
     return stripUndefined({
@@ -518,6 +572,7 @@ function parseQxProxyLine(line: string, index: number): ProxyNode | undefined {
       "plugin-opts": qxPluginOptions(options),
       udp: optionBoolean(clientOption(options, "udp-relay")),
       tfo: optionBoolean(clientOption(options, "fast-open")),
+      ...alpnFields,
       ...common,
     });
   }
@@ -540,6 +595,7 @@ function parseQxProxyLine(line: string, index: number): ProxyNode | undefined {
       flow: clientOption(options, "flow"),
       udp: optionBoolean(clientOption(options, "udp-relay")),
       tfo: optionBoolean(clientOption(options, "fast-open")),
+      ...alpnFields,
       ...common,
     });
   }
@@ -555,7 +611,53 @@ function parseQxProxyLine(line: string, index: number): ProxyNode | undefined {
       "reality-opts": parseRealityOptions(options),
       udp: optionBoolean(clientOption(options, "udp-relay")),
       tfo: optionBoolean(clientOption(options, "fast-open")),
+      ...alpnFields,
       ...common,
+    });
+  }
+
+  if (kind === "hysteria2") {
+    const salamanderPassword = clientOption(options, "salamander-password");
+    const geckoPassword = clientOption(options, "gecko-password");
+    const obfs = geckoPassword ? "gecko" : salamanderPassword ? "salamander" : clientOption(options, "obfs");
+    return stripUndefined({
+      name,
+      type: "hysteria2",
+      server,
+      port,
+      password: clientOption(options, "password"),
+      ports: clientOption(options, "port-hopping")?.replace(/;/g, ","),
+      "hop-interval": numberOrUndefined(clientOption(options, "port-hopping-interval")),
+      obfs,
+      "obfs-password": geckoPassword || salamanderPassword || clientOption(options, "obfs-password"),
+      sni: clientOption(options, "tls-host") || clientOption(options, "sni"),
+      "tls-pubkey-sha256": clientOption(options, "tls-pubkey-sha256"),
+      "tls-fingerprint": clientOption(options, "tls-cert-sha256"),
+      "tls-no-session-ticket": optionBoolean(clientOption(options, "tls-no-session-ticket")),
+      "tls-no-session-reuse": optionBoolean(clientOption(options, "tls-no-session-reuse")),
+      udp: optionBoolean(clientOption(options, "udp-relay")),
+      tfo: optionBoolean(clientOption(options, "fast-open")),
+      ...alpnFields,
+      ...common,
+    });
+  }
+
+  if (kind === "mieru") {
+    const portRange = clientOption(options, "port-range");
+    return stripUndefined({
+      name,
+      type: "mieru",
+      server,
+      port: portRange ? undefined : port,
+      "port-range": portRange,
+      username: clientOption(options, "username"),
+      password: clientOption(options, "password"),
+      transport: clientOption(options, "transport")?.toUpperCase() || "TCP",
+      multiplexing: clientOption(options, "multiplexing"),
+      "handshake-mode": clientOption(options, "handshake-mode"),
+      "traffic-pattern": clientOption(options, "traffic-pattern"),
+      udp: optionBoolean(clientOption(options, "udp-relay")),
+      tfo: optionBoolean(clientOption(options, "fast-open")),
     });
   }
 
@@ -570,6 +672,7 @@ function parseQxProxyLine(line: string, index: number): ProxyNode | undefined {
       tls,
       udp: optionBoolean(clientOption(options, "udp-relay")),
       tfo: optionBoolean(clientOption(options, "fast-open")),
+      ...alpnFields,
       ...common,
     });
   }
@@ -713,6 +816,9 @@ function parseNamedClientProxyLine(line: string, index: number): ProxyNode | und
   }
 
   if (kind === "snell") {
+    const obfsMode = clientOption(options, "obfs");
+    const obfsHost = clientOption(options, "obfs-host");
+    const obfsUri = clientOption(options, "obfs-uri");
     return stripUndefined({
       ...common,
       name,
@@ -721,8 +827,34 @@ function parseNamedClientProxyLine(line: string, index: number): ProxyNode | und
       port,
       psk: clientOption(options, "psk") || clientOption(options, "password") || positionalValues[0],
       version: numberOrUndefined(clientOption(options, "version")) || 3,
-      obfs: clientOption(options, "obfs"),
-      "obfs-host": clientOption(options, "obfs-host"),
+      mode: clientOption(options, "mode"),
+      "udp-port": numberOrUndefined(clientOption(options, "udp-port")),
+      userkey: clientOption(options, "userkey"),
+      obfs: obfsMode,
+      "obfs-host": obfsHost,
+      "obfs-opts": obfsMode
+        ? stripUndefined({ mode: obfsMode, host: obfsHost, path: obfsUri })
+        : undefined,
+    });
+  }
+
+  if (kind === "mieru") {
+    const rawPort = clientOption(options, "port-range") || rawPortOrDefault(port);
+    const portSpec = isValidMieruPortSpec(String(rawPort));
+    return stripUndefined({
+      ...common,
+      name,
+      type: "mieru",
+      server,
+      port: portSpec?.isRange ? undefined : port,
+      "port-range": portSpec?.isRange ? String(rawPort) : undefined,
+      username: clientOption(options, "username") || positionalValues[0],
+      password: clientOption(options, "password") || positionalValues[1],
+      transport: (clientOption(options, "transport") || clientOption(options, "protocol") || "TCP").toUpperCase(),
+      multiplexing: clientOption(options, "multiplexing"),
+      "handshake-mode": clientOption(options, "handshake-mode"),
+      "traffic-pattern": clientOption(options, "traffic-pattern"),
+      "block-quic": clientOption(options, "block-quic"),
     });
   }
 
@@ -764,7 +896,7 @@ function normalizeClientProxyKind(input: string | undefined) {
   if (value === "https") return "http";
   if (value === "hysteria2" || value === "hysteria 2") return "hysteria2";
   if (value === "tuic-v5") return "tuic";
-  if (["ss", "ssr", "vmess", "vless", "trojan", "http", "socks5", "hysteria2", "tuic", "anytls", "snell", "ssh", "h2-connect"].includes(value)) return value;
+  if (["ss", "ssr", "vmess", "vless", "trojan", "http", "socks5", "hysteria2", "tuic", "anytls", "snell", "ssh", "h2-connect", "mieru"].includes(value)) return value;
   return "";
 }
 
@@ -818,10 +950,20 @@ function clientOption(options: Map<string, string>, key: string) {
   return options.get(key.toLowerCase());
 }
 
+function rawPortOrDefault(port: number) {
+  return Number.isFinite(port) && port > 0 ? String(port) : "";
+}
+
 function clientCommonOptions(options: Map<string, string>) {
+  const rawTlsVerification = clientOption(options, "tls-verification");
+  const tlsVerificationBool = optionBoolean(rawTlsVerification, true);
+  const nameCertVerify = clientOption(options, "server-cert-verify-name")
+    || (rawTlsVerification && tlsVerificationBool === undefined ? rawTlsVerification : undefined);
   return stripUndefined({
-    "skip-cert-verify": optionBoolean(clientOption(options, "skip-cert-verify")) ?? optionBoolean(clientOption(options, "tls-verification"), true),
+    "skip-cert-verify": optionBoolean(clientOption(options, "skip-cert-verify")) ?? tlsVerificationBool,
+    "name-cert-verify": nameCertVerify,
     "client-fingerprint": clientOption(options, "client-fingerprint") || clientOption(options, "fingerprint"),
+    "ech-config": clientOption(options, "ech-config"),
   });
 }
 
@@ -893,7 +1035,7 @@ function parseRealityOptions(options: Map<string, string>) {
   return publicKey ? stripUndefined({ "public-key": publicKey, "short-id": shortId }) : undefined;
 }
 
-function parseProxyUri(line: string, index: number): ProxyNode | undefined {
+function parseProxyUri(line: string, index: number): ProxyNode | ProxyNode[] | undefined {
   try {
     if (line.startsWith("vless://")) return parseVless(line, index);
     if (line.startsWith("anytls://")) return parseAnytls(line, index);
@@ -907,10 +1049,63 @@ function parseProxyUri(line: string, index: number): ProxyNode | undefined {
     if (line.startsWith("tuic://")) return parseTuic(line, index);
     if (line.startsWith("wireguard://") || line.startsWith("wg://")) return parseWireGuard(line, index);
     if (line.startsWith("http://") || line.startsWith("https://")) return parseHttpProxy(line, index);
+    if (/^mierus:\/\//i.test(line)) return parseMieru(line, index);
     return undefined;
   } catch {
     return undefined;
   }
+}
+
+function parseMieru(line: string, index: number): ProxyNode[] {
+  const hashIndex = line.indexOf("#");
+  const content = hashIndex === -1 ? line : line.slice(0, hashIndex);
+  const fragment = hashIndex === -1 ? "" : safeDecodeURIComponent(line.slice(hashIndex + 1));
+  const match = /^mierus:\/\/([^:@/?]+):([^@/?]+)@(\[[^\]]+\]|[^:/?@\s]+)\/?\?(.+)$/i.exec(content);
+  if (!match) return [];
+  const [, rawUser, rawPass, rawServer, query] = match;
+  const server = rawServer.replace(/^\[(.*)\]$/, "$1");
+  const params = new Map<string, string[]>();
+  for (const part of query.split("&")) {
+    if (!part) continue;
+    const eq = part.indexOf("=");
+    const key = eq === -1 ? part : part.slice(0, eq);
+    const val = eq === -1 ? "" : part.slice(eq + 1);
+    const decodedKey = safeDecodeURIComponent(key.replace(/\+/g, "%20")).toLowerCase();
+    const decodedVal = safeDecodeURIComponent(val.replace(/\+/g, "%20"));
+    const list = params.get(decodedKey) || [];
+    list.push(decodedVal);
+    params.set(decodedKey, list);
+  }
+  const ports = params.get("port") || [];
+  const protocols = params.get("protocol") || params.get("transport") || [];
+  if (ports.length === 0 || ports.length !== protocols.length) return [];
+  const baseName = fragment || params.get("profile")?.[0] || `${server}-${index + 1}`;
+  const username = safeDecodeURIComponent(rawUser);
+  const password = safeDecodeURIComponent(rawPass);
+  const multiplexing = params.get("multiplexing")?.[0] || undefined;
+  const handshakeMode = params.get("handshake-mode")?.[0] || undefined;
+  const trafficPattern = params.get("traffic-pattern")?.[0] || undefined;
+  const nodes: ProxyNode[] = [];
+  for (let i = 0; i < ports.length; i += 1) {
+    const portStr = ports[i];
+    const transport = protocols[i].toUpperCase();
+    const spec = isValidMieruPortSpec(portStr);
+    if (!spec || (transport !== "TCP" && transport !== "UDP")) return [];
+    nodes.push(stripUndefined({
+      name: ports.length === 1 ? baseName : `${baseName}:${portStr}/${transport}`,
+      type: "mieru",
+      server,
+      username,
+      password,
+      multiplexing,
+      "handshake-mode": handshakeMode,
+      "traffic-pattern": trafficPattern,
+      transport,
+      port: spec.isRange ? undefined : spec.start,
+      "port-range": spec.isRange ? portStr : undefined,
+    }));
+  }
+  return nodes;
 }
 
 function parseVless(line: string, index: number): ProxyNode {
@@ -918,9 +1113,14 @@ function parseVless(line: string, index: number): ProxyNode {
   const params = url.searchParams;
   const publicKey = params.get("pbk") || params.get("public-key");
   const shortId = params.get("sid") || params.get("short-id");
+  const pqv = params.get("pqv") || params.get("reality-mldsa65-verify") || undefined;
+  const ech = params.get("ech")?.trim() || undefined;
+  const vcn = params.get("vcn")?.trim() || undefined;
+  const mlkem = params.get("support-x25519mlkem768");
+  const supportMlkem = mlkem !== null ? boolParam(mlkem) : undefined;
   // Missing `security` means none per the share-link spec, but many providers omit it while
   // still sending TLS-only parameters; treat those as TLS so existing links keep working.
-  const hasTlsHint = ["sni", "fp", "alpn", "allowInsecure", "insecure"].some((key) => params.has(key));
+  const hasTlsHint = ["sni", "fp", "alpn", "allowInsecure", "insecure", "ech"].some((key) => params.has(key));
   const security = (params.get("security") || (publicKey ? "reality" : hasTlsHint ? "tls" : "none")).toLowerCase();
   const tls = security !== "none";
 
@@ -937,9 +1137,20 @@ function parseVless(line: string, index: number): ProxyNode {
     servername: params.get("sni") || params.get("peer") || undefined,
     alpn: commaList(params.get("alpn")),
     "skip-cert-verify": insecureParam(params),
+    "name-cert-verify": vcn,
     encryption: params.get("encryption") || "none",
     "client-fingerprint": tls ? params.get("fp") || "chrome" : undefined,
-    "reality-opts": tls && publicKey ? stripUndefined({ "public-key": publicKey, "short-id": shortId, "spider-x": params.get("spx") || "/" }) : undefined,
+    _pqv: pqv,
+    _echConfigList: ech,
+    "ech-opts": ech ? { enable: true, config: ech } : undefined,
+    "reality-opts": tls && publicKey
+      ? stripUndefined({
+          "public-key": publicKey,
+          "short-id": shortId,
+          "spider-x": params.get("spx") || "/",
+          ...(supportMlkem ? { "support-x25519mlkem768": true } : {}),
+        })
+      : undefined,
   });
 }
 
@@ -955,6 +1166,19 @@ function parseUriTransport(params: URLSearchParams) {
         path: path || "/",
         headers: host ? { Host: host } : undefined,
         "v2ray-http-upgrade": type === "httpupgrade" ? true : undefined,
+      }),
+    };
+  }
+  if (type === "xhttp" || type === "splithttp") {
+    const extra = parseXhttpExtra(params.get("extra"));
+    const mode = params.get("mode") || undefined;
+    return {
+      network: "xhttp",
+      "xhttp-opts": stripUndefined({
+        path: path || "/",
+        host,
+        mode,
+        ...(extra ? { extra } : {}),
       }),
     };
   }
@@ -977,14 +1201,18 @@ function parseUriTransport(params: URLSearchParams) {
 function parseAnytls(line: string, index: number): ProxyNode {
   const url = new URL(line);
   const params = url.searchParams;
+  const vcn = params.get("vcn")?.trim() || undefined;
   return stripUndefined({
     name: uriName(url, `anytls-${index + 1}`),
     type: "anytls",
     server: uriHostname(url),
     port: Number(url.port || 443),
-    password: safeDecodeURIComponent(url.username),
+    password: uriUserInfoAuth(url),
     sni: params.get("sni") || params.get("peer") || undefined,
     "skip-cert-verify": boolParam(params.get("insecure") || params.get("allowInsecure")),
+    "name-cert-verify": vcn,
+    "disable-reuse": params.has("disable-reuse") ? boolParam(params.get("disable-reuse")) : undefined,
+    "client-metadata": params.get("client-metadata") || undefined,
     "client-fingerprint": params.get("fp") || "chrome",
   });
 }
@@ -994,7 +1222,9 @@ function parseHysteria2(line: string, index: number): ProxyNode {
   const url = new URL(normalized);
   const params = url.searchParams;
   // The hysteria2 URI spec treats the whole userinfo ("user:pass") as the auth string.
-  const auth = url.password ? `${safeDecodeURIComponent(url.username)}:${safeDecodeURIComponent(url.password)}` : safeDecodeURIComponent(url.username);
+  const auth = uriUserInfoAuth(url);
+  const ech = params.get("ech")?.trim() || undefined;
+  const vcn = params.get("vcn")?.trim() || undefined;
   return stripUndefined({
     name: uriName(url, `hysteria2-${index + 1}`),
     type: "hysteria2",
@@ -1005,8 +1235,11 @@ function parseHysteria2(line: string, index: number): ProxyNode {
     sni: params.get("sni") || params.get("peer") || undefined,
     alpn: commaList(params.get("alpn")),
     "skip-cert-verify": boolParam(params.get("insecure") || params.get("allowInsecure")),
+    "name-cert-verify": vcn,
+    _echConfigList: ech,
+    "ech-opts": ech ? { enable: true, config: ech } : undefined,
     obfs: params.get("obfs") || undefined,
-    "obfs-password": params.get("obfs-password") || params.get("salamander-password") || undefined,
+    "obfs-password": params.get("obfs-password") || params.get("salamander-password") || params.get("gecko-password") || undefined,
   });
 }
 
@@ -1052,15 +1285,20 @@ function parseTrojan(line: string, index: number): ProxyNode {
   const url = new URL(line);
   const params = url.searchParams;
   const type = (params.get("type") || "tcp").toLowerCase();
+  const ech = params.get("ech")?.trim() || undefined;
+  const vcn = params.get("vcn")?.trim() || undefined;
   return stripUndefined({
     name: uriName(url, `trojan-${index + 1}`),
     type: "trojan",
     server: uriHostname(url),
     port: Number(url.port || 443),
-    password: safeDecodeURIComponent(url.username),
+    password: uriUserInfoAuth(url),
     sni: params.get("sni") || params.get("peer") || undefined,
     alpn: commaList(params.get("alpn")),
     "skip-cert-verify": boolParam(params.get("allowInsecure") || params.get("insecure")),
+    "name-cert-verify": vcn,
+    _echConfigList: ech,
+    "ech-opts": ech ? { enable: true, config: ech } : undefined,
     "client-fingerprint": params.get("fp") || undefined,
     ...(type === "tcp" ? {} : parseUriTransport(params)),
     udp: true,
@@ -1072,14 +1310,17 @@ function parseVmess(line: string, index: number): ProxyNode | undefined {
     const payload = JSON.parse(decodeBase64UrlText(line.slice("vmess://".length)));
     const tls = payload.tls === "tls";
     const net = String(payload.net || "tcp").toLowerCase();
-    const host = payload.host ? String(payload.host) : undefined;
+    const rawHost = payload.host;
+    const host = Array.isArray(rawHost) ? rawHost.map(String).filter(Boolean).join(",") : rawHost ? String(rawHost) : undefined;
+    const singleHost = Array.isArray(rawHost) ? (rawHost.length > 0 ? String(rawHost[0]) : undefined) : host;
     const path = payload.path ? String(payload.path) : undefined;
+    const mlkem = payload["support-x25519mlkem768"];
     const transport: Record<string, unknown> = { network: net };
     if (net === "ws" || net === "httpupgrade") {
       transport.network = "ws";
       transport["ws-opts"] = stripUndefined({
         path: path || "/",
-        headers: host ? { Host: host } : undefined,
+        headers: singleHost ? { Host: singleHost } : undefined,
         "v2ray-http-upgrade": net === "httpupgrade" ? true : undefined,
       });
     } else if (net === "grpc") {
@@ -1096,9 +1337,10 @@ function parseVmess(line: string, index: number): ProxyNode | undefined {
       alterId: Number(payload.aid || 0),
       cipher: payload.scy || "auto",
       tls,
-      servername: payload.sni || payload.host || undefined,
+      servername: payload.sni || singleHost || undefined,
       alpn: commaList(typeof payload.alpn === "string" ? payload.alpn : null),
       "client-fingerprint": tls && payload.fp ? String(payload.fp) : undefined,
+      ...(mlkem ? { "support-x25519mlkem768": true } : {}),
       ...transport,
       udp: true,
     });
@@ -1412,10 +1654,11 @@ function regexSortProxies(proxies: ProxyNode[], filter: FilterRule) {
   if (expressions.length === 0) return sortProxies(proxies, direction);
 
   // Matched nodes follow expression order; unmatched nodes follow the requested direction.
+  const ranks = new Map<string, number>();
   const buckets: ProxyNode[][] = expressions.map(() => []);
   const unmatched: ProxyNode[] = [];
   for (const proxy of proxies) {
-    const order = regexOrder(expressions, proxy.name);
+    const order = regexOrder(expressions, proxy.name, ranks);
     if (order > 0) buckets[order - 1].push(proxy);
     else unmatched.push(proxy);
   }
@@ -1423,10 +1666,16 @@ function regexSortProxies(proxies: ProxyNode[], filter: FilterRule) {
   return [...buckets.flatMap((bucket) => (direction === "random" ? shuffleProxies(bucket) : bucket)), ...orderedUnmatched];
 }
 
-function regexOrder(expressions: RegExp[], name: string) {
+function regexOrder(expressions: RegExp[], name: string, ranks: Map<string, number>) {
+  const cached = ranks.get(name);
+  if (cached !== undefined) return cached;
   for (let index = 0; index < expressions.length; index += 1) {
-    if (expressions[index].test(name)) return index + 1;
+    if (expressions[index].test(name)) {
+      ranks.set(name, index + 1);
+      return index + 1;
+    }
   }
+  ranks.set(name, 0);
   return 0;
 }
 
@@ -1718,7 +1967,42 @@ function formatInvalidLocalContentError(raw: string) {
     .join("\n");
 }
 
+function prepareMihomoProxy(proxy: ProxyNode): ProxyNode | undefined {
+  if (proxy.type === "masque-surge") return undefined;
+  if (proxy.type === "snell" && !isValidMihomoSnell(proxy)) return undefined;
+  const { _mihomo_xhttp_download: isNativeXhttpDownload, ...rest } = proxy;
+  const prepared: ProxyNode = stripUndefined(rest);
+  if (
+    prepared.type === "vless"
+    && prepared.network === "xhttp"
+    && !isNativeXhttpDownload
+    && prepared["reality-opts"]
+    && prepared["xhttp-opts"]
+    && typeof prepared["xhttp-opts"] === "object"
+    && !Array.isArray(prepared["xhttp-opts"])
+  ) {
+    const xhttpOpts = prepared["xhttp-opts"] as Record<string, unknown>;
+    const ds = xhttpOpts["download-settings"];
+    if (ds && typeof ds === "object" && !Array.isArray(ds)) {
+      const download = ds as Record<string, unknown>;
+      // Block Mihomo from inheriting uplink reality-opts when download-settings uses plain TLS.
+      if (download.tls && !download["reality-opts"]) {
+        prepared["xhttp-opts"] = {
+          ...xhttpOpts,
+          "download-settings": {
+            ...download,
+            "reality-opts": { "public-key": "" },
+          },
+        };
+      }
+    }
+  }
+  return prepared;
+}
+
 function renderMihomoYaml(proxies: ProxyNode[], requestUrl: URL, template?: RoutingTemplateConfig) {
+  const mihomoProxies = proxies.map(prepareMihomoProxy).filter((proxy): proxy is ProxyNode => Boolean(proxy));
+  if (mihomoProxies.length === 0) throw new Error("No supported nodes for mihomo output");
   const config = template || {};
   const mixedPort = config.mixedPort ?? config["mixed-port"] ?? 7890;
   const allowLan = config.allowLan ?? config["allow-lan"] ?? false;
@@ -1732,8 +2016,8 @@ function renderMihomoYaml(proxies: ProxyNode[], requestUrl: URL, template?: Rout
     "log-level": logLevel,
     ...(config.dns ? { dns: config.dns } : {}),
     ...(config.sniffer ? { sniffer: config.sniffer } : {}),
-    proxies: proxies.map(stripUndefined),
-    "proxy-groups": renderTemplateProxyGroups(proxies, proxyGroups),
+    proxies: mihomoProxies,
+    "proxy-groups": renderTemplateProxyGroups(mihomoProxies, proxyGroups),
     ...(ruleProviders ? { "rule-providers": ruleProviders } : {}),
     rules: config.rules && config.rules.length > 0 ? config.rules : ["MATCH,🚀 节点选择"],
   };
@@ -1817,6 +2101,86 @@ function renderEgernYaml(proxies: ProxyNode[]) {
   return stringifyYaml({ proxies: list });
 }
 
+function appendSurgeTlsExtras(entries: Array<[string, unknown]>, proxy: ProxyNode, tlsEnabled: boolean) {
+  if (!tlsEnabled) return;
+  entries.push(["server-cert-verify-name", proxy["name-cert-verify"]]);
+  const fp = normalizeSurgeClientFingerprint(proxy._surge_client_fingerprint ?? proxy["client-fingerprint"]);
+  if (fp) entries.push(["client-fingerprint", fp]);
+  const ech = getEchConfigList(proxy);
+  if (ech) entries.push(["ech-config", ech]);
+}
+
+function appendSurgeVlessXhttp(entries: Array<[string, unknown]>, proxy: ProxyNode): boolean {
+  const xhttp = proxy["xhttp-opts"] as Record<string, unknown> | undefined;
+  if (xhttp?.["download-settings"]) return false;
+  entries.push(["xhttp", true]);
+  if (xhttp?.mode) entries.push(["xhttp-mode", xhttp.mode]);
+  if (xhttp?.path) entries.push(["xhttp-path", xhttp.path]);
+  const host = getXhttpHost(xhttp);
+  if (host) entries.push(["xhttp-host", host]);
+  if (xhttp?.["no-grpc-header"] !== undefined) entries.push(["xhttp-no-grpc-header", xhttp["no-grpc-header"]]);
+  if (xhttp?.["x-padding-bytes"]) entries.push(["xhttp-padding-bytes", xhttp["x-padding-bytes"]]);
+  if (xhttp?.["uplink-http-method"]) entries.push(["xhttp-uplink-http-method", xhttp["uplink-http-method"]]);
+  return true;
+}
+
+function toSurgeSnellLine(proxy: ProxyNode, name: string, entries: Array<[string, unknown]>) {
+  const version = Number(proxy.version ?? 3);
+  const psk = proxy.psk || proxy.password;
+  if (version === 6) {
+    const obfsMode = getSnellObfsMode(proxy);
+    if (obfsMode || !isValidSnellV6Psk(psk)) return undefined;
+    const mode = normalizeSnellV6Mode(proxy.mode);
+    if (proxy.mode !== undefined && proxy.mode !== "" && !mode) return undefined;
+    entries.unshift(["psk", psk], ["version", version], ["mode", mode], ["udp-port", proxy["udp-port"]]);
+    return joinTextProxy(`${name}=snell,${proxy.server},${proxy.port}`, entries);
+  }
+  const obfsOpts = proxy["obfs-opts"] as Record<string, unknown> | undefined;
+  entries.unshift(
+    ["psk", psk],
+    ["version", version],
+    ["udp-port", proxy["udp-port"]],
+    ["obfs", obfsOpts?.mode || proxy.obfs],
+    ["obfs-host", obfsOpts?.host || proxy["obfs-host"]],
+    ["obfs-uri", obfsOpts?.path],
+  );
+  return joinTextProxy(`${name}=snell,${proxy.server},${proxy.port}`, entries);
+}
+
+function toSurgeVlessLine(proxy: ProxyNode, name: string, entries: Array<[string, unknown]>) {
+  const network = String(proxy.network || "tcp").toLowerCase();
+  const reality = proxy["reality-opts"] as Record<string, unknown> | undefined;
+  const encryption = normalizeVlessEncryption(proxy.encryption);
+  if (encryption && /[,\r\n"']/.test(encryption)) return undefined;
+  entries.unshift(["username", proxy.uuid]);
+  if (network === "ws") {
+    appendWsOptions(entries, proxy, "surge");
+  } else if (network === "grpc") {
+    const grpcOpts = proxy["grpc-opts"] as Record<string, unknown> | undefined;
+    entries.push(["grpc", true], ["grpc-service-name", grpcOpts?.["grpc-service-name"]]);
+  } else if (network === "xhttp") {
+    if (!appendSurgeVlessXhttp(entries, proxy)) return undefined;
+  } else if (!["tcp", "raw", "none"].includes(network)) {
+    return undefined;
+  }
+  if (proxy.flow) entries.push(["flow", proxy.flow]);
+  if (encryption) entries.push(["encryption", encryption]);
+  if (reality?.["public-key"]) {
+    entries.push(["reality-public-key", reality["public-key"]], ["reality-short-id", reality["short-id"]]);
+    const pqv = typeof proxy._pqv === "string" ? proxy._pqv.trim() : "";
+    if (pqv && /^[A-Za-z0-9+/_-]+={0,2}$/.test(pqv)) {
+      entries.push(["reality-mldsa65-verify", pqv]);
+    }
+    entries.push(["sni", proxy.servername || proxy.sni]);
+    const fp = normalizeSurgeClientFingerprint(proxy._surge_client_fingerprint ?? proxy["client-fingerprint"]);
+    if (fp) entries.push(["client-fingerprint", fp]);
+  } else {
+    entries.push(["tls", proxy.tls], ["sni", proxy.servername || proxy.sni]);
+    appendSurgeTlsExtras(entries, proxy, Boolean(proxy.tls));
+  }
+  return joinTextProxy(`${name}=vless,${proxy.server},${proxy.port}`, entries);
+}
+
 function toSurgeProxyLine(proxy: ProxyNode) {
   const name = sanitizeTextProxyName(proxy.name);
   const base = `${name}=${surgeType(proxy)},${proxy.server},${proxy.port}`;
@@ -1830,32 +2194,41 @@ function toSurgeProxyLine(proxy: ProxyNode) {
   if (proxy.type === "vmess") {
     entries.unshift(["username", proxy.uuid], ["encrypt-method", proxy.cipher || "auto"], ["tls", proxy.tls], ["sni", proxy.servername]);
     appendWsOptions(entries, proxy, "surge");
+    appendSurgeTlsExtras(entries, proxy, Boolean(proxy.tls));
     return joinTextProxy(base, entries);
+  }
+  if (proxy.type === "vless") {
+    return toSurgeVlessLine(proxy, name, entries);
   }
   if (proxy.type === "trojan") {
     entries.unshift(["password", proxy.password], ["sni", proxy.sni || proxy.servername]);
+    appendWsOptions(entries, proxy, "surge");
+    appendSurgeTlsExtras(entries, proxy, true);
     return joinTextProxy(base, entries);
   }
   if (proxy.type === "http" || proxy.type === "socks5") {
     entries.unshift(["username", proxy.username], ["password", proxy.password], ["tls", proxy.tls], ["sni", proxy.sni || proxy.servername]);
+    appendSurgeTlsExtras(entries, proxy, Boolean(proxy.tls));
     return joinTextProxy(base, entries);
   }
   if (proxy.type === "hysteria2") {
     entries.unshift(["password", proxy.password], ["sni", proxy.sni]);
     if (proxy.obfs) entries.push(["obfs", proxy.obfs], ["obfs-password", proxy["obfs-password"]]);
+    appendSurgeTlsExtras(entries, proxy, true);
     return joinTextProxy(base, entries);
   }
   if (proxy.type === "tuic") {
     entries.unshift(["uuid", proxy.uuid], ["password", proxy.password], ["sni", proxy.sni]);
+    appendSurgeTlsExtras(entries, proxy, true);
     return joinTextProxy(`${name}=tuic-v5,${proxy.server},${proxy.port}`, entries);
   }
   if (proxy.type === "anytls") {
     entries.unshift(["password", proxy.password], ["sni", proxy.sni || proxy.servername]);
+    appendSurgeTlsExtras(entries, proxy, true);
     return joinTextProxy(base, entries);
   }
   if (proxy.type === "snell") {
-    entries.unshift(["psk", proxy.psk || proxy.password], ["version", proxy.version || 3]);
-    return joinTextProxy(`${name}=snell,${proxy.server},${proxy.port}`, entries);
+    return toSurgeSnellLine(proxy, name, entries);
   }
   return undefined;
 }
@@ -1863,23 +2236,38 @@ function toSurgeProxyLine(proxy: ProxyNode) {
 function toSurgeMacProxyLine(proxy: ProxyNode) {
   if (proxy.type === "ssh") {
     const entries = commonTextOptions(proxy);
-    entries.unshift(["username", proxy.username], ["password", proxy.password], ["private-key", proxy["private-key"]]);
+    entries.unshift(
+      ["username", proxy.username],
+      ["password", proxy.password],
+      ["private-key", proxy["private-key"]],
+      ["host-key", proxy["host-key"]],
+    );
     return joinTextProxy(`${sanitizeTextProxyName(proxy.name)}=ssh,${proxy.server},${proxy.port}`, entries);
   }
   if (proxy.type === "snell") {
-    const entries = commonTextOptions(proxy);
-    entries.unshift(["psk", proxy.psk || proxy.password], ["version", proxy.version || 3]);
-    return joinTextProxy(`${sanitizeTextProxyName(proxy.name)}=snell,${proxy.server},${proxy.port}`, entries);
+    return toSurgeSnellLine(proxy, sanitizeTextProxyName(proxy.name), commonTextOptions(proxy));
   }
   if (proxy.type === "h2-connect") {
     const entries = commonTextOptions(proxy);
     entries.unshift(["username", proxy.username], ["password", proxy.password], ["tls", proxy.tls], ["sni", proxy.sni || proxy.servername]);
+    appendSurgeTlsExtras(entries, proxy, Boolean(proxy.tls));
     return joinTextProxy(`${sanitizeTextProxyName(proxy.name)}=h2-connect,${proxy.server},${proxy.port}`, entries);
   }
   return toSurgeProxyLine(proxy);
 }
 
 function toSurfboardProxyLine(proxy: ProxyNode) {
+  if (proxy.type === "snell") {
+    const version = Number(proxy.version ?? 1);
+    if (![1, 2, 3, 4, 5, 6].includes(version)) return undefined;
+    return toSurgeSnellLine(proxy, sanitizeTextProxyName(proxy.name), commonTextOptions(proxy));
+  }
+  if (proxy.type === "vless") {
+    const entries = commonTextOptions(proxy);
+    if (proxy["block-quic"]) entries.push(["block-quic", proxy["block-quic"]]);
+    if (proxy["underlying-proxy"]) entries.push(["underlying-proxy", proxy["underlying-proxy"]]);
+    return toSurgeVlessLine(proxy, sanitizeTextProxyName(proxy.name), entries);
+  }
   return ["ss", "vmess", "trojan", "http", "socks5"].includes(proxy.type)
     ? toSurgeProxyLine(proxy)
     : undefined;
@@ -1898,7 +2286,17 @@ function renderTarget(proxies: ProxyNode[], target: SubscriptionTarget, requestU
     case "v2ray": return base64Utf8(renderProxyUris(proxies));
     case "uri":
     case "shadowrocket": return renderProxyUris(proxies);
-    case "json": return JSON.stringify({ proxies }, null, 2);
+    case "json":
+      return JSON.stringify(
+        {
+          proxies: proxies.map((proxy) => {
+            const { _mihomo_xhttp_download: _internal, ...rest } = proxy;
+            return rest;
+          }),
+        },
+        null,
+        2,
+      );
     case "mihomo":
     case "stash":
     default: return renderMihomoYaml(proxies, requestUrl, template);
@@ -2013,6 +2411,34 @@ function surgeType(proxy: ProxyNode) {
   return proxy.type;
 }
 
+function appendLoonTransportOptions(entries: Array<[string, unknown]>, proxy: ProxyNode) {
+  const network = String(proxy.network || "tcp").toLowerCase();
+  if (network === "ws") {
+    entries.push(["transport", "ws"]);
+    appendWsOptions(entries, proxy, "loon");
+    return;
+  }
+  if (network === "grpc") {
+    const grpcOpts = proxy["grpc-opts"] as Record<string, unknown> | undefined;
+    entries.push(["transport", "grpc"], ["grpc-service-name", grpcOpts?.["grpc-service-name"]]);
+    return;
+  }
+  if (network === "xhttp") {
+    const xhttpOpts = proxy["xhttp-opts"] as Record<string, unknown> | undefined;
+    entries.push(
+      ["transport", "xhttp"],
+      ["path", xhttpOpts?.path || "/"],
+      ["host", getXhttpHost(xhttpOpts)],
+      ["xhttp-mode", xhttpOpts?.mode],
+      ["xhttp-no-grpc-header", xhttpOpts?.["no-grpc-header"]],
+      ["xhttp-padding-bytes", xhttpOpts?.["x-padding-bytes"]],
+      ["xhttp-uplink-method", xhttpOpts?.["uplink-http-method"]],
+    );
+    return;
+  }
+  entries.push(["transport", network]);
+}
+
 function toLoonProxyLine(proxy: ProxyNode) {
   const name = sanitizeTextProxyName(proxy.name);
   const entries = commonTextOptions(proxy);
@@ -2028,14 +2454,26 @@ function toLoonProxyLine(proxy: ProxyNode) {
     );
   }
   if (proxy.type === "vmess" || proxy.type === "vless") {
-    entries.unshift(["transport", proxy.network || "tcp"], ["over-tls", proxy.tls], ["sni", proxy.servername], ["flow", proxy.flow]);
-    appendWsOptions(entries, proxy, "loon");
+    const network = String(proxy.network || "tcp").toLowerCase();
+    const sniKey = network === "grpc" || network === "xhttp" ? "sni" : "tls-name";
+    const encryption = proxy.type === "vless" ? normalizeVlessEncryption(proxy.encryption) : undefined;
+    const head: Array<[string, unknown]> = [];
+    appendLoonTransportOptions(head, proxy);
+    if (network !== "grpc") head.push(["over-tls", proxy.tls]);
+    head.push([sniKey, proxy.servername], ["flow", proxy.flow]);
+    if (encryption) head.push(["encryption", encryption]);
+    entries.unshift(...head);
     appendRealityOptions(entries, proxy);
     const method = proxy.type === "vmess" ? proxy.cipher || "auto" : "none";
     return joinTextProxy(`${name}=${proxy.type},${proxy.server},${proxy.port},${method},${quoteTextValue(proxy.uuid)}`, entries);
   }
   if (proxy.type === "trojan" || proxy.type === "anytls") {
-    entries.unshift(["sni", proxy.sni || proxy.servername]);
+    const network = String(proxy.network || "tcp").toLowerCase();
+    const sniKey = proxy.type === "trojan" && (network === "grpc" || network === "xhttp") ? "sni" : "tls-name";
+    const head: Array<[string, unknown]> = [];
+    if (proxy.type === "trojan" && network !== "tcp") appendLoonTransportOptions(head, proxy);
+    head.push([proxy.type === "trojan" && network === "tcp" ? "sni" : sniKey, proxy.sni || proxy.servername]);
+    entries.unshift(...head);
     appendRealityOptions(entries, proxy);
     return joinTextProxy(`${name}=${proxy.type},${proxy.server},${proxy.port},${quoteTextValue(proxy.password)}`, entries);
   }
@@ -2044,14 +2482,66 @@ function toLoonProxyLine(proxy: ProxyNode) {
     return joinTextProxy(`${name}=${proxy.type === "socks5" ? "socks5" : "http"},${proxy.server},${proxy.port}`, entries);
   }
   if (proxy.type === "hysteria2") {
-    entries.unshift(["tls-name", proxy.sni], ["obfs", proxy.obfs], ["obfs-password", proxy["obfs-password"]]);
+    const obfs = String(proxy.obfs || "").toLowerCase();
+    if (obfs === "gecko") {
+      if (!proxy["obfs-password"]) return undefined;
+      entries.unshift(["tls-name", proxy.sni], ["gecko-password", proxy["obfs-password"]]);
+    } else {
+      entries.unshift(["tls-name", proxy.sni], ["obfs", proxy.obfs], ["obfs-password", proxy["obfs-password"]]);
+    }
     return joinTextProxy(`${name}=Hysteria2,${proxy.server},${proxy.port},${quoteTextValue(proxy.password)}`, entries);
+  }
+  if (proxy.type === "snell") {
+    const version = Number(proxy.version);
+    const psk = proxy.psk || proxy.password;
+    if (![4, 5].includes(version) || !psk) return undefined;
+    const obfsMode = getSnellObfsMode(proxy);
+    if (proxy.plugin || (obfsMode && !["none", "http"].includes(obfsMode))) return undefined;
+    const obfsOpts = proxy["obfs-opts"] as Record<string, unknown> | undefined;
+    const snellEntries: Array<[string, unknown]> = [["version", version]];
+    if (obfsMode === "http") {
+      snellEntries.push(["obfs", "http"], ["obfs-host", obfsOpts?.host || proxy["obfs-host"]], ["obfs-uri", obfsOpts?.path]);
+    }
+    if (proxy.udp !== undefined) snellEntries.push(["udp", proxy.udp]);
+    if (proxy["block-quic"] === "on" || proxy["block-quic"] === "off") {
+      snellEntries.push(["block-quic", proxy["block-quic"] === "on"]);
+    }
+    return joinTextProxy(`${name}=snell,${proxy.server},${proxy.port},${quoteTextValue(psk)}`, snellEntries);
+  }
+  if (proxy.type === "mieru") {
+    const port = proxy["port-range"] || proxy.port;
+    if (!proxy.server || !port || !proxy.username || !proxy.password) return undefined;
+    const server = String(proxy.server).includes(":") ? `[${proxy.server}]` : proxy.server;
+    const mieruEntries: Array<[string, unknown]> = [];
+    if (proxy.udp) mieruEntries.push(["udp", true]);
+    if (proxy["block-quic"] === "on" || proxy["block-quic"] === true) mieruEntries.push(["block-quic", true]);
+    if (proxy["block-quic"] === "off" || proxy["block-quic"] === false) mieruEntries.push(["block-quic", false]);
+    if (proxy["traffic-pattern"]) mieruEntries.push(["traffic-pattern", proxy["traffic-pattern"]]);
+    return joinTextProxy(
+      `${name}=mieru,${server},${port},${quoteTextValue(proxy.username)},${quoteTextValue(proxy.password)}`,
+      mieruEntries,
+    );
   }
   return undefined;
 }
 
+function qxCommonOptions(proxy: ProxyNode): Array<[string, unknown]> {
+  const entries: Array<[string, unknown]> = [];
+  if (proxy["name-cert-verify"]) {
+    entries.push(["tls-verification", proxy["name-cert-verify"]]);
+  } else if (proxy["skip-cert-verify"] !== undefined) {
+    entries.push(["tls-verification", !proxy["skip-cert-verify"]]);
+  }
+  const tlsAlpn = typeof proxy["tls-alpn"] === "string" && proxy["tls-alpn"].trim()
+    ? proxy["tls-alpn"].trim()
+    : encodeQxAlpn(proxy.alpn);
+  if (tlsAlpn) entries.push(["tls-alpn", tlsAlpn]);
+  entries.push(["udp-relay", proxy.udp], ["fast-open", proxy.tfo || proxy["fast-open"]]);
+  return entries;
+}
+
 function toQxProxyLine(proxy: ProxyNode) {
-  const entries = commonTextOptions(proxy);
+  const entries = qxCommonOptions(proxy);
   entries.push(["tag", sanitizeQxTag(proxy.name)]);
 
   if (proxy.type === "ss") {
@@ -2074,9 +2564,103 @@ function toQxProxyLine(proxy: ProxyNode) {
     appendQxRealityOptions(entries, proxy);
     return joinTextProxy(`${proxy.type}=${proxy.server}:${proxy.port}`, entries);
   }
+  if (proxy.type === "hysteria2") {
+    const obfs = String(proxy.obfs || "salamander").toLowerCase();
+    if (!["salamander", "gecko"].includes(obfs)) return undefined;
+    const obfsPassword = proxy["obfs-password"] ? String(proxy["obfs-password"]) : "";
+    if (obfsPassword && utf8ByteLengthOf(obfsPassword) < 4) return undefined;
+    if (obfs === "gecko" && !obfsPassword) return undefined;
+    const interval = Number(proxy["hop-interval"]);
+    const head: Array<[string, unknown]> = [
+      ["password", proxy.password],
+      ["port-hopping", proxy.ports ? String(proxy.ports).replace(/;/g, ",") : undefined],
+      ["port-hopping-interval", Number.isInteger(interval) && interval >= 5 && interval <= 3600 ? interval : undefined],
+      [obfs === "gecko" ? "gecko-password" : "salamander-password", obfsPassword || undefined],
+      ["tls-host", proxy.sni],
+      ["tls-pubkey-sha256", proxy["tls-pubkey-sha256"]],
+      ["tls-no-session-ticket", proxy["tls-no-session-ticket"]],
+      ["tls-no-session-reuse", proxy["tls-no-session-reuse"]],
+      ["tls-cert-sha256", proxy["tls-fingerprint"]],
+    ];
+    entries.unshift(...head);
+    return joinTextProxy(`hysteria2=${proxy.server}:${proxy.port}`, entries);
+  }
+  if (proxy.type === "mieru") {
+    const port = proxy["port-range"] || proxy.port;
+    if (!proxy.server || !port || !proxy.username || !proxy.password) return undefined;
+    const mieruEntries: Array<[string, unknown]> = [
+      ["username", proxy.username],
+      ["password", proxy.password],
+      ["port-range", proxy["port-range"]],
+      ["transport", proxy.transport || "TCP"],
+      ["multiplexing", proxy.multiplexing],
+      ["handshake-mode", proxy["handshake-mode"]],
+      ["traffic-pattern", proxy["traffic-pattern"]],
+      ["udp-relay", proxy.udp],
+      ["fast-open", proxy.tfo || proxy["fast-open"]],
+      ["tag", sanitizeQxTag(proxy.name)],
+    ];
+    const basePort = proxy["port-range"] ? String(proxy["port-range"]).split("-")[0] : proxy.port;
+    return joinTextProxy(`mieru=${proxy.server}:${basePort}`, mieruEntries);
+  }
   if (proxy.type === "http" || proxy.type === "socks5") {
     entries.unshift(["username", proxy.username], ["password", proxy.password], ["over-tls", proxy.tls]);
     return joinTextProxy(`${proxy.type === "socks5" ? "socks5" : "http"}=${proxy.server}:${proxy.port}`, entries);
+  }
+  return undefined;
+}
+
+function egernTransport(proxy: ProxyNode) {
+  const network = String(proxy.network || "tcp").toLowerCase();
+  const wsOpts = proxy["ws-opts"] as { path?: unknown; headers?: Record<string, unknown>; "v2ray-http-upgrade"?: unknown } | undefined;
+  const sni = proxy.servername || proxy.sni;
+  if (network === "httpupgrade" || (network === "ws" && wsOpts?.["v2ray-http-upgrade"])) {
+    if (proxy["reality-opts"]) return undefined;
+    const upgradeOpts = stripUndefined({
+      path: wsOpts?.path || "/",
+      headers: wsOpts?.headers,
+    });
+    return proxy.tls
+      ? { http_upgrade_tls: stripUndefined({ ...upgradeOpts, sni, skip_tls_verify: proxy["skip-cert-verify"] }) }
+      : { http_upgrade: upgradeOpts };
+  }
+  if (network === "ws") {
+    return {
+      [proxy.tls ? "wss" : "ws"]: stripUndefined({
+        path: wsOpts?.path || "/",
+        headers: wsOpts?.headers,
+        sni: proxy.tls ? sni : undefined,
+        skip_tls_verify: proxy.tls ? proxy["skip-cert-verify"] : undefined,
+      }),
+    };
+  }
+  if (network === "grpc") {
+    const grpcOpts = proxy["grpc-opts"] as Record<string, unknown> | undefined;
+    return {
+      grpc: stripUndefined({
+        service_name: grpcOpts?.["grpc-service-name"],
+        sni: proxy.tls ? sni : undefined,
+        skip_tls_verify: proxy.tls ? proxy["skip-cert-verify"] : undefined,
+      }),
+    };
+  }
+  if (network === "xhttp") {
+    const xhttpOpts = proxy["xhttp-opts"] as Record<string, unknown> | undefined;
+    const reality = egernRealityOptions(proxy);
+    return {
+      xhttp: stripUndefined({
+        path: xhttpOpts?.path || "/",
+        host: getXhttpHost(xhttpOpts),
+        mode: xhttpOpts?.mode,
+        headers: xhttpOpts?.headers,
+        tls: Boolean(proxy.tls || reality),
+        sni: proxy.tls || reality ? sni : undefined,
+        reality,
+        alpn: singBoxAlpn(proxy.alpn),
+        skip_tls_verify: proxy.tls && !reality ? proxy["skip-cert-verify"] : undefined,
+        extra: xhttpOpts?.extra,
+      }),
+    };
   }
   return undefined;
 }
@@ -2094,6 +2678,12 @@ function toEgernProxy(proxy: ProxyNode) {
     return stripUndefined({ ...common, type: "shadowsocks", method: proxy.cipher, password: proxy.password });
   }
   if (proxy.type === "vmess" || proxy.type === "vless") {
+    let encryption: string | undefined;
+    if (proxy.type === "vless") {
+      encryption = normalizeVlessEncryption(proxy.encryption);
+      if (encryption && !isValidEgernVlessEncryption(encryption)) return undefined;
+    }
+    const transport = egernTransport(proxy);
     return stripUndefined({
       ...common,
       type: proxy.type,
@@ -2101,14 +2691,17 @@ function toEgernProxy(proxy: ProxyNode) {
       alter_id: proxy.alterId,
       security: proxy.type === "vmess" ? proxy.cipher || "auto" : undefined,
       flow: proxy.flow,
+      ...(encryption ? { encryption } : {}),
       tls: proxy.tls,
       sni: proxy.servername,
       network: proxy.network,
+      ...(transport ? { transport } : {}),
       ws_opts: egernWsOptions(proxy),
       reality: egernRealityOptions(proxy),
     });
   }
   if (proxy.type === "trojan" || proxy.type === "anytls" || proxy.type === "hysteria2") {
+    const transport = proxy.type === "trojan" ? egernTransport(proxy) : undefined;
     return stripUndefined({
       ...common,
       type: proxy.type,
@@ -2117,6 +2710,7 @@ function toEgernProxy(proxy: ProxyNode) {
       skip_tls_verify: proxy["skip-cert-verify"],
       obfs: proxy.obfs,
       obfs_password: proxy["obfs-password"],
+      ...(transport ? { transport } : {}),
       reality: egernRealityOptions(proxy),
     });
   }
@@ -2139,6 +2733,26 @@ function toEgernProxy(proxy: ProxyNode) {
       skip_tls_verify: proxy["skip-cert-verify"],
     });
   }
+  if (proxy.type === "snell") {
+    const version = Number(proxy.version ?? 3);
+    const psk = proxy.psk || proxy.password;
+    if (![4, 5, 6].includes(version) || !psk) return undefined;
+    if (version === 6) {
+      if (getSnellObfsMode(proxy) || !isValidSnellV6Psk(psk)) return undefined;
+      const mode = normalizeSnellV6Mode(proxy.mode);
+      if (proxy.mode !== undefined && proxy.mode !== "" && !mode) return undefined;
+      return stripUndefined({ ...common, type: "snell", psk, version, mode });
+    }
+    const obfsOpts = proxy["obfs-opts"] as Record<string, unknown> | undefined;
+    return stripUndefined({
+      ...common,
+      type: "snell",
+      psk,
+      version,
+      obfs: obfsOpts?.mode || proxy.obfs,
+      obfs_host: obfsOpts?.host || proxy["obfs-host"],
+    });
+  }
   if (proxy.type === "wireguard") {
     return stripUndefined({
       ...common,
@@ -2154,8 +2768,8 @@ function toEgernProxy(proxy: ProxyNode) {
 }
 
 function egernWsOptions(proxy: ProxyNode) {
-  const wsOpts = proxy["ws-opts"] as { path?: unknown; headers?: Record<string, unknown> } | undefined;
-  if (proxy.network !== "ws") return undefined;
+  const wsOpts = proxy["ws-opts"] as { path?: unknown; headers?: Record<string, unknown>; "v2ray-http-upgrade"?: unknown } | undefined;
+  if (proxy.network !== "ws" || wsOpts?.["v2ray-http-upgrade"]) return undefined;
   return stripUndefined({ path: wsOpts?.path || "/", headers: wsOpts?.headers });
 }
 
@@ -2174,10 +2788,11 @@ function commonTextOptions(proxy: ProxyNode): Array<[string, unknown]> {
 }
 
 function appendWsOptions(entries: Array<[string, unknown]>, proxy: ProxyNode, target: "surge" | "loon") {
-  const wsOpts = proxy["ws-opts"] as { path?: unknown; headers?: Record<string, unknown> } | undefined;
+  const wsOpts = proxy["ws-opts"] as { path?: unknown; headers?: Record<string, unknown>; "v2ray-http-upgrade"?: unknown } | undefined;
   if (proxy.network !== "ws") return;
   if (target === "surge") {
     entries.push(["ws", true], ["ws-path", wsOpts?.path || "/"], ["ws-headers", wsHeaderHost(wsOpts)]);
+    if (wsOpts?.["v2ray-http-upgrade"]) entries.push(["ws-http-upgrade", true]);
   } else {
     entries.push(["path", wsOpts?.path || "/"], ["host", wsHeaderHost(wsOpts)]);
   }
@@ -2234,11 +2849,11 @@ function quoteTextValue(value: unknown) {
 }
 
 function sanitizeTextProxyName(name: string) {
-  return name.replace(/[=,\r\n]/g, " ").trim() || "proxy";
+  return sanitizeSurgeName(name);
 }
 
 function sanitizeQxTag(name: string) {
-  return name.replace(/[,\r\n]/g, " ").trim() || "proxy";
+  return sanitizeQxName(name);
 }
 
 function wsHeaderHost(wsOpts: { headers?: Record<string, unknown> } | undefined) {
@@ -2289,9 +2904,32 @@ function renderSingBoxJson(proxies: ProxyNode[]) {
   );
 }
 
+function singBoxDomainResolver(proxy: ProxyNode) {
+  const raw = proxy._domain_resolver;
+  if (!raw) return undefined;
+  if (typeof raw === "string") return { server: raw };
+  if (typeof raw === "object" && !Array.isArray(raw)) return { ...(raw as Record<string, unknown>) };
+  return undefined;
+}
+
+function normalizeAllowedIps(value: unknown): string[] | undefined {
+  if (Array.isArray(value)) {
+    const list = value.map((item) => String(item).trim()).filter(Boolean);
+    return list.length > 0 ? list : undefined;
+  }
+  if (typeof value === "string") {
+    const list = value.split(",").map((item) => item.trim()).filter(Boolean);
+    return list.length > 0 ? list : undefined;
+  }
+  return undefined;
+}
+
 function toSingBoxOutbound(proxy: ProxyNode): SingBoxOutbound | undefined {
+  const domainResolver = singBoxDomainResolver(proxy);
+  const attachCommon = (outbound: SingBoxOutbound) => (domainResolver ? { ...outbound, domain_resolver: domainResolver } : outbound);
+
   if (proxy.type === "vless") {
-    return stripUndefined({
+    return attachCommon(stripUndefined({
       type: "vless",
       tag: proxy.name,
       server: proxy.server,
@@ -2301,24 +2939,26 @@ function toSingBoxOutbound(proxy: ProxyNode): SingBoxOutbound | undefined {
       packet_encoding: "xudp",
       tls: proxy.tls ? singBoxTls(proxy, proxy.servername, { utls: "always" }) : undefined,
       transport: singBoxTransport(proxy),
-    });
+    }));
   }
 
   if (proxy.type === "hysteria2") {
-    return stripUndefined({
+    return attachCommon(stripUndefined({
       type: "hysteria2",
       tag: proxy.name,
       server: proxy.server,
       server_port: proxy.ports ? undefined : proxy.port,
       server_ports: singBoxServerPorts(proxy.ports),
       password: proxy.password,
+      bbr_profile: proxy["bbr-profile"],
+      disable_chrome_parrot: proxy["disable-chrome-parrot"] !== undefined ? Boolean(proxy["disable-chrome-parrot"]) : undefined,
       obfs: proxy.obfs ? { type: proxy.obfs, password: proxy["obfs-password"] } : undefined,
       tls: { enabled: true, server_name: proxy.sni, insecure: Boolean(proxy["skip-cert-verify"]), alpn: singBoxAlpn(proxy.alpn) },
-    });
+    }));
   }
 
   if (proxy.type === "hysteria") {
-    return stripUndefined({
+    return attachCommon(stripUndefined({
       type: "hysteria",
       tag: proxy.name,
       server: proxy.server,
@@ -2328,27 +2968,28 @@ function toSingBoxOutbound(proxy: ProxyNode): SingBoxOutbound | undefined {
       down_mbps: numberOrUndefined(proxy.down),
       obfs: proxy.obfs ? String(proxy.obfs) : undefined,
       tls: { enabled: true, server_name: proxy.sni, insecure: Boolean(proxy["skip-cert-verify"]) },
-    });
+    }));
   }
 
   if (proxy.type === "anytls") {
-    return stripUndefined({
+    return attachCommon(stripUndefined({
       type: "anytls",
       tag: proxy.name,
       server: proxy.server,
       server_port: proxy.port,
       password: proxy.password,
+      client_metadata: proxy["client-metadata"] !== undefined ? String(proxy["client-metadata"]) : undefined,
       tls: {
         enabled: true,
         server_name: proxy.sni || proxy.servername,
         insecure: Boolean(proxy["skip-cert-verify"]),
         utls: { enabled: true, fingerprint: proxy["client-fingerprint"] || "chrome" },
       },
-    });
+    }));
   }
 
   if (proxy.type === "tuic") {
-    return stripUndefined({
+    return attachCommon(stripUndefined({
       type: "tuic",
       tag: proxy.name,
       server: proxy.server,
@@ -2358,12 +2999,32 @@ function toSingBoxOutbound(proxy: ProxyNode): SingBoxOutbound | undefined {
       congestion_control: proxy["congestion-controller"],
       udp_relay_mode: proxy["udp-relay-mode"],
       zero_rtt_handshake: proxy["reduce-rtt"],
-      tls: { enabled: true, server_name: proxy.sni, insecure: Boolean(proxy["skip-cert-verify"]) },
-    });
+      tls: stripUndefined({ enabled: true, server_name: proxy.sni, insecure: Boolean(proxy["skip-cert-verify"]), alpn: singBoxAlpn(proxy.alpn) }),
+    }));
+  }
+
+  if (proxy.type === "snell") {
+    const rawVersion = proxy.version !== undefined ? Number(proxy.version) : undefined;
+    if (rawVersion !== undefined && ![4, 5, 6].includes(rawVersion)) return undefined;
+    const outputVersion = rawVersion === 5 ? 4 : rawVersion;
+    const obfsOpts = proxy["obfs-opts"] as Record<string, unknown> | undefined;
+    const obfsMode = getSnellObfsMode(proxy);
+    return attachCommon(stripUndefined({
+      type: "snell",
+      tag: proxy.name,
+      server: proxy.server,
+      server_port: proxy.port,
+      psk: proxy.psk || proxy.password,
+      version: outputVersion,
+      userkey: proxy.userkey || proxy._userkey,
+      mode: outputVersion === 6 ? normalizeSnellV6Mode(proxy.mode) : undefined,
+      obfs_mode: outputVersion !== 6 && obfsMode && obfsMode !== "shadow-tls" ? obfsMode : undefined,
+      obfs_host: outputVersion !== 6 && obfsMode && obfsMode !== "shadow-tls" ? obfsOpts?.host || proxy["obfs-host"] : undefined,
+    }));
   }
 
   if (proxy.type === "trojan") {
-    return stripUndefined({
+    return attachCommon(stripUndefined({
       type: "trojan",
       tag: proxy.name,
       server: proxy.server,
@@ -2371,11 +3032,11 @@ function toSingBoxOutbound(proxy: ProxyNode): SingBoxOutbound | undefined {
       password: proxy.password,
       tls: singBoxTls(proxy, proxy.sni || proxy.servername, { utls: "when-set", forceEnabled: true }),
       transport: singBoxTransport(proxy),
-    });
+    }));
   }
 
   if (proxy.type === "socks5") {
-    return stripUndefined({
+    return attachCommon(stripUndefined({
       type: "socks",
       tag: proxy.name,
       server: proxy.server,
@@ -2384,11 +3045,11 @@ function toSingBoxOutbound(proxy: ProxyNode): SingBoxOutbound | undefined {
       username: proxy.username,
       password: proxy.password,
       tls: proxy.tls ? { enabled: true } : undefined,
-    });
+    }));
   }
 
   if (proxy.type === "http") {
-    return stripUndefined({
+    return attachCommon(stripUndefined({
       type: "http",
       tag: proxy.name,
       server: proxy.server,
@@ -2396,23 +3057,24 @@ function toSingBoxOutbound(proxy: ProxyNode): SingBoxOutbound | undefined {
       username: proxy.username,
       password: proxy.password,
       tls: proxy.tls ? { enabled: true } : undefined,
-    });
+    }));
   }
 
   if (proxy.type === "ss") {
-    return stripUndefined({
+    return attachCommon(stripUndefined({
       type: "shadowsocks",
       tag: proxy.name,
       server: proxy.server,
       server_port: proxy.port,
       method: proxy.cipher,
       password: proxy.password,
-    });
+    }));
   }
 
   if (proxy.type === "wireguard") {
     const localAddress = [proxy.ip, proxy.ipv6].map((item) => String(item || "").trim()).filter(Boolean);
-    return stripUndefined({
+    const allowedIps = normalizeAllowedIps(proxy["allowed-ips"] ?? proxy.allowed_ips);
+    return attachCommon(stripUndefined({
       type: "wireguard",
       tag: proxy.name,
       server: proxy.server,
@@ -2422,11 +3084,12 @@ function toSingBoxOutbound(proxy: ProxyNode): SingBoxOutbound | undefined {
       peer_public_key: proxy["public-key"],
       pre_shared_key: proxy["pre-shared-key"],
       reserved: parseWireGuardReserved(proxy.reserved),
-    });
+      allowed_ips: allowedIps,
+    }));
   }
 
   if (proxy.type === "vmess") {
-    return stripUndefined({
+    return attachCommon(stripUndefined({
       type: "vmess",
       tag: proxy.name,
       server: proxy.server,
@@ -2436,7 +3099,7 @@ function toSingBoxOutbound(proxy: ProxyNode): SingBoxOutbound | undefined {
       alter_id: proxy.alterId,
       tls: proxy.tls ? singBoxTls(proxy, proxy.servername, { utls: "when-set" }) : undefined,
       transport: singBoxTransport(proxy),
-    });
+    }));
   }
 
   return undefined;
@@ -2518,9 +3181,14 @@ function toProxyUri(proxy: ProxyNode) {
     const alpn = formatAlpn(proxy.alpn);
     if (alpn) params.set("alpn", alpn);
     if (proxy["skip-cert-verify"]) params.set("allowInsecure", "1");
+    if (proxy["name-cert-verify"]) params.set("vcn", String(proxy["name-cert-verify"]));
+    const ech = getEchConfigList(proxy);
+    if (ech) params.set("ech", ech);
     if (realityOpts?.["public-key"]) params.set("pbk", String(realityOpts["public-key"]));
     if (realityOpts?.["short-id"]) params.set("sid", String(realityOpts["short-id"]));
     if (realityOpts?.["public-key"]) params.set("spx", String(realityOpts["spider-x"] || "/"));
+    if (realityOpts?.["support-x25519mlkem768"]) params.set("support-x25519mlkem768", "1");
+    if (typeof proxy._pqv === "string" && proxy._pqv.trim()) params.set("pqv", proxy._pqv.trim());
     setUriTransportParams(params, proxy);
     if (proxy.flow) params.set("flow", String(proxy.flow));
     return `vless://${encodeURIComponent(String(proxy.uuid))}@${formatUriHost(proxy.server)}:${proxy.port}?${params.toString()}#${encodeURIComponent(proxy.name)}`;
@@ -2530,6 +3198,9 @@ function toProxyUri(proxy: ProxyNode) {
     const params = new URLSearchParams();
     if (proxy.sni) params.set("sni", String(proxy.sni));
     if (proxy["skip-cert-verify"]) params.set("insecure", "1");
+    if (proxy["name-cert-verify"]) params.set("vcn", String(proxy["name-cert-verify"]));
+    const ech = getEchConfigList(proxy);
+    if (ech) params.set("ech", ech);
     if (proxy.obfs) params.set("obfs", String(proxy.obfs));
     if (proxy["obfs-password"]) params.set("obfs-password", String(proxy["obfs-password"]));
     const alpn = formatAlpn(proxy.alpn);
@@ -2556,6 +3227,9 @@ function toProxyUri(proxy: ProxyNode) {
     const params = new URLSearchParams();
     if (proxy.sni || proxy.servername) params.set("sni", String(proxy.sni || proxy.servername));
     if (proxy["skip-cert-verify"]) params.set("insecure", "1");
+    if (proxy["name-cert-verify"]) params.set("vcn", String(proxy["name-cert-verify"]));
+    if (proxy["disable-reuse"]) params.set("disable-reuse", "1");
+    if (proxy["client-metadata"]) params.set("client-metadata", String(proxy["client-metadata"]));
     if (proxy["client-fingerprint"]) params.set("fp", String(proxy["client-fingerprint"]));
     return `anytls://${encodeURIComponent(String(proxy.password))}@${formatUriHost(proxy.server)}:${proxy.port}?${params.toString()}#${encodeURIComponent(proxy.name)}`;
   }
@@ -2566,6 +3240,8 @@ function toProxyUri(proxy: ProxyNode) {
     if (proxy["skip-cert-verify"]) params.set("allow_insecure", "1");
     if (proxy["disable-sni"]) params.set("disable_sni", "1");
     if (proxy["reduce-rtt"]) params.set("reduce_rtt", "1");
+    const alpn = formatAlpn(proxy.alpn);
+    if (alpn) params.set("alpn", alpn);
     if (proxy["udp-relay-mode"]) params.set("udp_relay_mode", String(proxy["udp-relay-mode"]));
     if (proxy["congestion-controller"]) params.set("congestion_control", String(proxy["congestion-controller"]));
     return `tuic://${encodeURIComponent(String(proxy.uuid))}:${encodeURIComponent(String(proxy.password))}@${formatUriHost(proxy.server)}:${proxy.port}?${params.toString()}#${encodeURIComponent(proxy.name)}`;
@@ -2575,11 +3251,29 @@ function toProxyUri(proxy: ProxyNode) {
     const params = new URLSearchParams();
     if (proxy.sni) params.set("sni", String(proxy.sni));
     if (proxy["skip-cert-verify"]) params.set("allowInsecure", "1");
+    if (proxy["name-cert-verify"]) params.set("vcn", String(proxy["name-cert-verify"]));
+    const ech = getEchConfigList(proxy);
+    if (ech) params.set("ech", ech);
     const alpn = formatAlpn(proxy.alpn);
     if (alpn) params.set("alpn", alpn);
     if (proxy["client-fingerprint"]) params.set("fp", String(proxy["client-fingerprint"]));
     if (proxy.network && proxy.network !== "tcp") setUriTransportParams(params, proxy);
     return `trojan://${encodeURIComponent(String(proxy.password))}@${formatUriHost(proxy.server)}:${proxy.port}?${params.toString()}#${encodeURIComponent(proxy.name)}`;
+  }
+
+  if (proxy.type === "mieru") {
+    const port = proxy["port-range"] || proxy.port;
+    const username = encodeURIComponent(String(proxy.username ?? ""));
+    const password = encodeURIComponent(String(proxy.password ?? ""));
+    if (!proxy.server || !port || !username || !password) return undefined;
+    const params = new URLSearchParams();
+    params.set("port", String(port));
+    params.set("protocol", String(proxy.transport || "TCP"));
+    params.set("profile", String(proxy.name || proxy.server));
+    if (proxy.multiplexing) params.set("multiplexing", String(proxy.multiplexing));
+    if (proxy["handshake-mode"]) params.set("handshake-mode", String(proxy["handshake-mode"]));
+    if (proxy["traffic-pattern"]) params.set("traffic-pattern", String(proxy["traffic-pattern"]));
+    return `mierus://${username}:${password}@${formatUriHost(proxy.server)}?${params.toString()}`;
   }
 
   if (proxy.type === "socks5") {
@@ -2662,6 +3356,16 @@ function setUriTransportParams(params: URLSearchParams, proxy: ProxyNode) {
     if (wsOpts?.path) params.set("path", String(wsOpts.path));
     const host = wsHeaderHost(wsOpts);
     if (host) params.set("host", String(host));
+  } else if (network === "xhttp") {
+    const xhttpOpts = proxy["xhttp-opts"] as Record<string, unknown> | undefined;
+    params.set("type", "xhttp");
+    if (xhttpOpts?.path) params.set("path", String(xhttpOpts.path));
+    const host = getXhttpHost(xhttpOpts);
+    if (host) params.set("host", host);
+    if (xhttpOpts?.mode) params.set("mode", String(xhttpOpts.mode));
+    if (xhttpOpts?.extra && typeof xhttpOpts.extra === "object") {
+      params.set("extra", JSON.stringify(xhttpOpts.extra));
+    }
   } else if (network === "grpc") {
     const grpcOpts = proxy["grpc-opts"] as Record<string, unknown> | undefined;
     params.set("type", "grpc");
