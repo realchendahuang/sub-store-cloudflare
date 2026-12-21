@@ -9,7 +9,7 @@ import {
   MAX_REMOTE_SOURCE_URLS,
 } from "../src/lib/limits";
 import { readResponseText } from "../src/lib/read";
-import { buildSubscription, buildSubscriptionResult, convertSubscriptionContent, normalizeTargetAlias, validateSubscriptionContent } from "../src/lib/subscription";
+import { buildSubscription, buildSubscriptionResult, convertSubscriptionContent, normalizeTargetAlias, previewSourceContent, previewSubscription, validateSubscriptionContent } from "../src/lib/subscription";
 
 describe("subscription parsing and limits", () => {
   afterEach(() => vi.restoreAllMocks());
@@ -254,5 +254,32 @@ describe("subscription parsing and limits", () => {
     });
     expect(rendered).toContain("format: text");
     expect(rendered).toContain("Clash/Ruleset/SteamCN.list");
+  });
+});
+
+describe("subscription previews", () => {
+  it("keeps node IDs stable when filters remove earlier nodes", async () => {
+    const content = ["剩余流量", "套餐到期", "香港01", "日本直连"]
+      .map((name) => `trojan://password@example.com:443#${encodeURIComponent(name)}`)
+      .join("\n");
+    const source = {
+      id: "preview-ids",
+      name: "Preview IDs",
+      type: "local" as const,
+      url: "",
+      content,
+      filters: [{ type: "exclude", pattern: "剩余|套餐|超时|官网" }],
+    };
+
+    for (const preview of [
+      await previewSourceContent(source),
+      await previewSubscription({ source, sources: [source] }),
+    ]) {
+      const processedIds = new Set(preview.processed.map((node) => node.id));
+      const filteredOriginal = preview.original.filter((node) => !processedIds.has(node.id));
+
+      expect(preview.processed.map((node) => node.name)).toEqual(["香港01", "日本直连"]);
+      expect(filteredOriginal.map((node) => node.name)).toEqual(["剩余流量", "套餐到期"]);
+    }
   });
 });

@@ -471,14 +471,20 @@ function parseProxies(raw: string): ProxyNode[] {
 }
 
 function addPreviewIds(proxies: ProxyNode[]) {
-  return proxies.map((proxy, index) => ({
-    id: stableProxyId(proxy, index),
-    ...proxy,
-  }));
+  const occurrences = new Map<string, number>();
+  return proxies.map((proxy) => {
+    const key = stableProxyId(proxy);
+    const occurrence = occurrences.get(key) ?? 0;
+    occurrences.set(key, occurrence + 1);
+    return {
+      id: `${key}|${occurrence}`,
+      ...proxy,
+    };
+  });
 }
 
-function stableProxyId(proxy: ProxyNode, index: number) {
-  return [proxy.name, proxy.type, proxy.server || "", proxy.port || "", index].join("|");
+function stableProxyId(proxy: ProxyNode) {
+  return [proxy.name, proxy.type, proxy.server || "", proxy.port || ""].join("|");
 }
 
 function parseJsonProxies(raw: string) {
